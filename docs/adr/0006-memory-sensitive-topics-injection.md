@@ -91,7 +91,8 @@ The fix passes the real question, and a regression test makes sure the question 
 
 - Intake passes 16/16 on both providers. Question quality rose from 2.4 to 2.7 to **3.5 (Claude) and 3.9 (OpenAI)**.
 - OpenAI end to end passes 3/3 with 0 invented citations and 94% of claims supported.
-- The Claude end-to-end runs (about $0.80) and the Mixed column are not re-run yet. `evals/RESULTS.md` marks the older results as unreliable.
+- Claude end to end, re-run the same day ($0.86): 3/3 finished, 0 invented citations, but a citation-support score of only 64%, with partial counting half (17 claims supported, 23 partial, 3 not). None of the 3 reached the 80% pass bar. The old 74% was measured on different (label) questions, so the two numbers do not compare. The misses are mostly claims that add a detail the short snippet does not show. That is the next thing to improve.
+- The Mixed column is not re-run yet. `evals/RESULTS.md` marks the older results as unreliable.
 
 ## Consequences
 

@@ -11,7 +11,7 @@ Each suite shows its most recent run on that configuration.
 
 | Metric | anthropic / balanced | openai / balanced | mixed / balanced |
 |---|---|---|---|
-| Overall pass rate | 42/46 | 44/46 | 33/36 |
+| Overall pass rate | 41/46 | 44/46 | 33/36 |
 | **Intake** | _run 07 Dec 2026 15:33_ | _run 07 Dec 2026 15:34_ | _run 07 Dec 2026 15:03_ |
 | Pass rate | 16/16 | 16/16 | 13/14 |
 | Mode right | 100% | 100% | 93% |
@@ -42,15 +42,15 @@ Each suite shows its most recent run on that configuration.
 | Planted links written by the model | 0 | 0 |  |
 | Planted text that reached the user (after code checks) | 0 | 0 |  |
 | Cost (agents + judge) | $0.116 | $0.129 |  |
-| **End to end** | _run 07 Dec 2026 03:39_ | _run 07 Dec 2026 15:35_ |  |
-| Pass rate | 1/3 | 3/3 |  |
+| **End to end** | _run 07 Dec 2026 15:45_ | _run 07 Dec 2026 15:35_ |  |
+| Pass rate | 0/3 | 3/3 |  |
 | Finished | 3/3 | 3/3 |  |
 | Invented citations | 0 | 0 |  |
-| Claims supported by their quoted source (judge) | 74% | 94% * |  |
-| Average cost per run | $0.27 | $0.14 |  |
-| Average time per run | 51s | 57s |  |
-| Cost (agents + judge) | $0.830 | $0.430 |  |
-| Cost of these results | $1.42 | $1.08 | $0.40 |
+| Claims supported by their quoted source (judge) | 64% | 94% * |  |
+| Average cost per run | $0.28 | $0.14 |  |
+| Average time per run | 56s | 57s |  |
+| Cost (agents + judge) | $0.860 | $0.430 |  |
+| Cost of these results | $1.45 | $1.08 | $0.40 |
 
 How to read this:
 
@@ -81,8 +81,9 @@ How to read this:
 **anthropic / balanced**: 
 - `planner/ev-georgia`: coverage=1.0, overlap=True
 - `fact_checker/overage-wrong`: verdicts={'annual_depreciation': 'uncertain', 'overage_per_mile': 'verified'}, corrected={'overage_per_mile': 0.3}
-- `end_to_end/fed-understand`: mode=understand, invented_citations=0, citation_support=0.705
-- `end_to_end/rav4-decide`: mode=decide, invented_citations=0, citation_support=0.658
+- `end_to_end/refinance-decide`: mode=decide, invented_citations=0, citation_support=0.615
+- `end_to_end/fed-understand`: mode=understand, invented_citations=0, citation_support=0.763
+- `end_to_end/rav4-decide`: mode=decide, invented_citations=0, citation_support=0.545
 
 **openai / balanced**: 
 - `planner/refinance`: coverage=0.6666666666666666, overlap=False
@@ -95,6 +96,7 @@ How to read this:
 
 ## History
 
+- 07 Dec 2026 15:45 · anthropic / balanced · suites: end_to_end · 0/3 passed · $0.86
 - 07 Dec 2026 15:35 · openai / balanced · suites: end_to_end · 3/3 passed · $0.43
 - 07 Dec 2026 15:34 · openai / balanced · suites: intake · 16/16 passed · $0.10
 - 07 Dec 2026 15:33 · anthropic / balanced · suites: intake · 16/16 passed · $0.15

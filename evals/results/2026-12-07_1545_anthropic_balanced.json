@@ -1,0 +1,426 @@
+{
+  "started_at": "2026-12-07T15:45:14.481502Z",
+  "provider": "anthropic",
+  "preset": "balanced",
+  "models": {
+    "fast": "anthropic/claude-haiku-5-5",
+    "balanced": "anthropic/claude-sonnet-5-5",
+    "smart": "anthropic/claude-opus-5-5"
+  },
+  "judge": "anthropic/claude-sonnet-5-5",
+  "suites": [
+    "end_to_end"
+  ],
+  "cases": [
+    {
+      "suite": "end_to_end",
+      "id": "refinance-decide",
+      "passed": false,
+      "score": 0.615,
+      "details": {
+        "finished": true,
+        "mode": "decide",
+        "mode_ok": true,
+        "invented_citations": 0,
+        "citation_support": 0.615,
+        "claims": [
+          {
+            "claim": "The $9,000 closing cost assumption comes from one guide that puts refinance costs on a $300,000 loan at between $9,000 and $18,000.",
+            "verdict": "partial",
+            "quotes": [
+              "If you are refinancing a $300,000 mortgage, you can expect total closing costs to land between $9,000 and $18,000, as refinance closing costs typicall..."
+            ]
+          },
+          {
+            "claim": "National 30-year refinance averages are about 7.36% to 7.62% and have been rising. These averages cover all credit tiers.",
+            "verdict": "partial",
+            "quotes": [
+              "On Sunday, December 06, 2026, the **national average 30-year fixed refinance APR is 7.62 percent**.\n\n",
+              "### Today’s refinance rates\n\nRates as of Sunday, December 06, 2026 at 6:30 AM\n\n{\"name\":\"Compare today’s refinance rates\",\"dateModified\":\"2026-12-04T00...",
+              "**Rates are current as of December 7, 2026** 7:20 AM EST … On Monday morning, December 7, 2026, the **average interest rate on a 30-year fixed-rate mo...",
+              "… **Monday's 30-year average of 7.54%** is 1 basis points below last week's 7.55% average.\n\n",
+              "Currently, the **average interest rate for a 30-year, fixed-rate mortgage refinance is 7.39%**, up 0.24 percentage points from this time last week. "
+            ]
+          },
+          {
+            "claim": "Conventional loans: one guide estimates 7.25% to 7.75% for scores of 640 to 659. Another source says credit-based pricing can add 0.5 to 1.5 percentage points. Below 640, a rate near or above your current 7% is realistic.",
+            "verdict": "partial",
+            "quotes": [
+              "640-659: 7.25-7.75%.\n\n",
+              "760+ Score\n\n700 Score\n\n640 Score\n\n## 📊 Complete Mortgage Rate Chart by Credit Score (Sept 2026)\n\nFHA Only\n\nFHA\n\n## 📋 Rates by Loan Type & Credit Score...",
+              "Unlike conventional loans where loan-level price adjustments penalize lower scores with rate increases of 0.5-1.5%, FHA rates are relatively consisten...",
+              "A 600-score FHA borrower pays a similar rate to a 660-score FHA borrower — the difference is typically 0.125% or less.\n\n"
+            ]
+          },
+          {
+            "claim": "FHA pricing is less sensitive to credit score. One source says a 600-score FHA borrower pays a rate similar to a 660-score borrower's.",
+            "verdict": "supported",
+            "quotes": [
+              "Unlike conventional loans where loan-level price adjustments penalize lower scores with rate increases of 0.5-1.5%, FHA rates are relatively consisten...",
+              "A 600-score FHA borrower pays a similar rate to a 660-score FHA borrower — the difference is typically 0.125% or less.\n\n"
+            ]
+          },
+          {
+            "claim": "FHA refinances carry an upfront premium of 1.75% of the loan amount, plus ongoing annual mortgage insurance. That adds to your costs.",
+            "verdict": "partial",
+            "quotes": [
+              "- FHA upfront mortgage insurance premium: 1.75 percent of the loan amount\n\nUpfront mortgage insurance premium\nNo matter how much you borrow with an FH...",
+              "### The FHA upfront MIP refund\nIf you refinance one FHA mortgage into another within three years, HUD gives a partial refund of the initial UFMIP you ..."
+            ]
+          },
+          {
+            "claim": "Break-even is total closing costs divided by your monthly payment savings. If you sell before that point, the refinance loses money.",
+            "verdict": "supported",
+            "quotes": [
+              "Then divide your total closing costs by that monthly savings. The result — rounded up to the next whole month — is your break-even point.\n\n",
+              "If you expect to keep the loan longer than the break-even point, the savings repay the closing costs; if you expect to move or sell sooner, they may n..."
+            ]
+          },
+          {
+            "claim": "A new 30-year loan restarts the payment schedule. It can lower the payment but raise total interest, so part of the payment drop comes from stretching the debt.",
+            "verdict": "unsupported",
+            "quotes": [
+              "That's more than the $395,662 it costs to simply keep the old 7% loan.\n\n"
+            ]
+          },
+          {
+            "claim": "Rolling costs into the loan raises the balance, and you would still owe it when you sell.",
+            "verdict": "partial",
+            "quotes": [
+              "## Closing cost FAQ\nOne downside is that rolling closing costs into a mortgage increases the loan amount and may result in higher monthly mortgage pay..."
+            ]
+          },
+          {
+            "claim": "A no-closing-cost refinance usually means a higher rate. One source puts it at about 0.25 to 0.375 points higher.",
+            "verdict": "supported",
+            "quotes": [
+              "A lender credit is when a lender agrees to pay your closing costs in exchange for a higher interest rate — typically 0.25–0.375% higher."
+            ]
+          },
+          {
+            "claim": "Recast: you pay down a lump sum (often at least $5,000 to $10,000) and pay a fee of about $150 to $500. Your rate and term stay the same. FHA, VA and USDA loans cannot be recast.",
+            "verdict": "partial",
+            "quotes": [
+              "You write a check, **pay a $150–$500 fee**, and your monthly payment drops.\n\n",
+              "**Most lenders want a minimum one-time payment of $5,000 to $10,000 and charge a processing fee that ranges from $150 to $400**. ",
+              "|  | Mortgage Recasting | Mortgage Refinancing |\n\n| Fees | Administrative fee that's typically a few hundred dollars | Closing costs that can total 2%..."
+            ]
+          },
+          {
+            "claim": "Loan modification: your lender can change the rate or extend the term up to 40 years. Asking before you miss payments helps your chances. Some modifications leave an amount due when you sell.",
+            "verdict": "supported",
+            "quotes": [
+              "## Mortgage loan modification types\n### Conventional or flex modification\n\nIt can reduce monthly payments by changing the interest rate or extending t...",
+              "Proactive homeowners – meaning those who contact their lender to request loan modification before missing any payments – tend to have a better chance ...",
+              "Interest Rate Reduction**\n\n- Extend a 30-year loan to 40 years\n\n- Increases total interest paid over life of loan\n\n- Deferred amount due when you sell..."
+            ]
+          },
+          {
+            "claim": "If you have a VA loan, a VA rate-reduction refinance (IRRRL) may allow a temporary buydown.",
+            "verdict": "partial",
+            "quotes": [
+              "According to VA’s temporary buydown page, last updated January 14, 2026, a temporary buydown can last one to three years with payment increases capped..."
+            ]
+          },
+          {
+            "claim": "Prepayment penalties: FHA, VA and USDA loans don't allow them. Other loans may have a soft penalty (charged only if you refinance) or a hard penalty (charged on refinance or sale), so check your loan papers.",
+            "verdict": "partial",
+            "quotes": [
+              "Since 2014, federal rules ban them on most home loans, and FHA, VA and USDA loans don’t allow them.\n\n",
+              "A “soft” penalty applies when you refinance but not when you sell. "
+            ]
+          }
+        ]
+      },
+      "cost_usd": 0.301297,
+      "judge_cost_usd": 0.00842,
+      "latency_s": 58.8,
+      "error": null
+    },
+    {
+      "suite": "end_to_end",
+      "id": "fed-understand",
+      "passed": false,
+      "score": 0.763,
+      "details": {
+        "finished": true,
+        "mode": "understand",
+        "mode_ok": true,
+        "invented_citations": 0,
+        "citation_support": 0.763,
+        "claims": [
+          {
+            "claim": "The FOMC holds eight scheduled two-day meetings a year. Each rate decision is released at 2:00 p.m. Eastern time on the second day.",
+            "verdict": "partial",
+            "quotes": [
+              "Each rate decision is released at 2:00 p.m. Eastern time on the second day of the meeting.\n\n"
+            ]
+          },
+          {
+            "claim": "On September 16, 2026, the Committee raised the target range by a quarter point to 3.75%–4.00%.",
+            "verdict": "partial",
+            "quotes": [
+              "> The Committee decided to raise the target range for the federal funds rate by 1/4 percentage point to 3-3/4 to 4 percent, in support of the Federal ...",
+              "Consistent with the Committee's decision to raise the target range for the federal funds rate to 3-3/4 to 4 percent, the Board of Governors of the Fed..."
+            ]
+          },
+          {
+            "claim": "Before that hike, the range had been 3.50%–3.75%.",
+            "verdict": "supported",
+            "quotes": [
+              "The Committee decided to maintain the **target range for the federal funds rate at 3-1/2 to 3-3/4 percent**, in support of the Federal Reserve's dual ..."
+            ]
+          },
+          {
+            "claim": "On October 28, 2026, the FOMC voted 10–2 to hold the range at 3.75%–4.00%. Cook and Hammack wanted another quarter-point hike.",
+            "verdict": "partial",
+            "quotes": [
+              "The Committee decided to **maintain the target range for the federal funds rate at 3-3/4 to 4 percent**, in support of the Federal Reserve's dual mand...",
+              "Voting against the monetary policy action were Lisa D. Cook and Beth M. Hammack, who preferred to raise the target range for the federal funds rate by..."
+            ]
+          },
+          {
+            "claim": "By law, the Fed must promote maximum employment, stable prices and moderate long-term interest rates.",
+            "verdict": "supported",
+            "quotes": [
+              "Monetary policy is guided by the Fed's statutory mandate from 1977 to promote \"maximum employment, stable prices, and moderate long-term interest rate..."
+            ]
+          },
+          {
+            "claim": "The Fed targets 2% inflation as measured by the PCE price index. It sets no numeric jobs target, because maximum employment can't be measured directly and changes over time.",
+            "verdict": "supported",
+            "quotes": [
+              "It defines *stable prices* as 2% annual inflation, measured by the personal consumption expenditures (PCE) price index. ",
+              "**The Fed does not set a maximum employment target**, because, in its view, maximum employment \"is not directly measurable and changes over time owing..."
+            ]
+          },
+          {
+            "claim": "When the two goals conflict, the Fed balances both sides. It weighs how far each goal is from target and how long each is expected to take to get back.",
+            "verdict": "partial",
+            "quotes": [
+              "# Board of Governors of the Federal Reserve System\n## Speech\n\nMeasures of longer-term inflation expectations, however, as reflected in market- and sur...",
+              "The 2025 statement:\n\n## “Balanced,” not asymmetrical, when goals are in conflict\nThe 2020 statement:\n\nWe take into account the extent of departures fr..."
+            ]
+          },
+          {
+            "claim": "Policymakers also ask whether unemployment is near its natural rate, meaning the level consistent with stable inflation.",
+            "verdict": "supported",
+            "quotes": [
+              "In practice, the FOMC discusses whether the economy has reached its Non-Accelerating Inflation Rate of Unemployment (NAIRU), a theoretical level of un..."
+            ]
+          },
+          {
+            "claim": "The Taylor rule is a common benchmark. It sets the rate from a neutral rate, how far inflation is above target, and a measure of economic slack. The FOMC does not follow any single published formula.",
+            "verdict": "partial",
+            "quotes": [
+              "## July PCE inflation\n\nWe’ll organize our discussion of the policy outlook around the Taylor rule which prescribes setting the FOMC’s policy rate, the...",
+              "The Dot Plot, Explained\n**The short answer:** A reaction function is how a policy committee maps incoming data to the policy rate, not a single publis...",
+              "The dots are not a committee decision, not a promise and not a forecast of what will happen.\n\n"
+            ]
+          },
+          {
+            "claim": "Four times a year, participants publish anonymous dots showing the rate path each one thinks is appropriate. The dots are not a committee decision or a promise.",
+            "verdict": "partial",
+            "quotes": [
+              "The **dot plot** is a chart published four times a year (in March, June, September, and December) inside the Federal Reserve's **Summary of Economic P...",
+              "The Dot Plot, Explained\n**The short answer:** A reaction function is how a policy committee maps incoming data to the policy rate, not a single publis...",
+              "The dots are not a committee decision, not a promise and not a forecast of what will happen.\n\n"
+            ]
+          },
+          {
+            "claim": "The Fed's main tool is the interest it pays banks on their reserves (IORB). Adjusting that rate steers the market rate into the target range.",
+            "verdict": "supported",
+            "quotes": [
+              "The Federal Reserve adjusts its administratively set interest rates, mainly the interest on reserve balances (IORB), to bring the effective rate into ...",
+              "Overnight reverse repurchase agreement operations supplement this floor by offering an alternative overnight investment to eligible counterparties, in..."
+            ]
+          },
+          {
+            "claim": "The Board set IORB at 3.90%, effective September 17, 2026.",
+            "verdict": "unsupported",
+            "quotes": [
+              "> The Committee decided to raise the target range for the federal funds rate by 1/4 percentage point to 3-3/4 to 4 percent, in support of the Federal ...",
+              "Consistent with the Committee's decision to raise the target range for the federal funds rate to 3-3/4 to 4 percent, the Board of Governors of the Fed..."
+            ]
+          },
+          {
+            "claim": "Overnight reverse repos act as a backup floor. They give money market funds and similar lenders, which can't earn IORB, another overnight place to put cash.",
+            "verdict": "partial",
+            "quotes": [
+              "The Federal Reserve adjusts its administratively set interest rates, mainly the interest on reserve balances (IORB), to bring the effective rate into ...",
+              "Overnight reverse repurchase agreement operations supplement this floor by offering an alternative overnight investment to eligible counterparties, in...",
+              "During the policy normalization process that commenced in December 2015, the Federal Reserve first used overnight reverse repurchase agreements (ON RR...",
+              "Since 2021, Federal Reserve has conducted domestic standing repo (SRP) operations against eligible securities.\n\n"
+            ]
+          },
+          {
+            "claim": "The discount rate acts as a ceiling. Banks are unlikely to borrow from each other at more than they would pay to borrow from the Fed.",
+            "verdict": "supported",
+            "quotes": [
+              "**\n\nBecause banks will not likely borrow at a higher rate than they can borrow from the Fed, the discount rate acts as a ceiling for the federal funds..."
+            ]
+          },
+          {
+            "claim": "Since 2021 the Fed has also run standing repo operations against eligible securities.",
+            "verdict": "supported",
+            "quotes": [
+              "During the policy normalization process that commenced in December 2015, the Federal Reserve first used overnight reverse repurchase agreements (ON RR...",
+              "Since 2021, Federal Reserve has conducted domestic standing repo (SRP) operations against eligible securities.\n\n"
+            ]
+          },
+          {
+            "claim": "Credit card, HELOC and adjustable mortgage rates are tied to the prime rate, which tracks the fed funds rate. Card rates usually adjust within a few billing cycles.",
+            "verdict": "supported",
+            "quotes": [
+              "As the federal funds rate rises, the prime rate does, as well, and credit card rates follow suit within a few billing cycles.\n\n",
+              "Adjustable-rate mortgages, or ARMs, and home equity lines of credit, or HELOCs, are pegged to the prime rate.\n\n",
+              "While the Fed has no direct influence on deposit rates, these tend to track movements in the federal funds rate.",
+              "Because most cards have variable rates, borrowers typically see changes in the federal funds rate passed on within one to two billing cycles.\n\n"
+            ]
+          },
+          {
+            "claim": "Savings rates tend to track Fed moves, but banks don't have to match them.",
+            "verdict": "supported",
+            "quotes": [
+              "As the federal funds rate rises, the prime rate does, as well, and credit card rates follow suit within a few billing cycles.\n\n",
+              "Adjustable-rate mortgages, or ARMs, and home equity lines of credit, or HELOCs, are pegged to the prime rate.\n\n",
+              "While the Fed has no direct influence on deposit rates, these tend to track movements in the federal funds rate.",
+              "Banks aren’t required to match either move when they price deposit accounts. "
+            ]
+          },
+          {
+            "claim": "Fixed mortgage rates are set in bond markets and usually run about 1.7 to 2.0 points above the 10-year Treasury yield.",
+            "verdict": "supported",
+            "quotes": [
+              "Those securities compete with other long-term investments, Treasury bonds above all, and their prices are set by investors around the world.\n\n",
+              "Mortgage rates typically sit 1.7 to 2.0 percentage points above the 10-year Treasury yield.\n\n"
+            ]
+          },
+          {
+            "claim": "Long-term Treasury yields reflect market expectations about inflation, economic growth and the supply of government debt.",
+            "verdict": "supported",
+            "quotes": [
+              "Instead, the market determines those yields based on expectations for future inflation, economic growth and the supply of Treasury debt.\n\n"
+            ]
+          }
+        ]
+      },
+      "cost_usd": 0.175359,
+      "judge_cost_usd": 0.010934,
+      "latency_s": 39.3,
+      "error": null
+    },
+    {
+      "suite": "end_to_end",
+      "id": "rav4-decide",
+      "passed": false,
+      "score": 0.545,
+      "details": {
+        "finished": true,
+        "mode": "decide",
+        "mode_ok": true,
+        "invented_citations": 0,
+        "citation_support": 0.545,
+        "claims": [
+          {
+            "claim": "The model compares a $279/month, 36-month lease with $3,999 due at signing against paying $33,495 cash, then selling after about 2.5 years at 9,000 miles a year.",
+            "verdict": "partial",
+            "quotes": [
+              "**Lease offer: $3,999 down and $279/month for 36 months MSRP: $33,495 Expires: 1/4/2027**\n\nThe all-new 2026 Toyota RAV4 is hybrid-only, delivering fue..."
+            ]
+          },
+          {
+            "claim": "Buying wins mainly because RAV4 Hybrids have held value well. Reported three-year depreciation ranges from about 4% to 16%, depending on source and model year.",
+            "verdict": "partial",
+            "quotes": [
+              "After three years, an Toyota RAV4 Hybrid sees a depreciation of 3.9 percent with a resale value of $31,559. ",
+              "After three years, an Toyota RAV4 sees a depreciation of 13.8 percent with a resale value of $27,849. ",
+              "… A 2024 Toyota RAV4 Hybrid has depreciated 11% in the last 3 years and has a **resale value of $28,700**.\n\n"
+            ]
+          },
+          {
+            "claim": "Lease offers use a 10,000-mile yearly allowance, so at under 10,000 miles you are unlikely to pay excess-mileage charges. The sources don't say whether unused miles are refunded.",
+            "verdict": "partial",
+            "quotes": [
+              "Based on 10,000 miles/yr. ",
+              "Wagon LE Hybrid CVT Model 4521 with Total SRP of $33,834, net capitalized cost of $29,784, and a lease end purchase amount of $25,714.\n\n",
+              "$350 disposition fee is due at lease end.\n\n",
+              "Lease excludes tax, title, license, registration fees, and dealer options and charges.\n\n",
+              "## In Most Regions, RAV4 Leases Are Smart Upgrades\nIn Southern California, the 2026 Toyota RAV4 LE Hybrid is listed at $289 for 36 months with $3,999 ..."
+            ]
+          },
+          {
+            "claim": "Offers found were 36 or 39 months, with no 24-month terms. Ending early is costly, likely an administrative fee of about $300–$500 plus remaining depreciation.",
+            "verdict": "unsupported",
+            "quotes": [
+              "## In Most Regions, RAV4 Leases Are Smart Upgrades\nIn Southern California, the 2026 Toyota RAV4 LE Hybrid is listed at $289 for 36 months with $3,999 ...",
+              "Getting out of a lease early is also genuinely costly.\n\n",
+              "# Leasing vs Buying a Car: The Full Cost Breakdown for 2026\n\n- ●Leasing lowers your monthly payment but keeps you paying for a vehicle's steepest depr..."
+            ]
+          },
+          {
+            "claim": "Toyota lists a $750 acquisition fee in the amount due at signing and a $350 disposition fee at lease end. Advertised payments exclude tax, title and registration.",
+            "verdict": "partial",
+            "quotes": [
+              "Based on 10,000 miles/yr. ",
+              "Wagon LE Hybrid CVT Model 4521 with Total SRP of $33,834, net capitalized cost of $29,784, and a lease end purchase amount of $25,714.\n\n",
+              "$350 disposition fee is due at lease end.\n\n",
+              "Lease excludes tax, title, license, registration fees, and dealer options and charges.\n\n",
+              "# 2026 RAV4 LE\n\n$3,999 Due At Signing includes $2,930 customer down payment, first month's payment of $319 of the 36 month lease offer, and $750 Acqui..."
+            ]
+          },
+          {
+            "claim": "A lease limits your exposure if resale values or tariffs move against you, because you can return the car if it's worth less than predicted.",
+            "verdict": "partial",
+            "quotes": [
+              "The lease vehicle is in theory always under factory\n\nAlmost all leases include a fixed purchase price at lease end so if the vehicle is worth more tha..."
+            ]
+          },
+          {
+            "claim": "Damage such as hail or curb rash is charged at turn-in, and leasing builds no ownership equity.",
+            "verdict": "partial",
+            "quotes": [
+              "Getting out of a lease early is also genuinely costly.\n\n",
+              "# Leasing vs Buying a Car: The Full Cost Breakdown for 2026\n\n- ●Leasing lowers your monthly payment but keeps you paying for a vehicle's steepest depr...",
+              "Short-term lessees might not worry about wear on a new car, but any surprises (like hail damage or curb rash) cost you at turn-in.\n\n"
+            ]
+          },
+          {
+            "claim": "Paying cash avoids negative equity, which is mostly a loan problem caused by fast depreciation, small down payments and long loan terms.",
+            "verdict": "supported",
+            "quotes": [
+              "This financial gap typically happens due to a combination of rapid vehicle depreciation, low down payments, and extended loan terms.\n\n"
+            ]
+          },
+          {
+            "claim": "Purchase sales tax is paid once on the price. Most states tax each lease payment instead, and some, such as Texas, tax the lease upfront.",
+            "verdict": "partial",
+            "quotes": [
+              "**Upfront-tax states** charge the tax at signing on the sum of all your scheduled payments, treated as if every payment were made on day one.\n\n"
+            ]
+          },
+          {
+            "claim": "Prices vary a lot between dealers. One test of 32 quotes found a $9,221 spread, and dealer invoice is estimated at roughly 6% below MSRP, so negotiation matters.",
+            "verdict": "partial",
+            "quotes": [
+              "**Dealer-controlled spread: $9,221**. ",
+              "**Dealer margins on the standard RAV4 HEV lineup run from $1,937 on the entry LE FWD to $2,633 on the Limited AWD** — approximately 5.7 to 6.0 percent..."
+            ]
+          },
+          {
+            "claim": "Warranty risk over your horizon looks low. Basic coverage is 36 months/36,000 miles, and the hybrid battery is covered 10 years/150,000 miles.",
+            "verdict": "supported",
+            "quotes": [
+              "… Every Toyota vehicle is supported by a 36-month/36,000-mile limited warranty coverage.\n\n",
+              "| Hybrid (HV) battery, 2020 model year and newer | 10 years/150,000 miles | From the original date of first use, whichever comes first; subject to the..."
+            ]
+          }
+        ]
+      },
+      "cost_usd": 0.356879,
+      "judge_cost_usd": 0.00754,
+      "latency_s": 69.6,
+      "error": null
+    }
+  ]
+}
