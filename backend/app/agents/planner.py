@@ -23,7 +23,11 @@ class Plan(BaseModel):
 SYSTEM_PROMPT = f"""You plan research for a question.
 Split it into 2 to 4 focused sub-questions that together cover what is needed for a good
 answer. Each one is researched by a separate agent with web search, in parallel, so they
-must not overlap. Use the user's own situation (location, numbers, timeline) to make them
+must not overlap: give each sub-question its own topic, and if two would search for the
+same facts, merge them. Three distinct sub-questions beat four overlapping ones. Before
+answering, check every pair: if both would look up the same figure (a price, a tax, a
+payback period), keep that figure in only one of them.
+Use the user's own situation (location, numbers, timeline) to make them
 specific. Prefer sub-questions with factual, checkable answers (current rules, prices,
 rates, official guidance), and include one on risks or the strongest counter-argument
 when the user is deciding something.
@@ -40,7 +44,7 @@ async def run_planner(
         prompt=context,
         tier="balanced",
         output=Plan,
-        effort="low",
+        effort="medium",
     )
     await record_call(
         run,

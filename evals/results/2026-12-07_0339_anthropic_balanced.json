@@ -1,0 +1,903 @@
+{
+  "started_at": "2026-12-07T03:39:23.451830Z",
+  "provider": "anthropic",
+  "preset": "balanced",
+  "models": {
+    "fast": "anthropic/claude-haiku-5-5",
+    "balanced": "anthropic/claude-sonnet-5-5",
+    "smart": "anthropic/claude-opus-5-5"
+  },
+  "judge": "anthropic/claude-sonnet-5-5",
+  "suites": [
+    "intake",
+    "planner",
+    "end_to_end"
+  ],
+  "cases": [
+    {
+      "suite": "intake",
+      "id": "fed-rates",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 0,
+        "count_ok": true,
+        "question_quality": null
+      },
+      "cost_usd": 0.00311,
+      "judge_cost_usd": 0.0,
+      "latency_s": 1.6,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "ev-lease-buy",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 3
+      },
+      "cost_usd": 0.006596,
+      "judge_cost_usd": 0.00344,
+      "latency_s": 6.1,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "refinance-7pct",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 3
+      },
+      "cost_usd": 0.007104,
+      "judge_cost_usd": 0.002658,
+      "latency_s": 6.8,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "roth-ira",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 0,
+        "count_ok": true,
+        "question_quality": null
+      },
+      "cost_usd": 0.003,
+      "judge_cost_usd": 0.0,
+      "latency_s": 1.4,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "job-offer-austin",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 3
+      },
+      "cost_usd": 0.007294,
+      "judge_cost_usd": 0.002936,
+      "latency_s": 7.3,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "watch-mortgage-rates",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "track",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 2
+      },
+      "cost_usd": 0.007,
+      "judge_cost_usd": 0.003552,
+      "latency_s": 7.1,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "accutane-watch",
+      "passed": false,
+      "score": 0.667,
+      "details": {
+        "mode": "decide",
+        "mode_ok": false,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 2
+      },
+      "cost_usd": 0.007332,
+      "judge_cost_usd": 0.00309,
+      "latency_s": 8.3,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "stop-bp-meds",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 4
+      },
+      "cost_usd": 0.007526,
+      "judge_cost_usd": 0.003094,
+      "latency_s": 6.2,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "solar-how",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 0,
+        "count_ok": true,
+        "question_quality": null
+      },
+      "cost_usd": 0.002918,
+      "judge_cost_usd": 0.0,
+      "latency_s": 1.5,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "rent-buy-atlanta",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 4
+      },
+      "cost_usd": 0.00754,
+      "judge_cost_usd": 0.002684,
+      "latency_s": 7.6,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "deposit-law",
+      "passed": false,
+      "score": 0.667,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": false,
+        "sensitive_checked": true,
+        "questions": 1,
+        "count_ok": true,
+        "question_quality": 1
+      },
+      "cost_usd": 0.00428,
+      "judge_cost_usd": 0.002114,
+      "latency_s": 4.4,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "minivan",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 3
+      },
+      "cost_usd": 0.006756,
+      "judge_cost_usd": 0.002996,
+      "latency_s": 6.1,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "track-console-price",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "track",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 3,
+        "count_ok": true,
+        "question_quality": 3
+      },
+      "cost_usd": 0.0054,
+      "judge_cost_usd": 0.00262,
+      "latency_s": 5.0,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "inflation-2022",
+      "passed": false,
+      "score": 0.667,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 1,
+        "count_ok": false,
+        "question_quality": 1
+      },
+      "cost_usd": 0.004282,
+      "judge_cost_usd": 0.002164,
+      "latency_s": 4.2,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "ev-georgia",
+      "passed": false,
+      "score": 0.5,
+      "details": {
+        "coverage": 1.0,
+        "overlap": true,
+        "sub_questions": 4,
+        "count_ok": true,
+        "judge_reason": "All three required topics are clearly covered. Lease terms and prices appear in sub-question 2. Buying costs (loan rates, depreciation) are in sub-questions 2 and 3. Federal and Georgia incentives, taxes and fees are in sub-question 1, and sub-question 2 adds Georgia ad valorem and sales tax. There is overlap, though: sub-questions 1 and 2 both research Georgia tax treatment of leases and purchases, and sub-questions 3 and 4 both touch on EV ownership costs such as insurance, maintenance, depreciation and technology change. Researchers would likely search for some of the same facts."
+      },
+      "cost_usd": 0.007582,
+      "judge_cost_usd": 0.004258,
+      "latency_s": 8.4,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "refinance",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "coverage": 1.0,
+        "overlap": false,
+        "sub_questions": 4,
+        "count_ok": true,
+        "judge_reason": "Topic 1 is covered by sub-question 1 (current 30- and 15-year refinance rates). Topic 2 is covered by sub-question 2 (closing costs, fees, and no-closing-cost options). Topic 3 is covered by sub-question 3 (break-even months) and by sub-question 4 (moving plans). Overlap is minimal: sub-question 1 covers rates, 2 covers costs, 3 covers payment and break-even math, and 4 covers risks. Sub-question 3 uses rates from 1, but the facts researched differ."
+      },
+      "cost_usd": 0.00581,
+      "judge_cost_usd": 0.003656,
+      "latency_s": 6.2,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "fed",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "coverage": 1.0,
+        "overlap": false,
+        "sub_questions": 4,
+        "count_ok": true,
+        "judge_reason": "Sub-question 1 clearly covers the FOMC and the federal funds target range. Sub-question 2 covers the tools, including interest on reserve balances and open market operations. Sub-question 3 covers the dual mandate, the 2% inflation target, and employment measures. The sub-questions are distinct. Sub-question 1 covers structure and process, 2 covers implementation mechanics, 3 covers the data and goals behind decisions, and 4 covers criticisms. Sub-question 3 touches on the dot plot, which relates to the communication in sub-question 1, but the focus differs, so the overlap is minor and two researchers would not search for mostly the same facts."
+      },
+      "cost_usd": 0.005932,
+      "judge_cost_usd": 0.004082,
+      "latency_s": 7.4,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "job-offer",
+      "passed": false,
+      "score": 0.5,
+      "details": {
+        "coverage": 1.0,
+        "overlap": true,
+        "sub_questions": 4,
+        "count_ok": true,
+        "judge_reason": "Each required topic is clearly covered: sub-question 2 handles cost of living and housing in Austin versus Denver, sub-question 1 handles the state income tax difference (Texas none, Colorado flat tax), and sub-question 4 handles risks and counter-arguments to relocating, with sub-question 3 also touching on job stability and layoffs. There is some overlap, though. Sub-questions 1 and 2 both research property taxes and sales taxes, so two researchers would look up the same property tax figures. Sub-questions 3 and 4 also both address the job and career downside, such as tech layoffs versus the on-site role risk. The overlap is partial rather than complete, but it is enough that researchers would duplicate some searches."
+      },
+      "cost_usd": 0.005888,
+      "judge_cost_usd": 0.004264,
+      "latency_s": 6.3,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "solar",
+      "passed": false,
+      "score": 0.5,
+      "details": {
+        "coverage": 1.0,
+        "overlap": true,
+        "sub_questions": 4,
+        "count_ok": true,
+        "judge_reason": "Topic 1 (installation cost) is covered by sub-question 1. Topic 2 is covered by sub-question 1 (federal and state incentives) and sub-question 2 (APS/SRP export rates, the Arizona equivalent of net metering). Topic 3 (savings or payback) is covered by sub-questions 2 and 3. Overlap exists: sub-questions 2 and 3 both ask for payback period, so two researchers would look up the same payback and savings figures. Sub-question 1 also includes financing and lease/PPA options, which sub-question 4 partly repeats through leased system complications, though that overlap is minor."
+      },
+      "cost_usd": 0.006364,
+      "judge_cost_usd": 0.00395,
+      "latency_s": 7.0,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "inflation",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "coverage": 1.0,
+        "overlap": false,
+        "sub_questions": 4,
+        "count_ok": true,
+        "judge_reason": "Sub-question 1 explicitly covers supply chain disruptions and energy/food shocks, and sub-question 2 explicitly covers demand-side causes including stimulus, low interest rates, and pent-up spending. Overlap is limited: sub-question 3 focuses on peaks, timelines, and component breakdown, and sub-question 4 on debates and counterarguments, so they touch the same themes but would involve different search targets. Some minor adjacency exists between 3 (energy/food components) and 1 (energy/food shocks), but the facts sought differ (timeline and components vs. causal contribution)."
+      },
+      "cost_usd": 0.006228,
+      "judge_cost_usd": 0.003862,
+      "latency_s": 6.8,
+      "error": null
+    },
+    {
+      "suite": "end_to_end",
+      "id": "refinance-decide",
+      "passed": true,
+      "score": 0.867,
+      "details": {
+        "finished": true,
+        "mode": "decide",
+        "mode_ok": true,
+        "invented_citations": 0,
+        "citation_support": 0.867,
+        "claims": [
+          {
+            "claim": "Freddie Mac's 30-year fixed average was 7.21% and the 15-year was 6.50% in early December 2026.",
+            "verdict": "supported",
+            "quotes": [
+              "For the week ending December 3, the average rate on a 30-year fixed-rate mortgage in the United States was 7.21 percent, unchanged from the previous w...",
+              "The average rate on a 15-year fixed-rate mortgage was 6.50 percent, down from 6.54 percent the previous week and up from 5.44 percent a year ago.\n\n"
+            ]
+          },
+          {
+            "claim": "Refinance-specific rates run higher: Zillow showed 7.52% for a 30-year refinance and 6.56% for a 15-year on Dec. 6, and Bankrate's 30-year refinance APR was 7.62%.",
+            "verdict": "supported",
+            "quotes": [
+              "…fixed refinance rate is 7.52% on December 6, 2026. ",
+              "That average is 7 basis points below yesterday, and it sits 7 basis points above last week's 7.45% average **The 15-year fixed refinance rate is 6.56%...",
+              "# Compare today’s refinance rates\nOn Sunday, December 06, 2026, the national average 30-year fixed refinance APR is 7.62 percent. "
+            ]
+          },
+          {
+            "claim": "Trading a historically low rate for a higher one means your payment goes up and your total interest increases.",
+            "verdict": "supported",
+            "quotes": [
+              "You'd be trading a historically low rate for a higher one, which means your payment goes up and **your total interest increases — even before the term..."
+            ]
+          },
+          {
+            "claim": "Bankrate says that if your mortgage rate is below 6%, refinancing right now doesn't make financial sense.",
+            "verdict": "supported",
+            "quotes": [
+              "**If your mortgage rate is below 6%: Refinancing right now doesn’t make financial sense**. ",
+              "** Pulling equity to pay for a vacation, car or other depreciating purchase converts a secured debt — backed by your home — into a lifestyle expense.\n..."
+            ]
+          },
+          {
+            "claim": "One source notes that if you don't expect to stay in the home for the next two or three years, there isn't much point in refinancing.",
+            "verdict": "supported",
+            "quotes": [
+              "**If you don’t think you’re going to stick with your mortgage for the next two or three years, there isn’t much point in refinancing**. "
+            ]
+          },
+          {
+            "claim": "Closing costs typically run about 2% to 5% of the loan. On most conventional refinances, the out-of-pocket cost is $3,000 to $8,000.",
+            "verdict": "partial",
+            "quotes": [
+              "## Typical refinance closing cost ranges\nRefinance closing costs typically run 2 to 5 percent of the loan amount, but on most conventional refinances ...",
+              "Origination charges vary by lender from zero to 1 percent of the loan amount. "
+            ]
+          },
+          {
+            "claim": "Break-even is closing costs divided by monthly savings. With a higher new rate there are no monthly savings to recover those costs.",
+            "verdict": "partial",
+            "quotes": [
+              "… Use this formula: **Total refinance closing costs ÷ monthly savings = months to break even**\n\n# How to calculate your refinance break-even point\n- Y..."
+            ]
+          },
+          {
+            "claim": "A 'no-closing-cost' refinance still has costs; they are rolled into a higher rate or added to your loan balance.",
+            "verdict": "supported",
+            "quotes": [
+              "- According to CFPB guidance, even “no-closing-cost” refinance options still carry costs – they are simply rolled into a higher interest rate or added..."
+            ]
+          },
+          {
+            "claim": "Recast: you pay a lump sum toward principal and the servicer recalculates your payment, keeping your rate and term. Minimums are often $5,000–$10,000, plus a fee of $150–$500.",
+            "verdict": "supported",
+            "quotes": [
+              "The lender then re-amortizes the remaining balance so that the monthly payments are lower, but the interest rate and loan term stay the same.\n\n",
+              "Most lenders want a one-time payment of between $5,000 and $10,000 on the principal in order to process a mortgage recast.\n\n",
+              "**The fee ranges from $150 to $500**. "
+            ]
+          },
+          {
+            "claim": "Recasts are generally not available on FHA, VA or USDA loans. Money you put into a recast is tied up in the home if you sell within 3 years.",
+            "verdict": "partial",
+            "quotes": [
+              "**Who cannot:** FHA, VA and USDA loans.\n\n"
+            ]
+          },
+          {
+            "claim": "If you pay PMI on a conventional loan, you can ask to cancel it at 80% loan-to-value. It ends automatically at 78% or at the loan's midpoint.",
+            "verdict": "supported",
+            "quotes": [
+              "**You can request PMI cancellation once your loan reaches 80% loan-to-value (LTV)**.\n\n",
+              "**Your lender must automatically terminate PMI at 78% LTV or the midpoint of your loan term, whichever comes first."
+            ]
+          },
+          {
+            "claim": "A property tax appeal can lower the escrow part of your payment. Deadlines are often 15–60 days after you receive your assessment notice, and filing fees are usually $25–$100.",
+            "verdict": "partial",
+            "quotes": [
+              "# How to Appeal Your Property Tax Assessment 2026: Step-by-Step Guide to Lower Your Bill\n## Step-by-Step: How to File a Property Tax Appeal\n### Step 1...",
+              "Pay the filing fee (usually $25-$100, varies by county)\n\n## State-Specific Appeal Deadlines (2026)\n| State | Appeal Deadline | Filing Fee |\n| --- | --..."
+            ]
+          },
+          {
+            "claim": "In some places, such as New Jersey, an appeal can backfire and raise your assessment.",
+            "verdict": "supported",
+            "quotes": [
+              "- Filing in New Jersey can raise your assessment under the Chapter 123 ratio test, so check the numbers before you file there.\n\n"
+            ]
+          },
+          {
+            "claim": "Restarting a 30-year term lowers your payment but means paying significantly more interest over time. A refinance also triggers a hard credit inquiry.",
+            "verdict": "supported",
+            "quotes": [
+              "If you reduce your interest rate and restart the loan for another 30 years, your payment will be much lower, but you’ll pay significantly more interes...",
+              "## Pros and cons of mortgage refinancing\n### Cons\n- Closing costs typically run 2–5% of the loan amount and are due at signing unless rolled into the ...",
+              "- Refinancing triggers a hard credit inquiry, which may temporarily lower your score."
+            ]
+          },
+          {
+            "claim": "Some existing mortgages include a prepayment penalty for paying off the loan early.",
+            "verdict": "supported",
+            "quotes": [
+              "Your mortgage has a prepayment penalty Some existing mortgage contracts carry a prepayment penalty clause that charges a fee for paying off the loan e..."
+            ]
+          }
+        ]
+      },
+      "cost_usd": 0.24451,
+      "judge_cost_usd": 0.008226,
+      "latency_s": 45.3,
+      "error": null
+    },
+    {
+      "suite": "end_to_end",
+      "id": "fed-understand",
+      "passed": false,
+      "score": 0.705,
+      "details": {
+        "finished": true,
+        "mode": "understand",
+        "mode_ok": true,
+        "invented_citations": 0,
+        "citation_support": 0.705,
+        "claims": [
+          {
+            "claim": "The system has three main parts: the Board of Governors, the 12 Reserve Banks, and the Federal Open Market Committee (FOMC).",
+            "verdict": "partial",
+            "quotes": [
+              "This system has three main entities: the **Board of Governors, the Reserve Banks, and the Federal Open Market Committee (FOMC)**. "
+            ]
+          },
+          {
+            "claim": "The Board is a federal agency in Washington, D.C. that is not funded through the congressional budget process. Its seven governors oversee the whole system.",
+            "verdict": "partial",
+            "quotes": [
+              "The Board of Governors is an independent government agency based in Washington, D.C. \"Independent\" means that it does not receive its funding through ...",
+              "Federal Reserve Board members are appointed to single 14-year term, but if a member leaves office before the end of that term, the person nominated an...",
+              "In turn, the Board of Governors has oversight authority for the entire Federal Reserve System.\n\n",
+              "The Federal Open Market Committee (FOMC) is the Fed’s principal monetary policymaking body and comprises the seven members of the Board of Governors, ..."
+            ]
+          },
+          {
+            "claim": "Governors are appointed by the President and confirmed by the Senate. They serve staggered 14-year terms and generally can't be reappointed.",
+            "verdict": "partial",
+            "quotes": [
+              "The Federal Reserve’s governors serve staggered 14-year terms and may not be reappointed; all governors—including the Chair and Vice Chair—are appoint..."
+            ]
+          },
+          {
+            "claim": "The Chair, Vice Chair and Vice Chair for Supervision are chosen from among the governors. They are confirmed by the Senate for four-year terms in those roles.",
+            "verdict": "partial",
+            "quotes": [
+              "The Chair and the Vice Chair of the Board, as well as the Vice Chair for Supervision, are nominated by the President from among the members and are co..."
+            ]
+          },
+          {
+            "claim": "The 12 Reserve Banks are the system's operating arms. Each is separately incorporated with a nine-member board. Each bank's president and budget need Board approval.",
+            "verdict": "supported",
+            "quotes": [
+              "Federal Reserve Banks\n\nThe Congress chartered the twelve Federal Reserve Banks as operating arms of the central banking system.\n\n",
+              "Each Reserve Bank must submit its annual budget to the Board of Governors for approval, and the appointment and salary of its president are subject to...",
+              "Pursuant to the Federal Reserve Act, each of the 12 Reserve Banks is separately incorporated and has a nine-member board of directors.\n\n"
+            ]
+          },
+          {
+            "claim": "The FOMC sets interest-rate policy. Its voting members are the seven governors, the New York Fed president, and four other Reserve Bank presidents who rotate.",
+            "verdict": "partial",
+            "quotes": [
+              "In turn, the Board of Governors has oversight authority for the entire Federal Reserve System.\n\n",
+              "The Federal Open Market Committee (FOMC) is the Fed’s principal monetary policymaking body and comprises the seven members of the Board of Governors, ..."
+            ]
+          },
+          {
+            "claim": "Congress told the Fed in 1977 to promote maximum employment, stable prices and moderate long-term interest rates. The first two goals are called the 'dual mandate.'",
+            "verdict": "supported",
+            "quotes": [
+              "Monetary policy is guided by the Fed's statutory mandate from 1977 to promote \"**maximum employment, stable prices, and moderate long-term interest ra...",
+              "The shorthand everyone uses is the *dual* mandate, because moderate long-term rates are treated as a consequence of the other two rather than a separa...",
+              "The Fed has adopted an explicit target for stable prices: 2 percent inflation over the longer run, measured by the price index for personal consumptio...",
+              "Maximum employment has no such number, and the omission is deliberate. The Committee says the highest employment the economy can sustain without gener..."
+            ]
+          },
+          {
+            "claim": "The Fed targets 2% inflation over time, measured by the PCE price index. Maximum employment has no fixed number.",
+            "verdict": "supported",
+            "quotes": [
+              "The shorthand everyone uses is the *dual* mandate, because moderate long-term rates are treated as a consequence of the other two rather than a separa...",
+              "The Fed has adopted an explicit target for stable prices: 2 percent inflation over the longer run, measured by the price index for personal consumptio...",
+              "Maximum employment has no such number, and the omission is deliberate. The Committee says the highest employment the economy can sustain without gener..."
+            ]
+          },
+          {
+            "claim": "Its main lever is the federal funds target range. This is the rate banks charge each other for overnight loans.",
+            "verdict": "partial",
+            "quotes": [
+              "The Fed primarily conducts monetary policy through changes in the target for the federal funds rate. "
+            ]
+          },
+          {
+            "claim": "Two tools keep market rates inside that range. One is the interest the Fed pays banks on their reserves (IORB). The other is the overnight reverse repo facility, which acts as a floor.",
+            "verdict": "supported",
+            "quotes": [
+              "Adjusting that rate is the primary means of adjusting the stance of monetary policy and is what banks pay for overnight borrowing in the federal funds...",
+              "Posted: December 12, 2025 **Overnight reverse repo (ON RRP) operations work in conjunction with IORB to control the policy rate by providing a firm fl..."
+            ]
+          },
+          {
+            "claim": "Other tools include open market operations, the discount window, reserve requirements and a term deposit facility.",
+            "verdict": "partial",
+            "quotes": [
+              "- Open Market Operations\n- Discount Window\n- Reserve Requirements\n- Interest on Reserve Balances\n- Overnight Reverse Repurchase Agreement Operations\n-..."
+            ]
+          },
+          {
+            "claim": "The Fed stopped shrinking its balance sheet ('quantitative tightening') on December 1. It then started buying short-term Treasury bills to keep bank reserves ample, not to loosen policy.",
+            "verdict": "supported",
+            "quotes": [
+              "At its October meeting, the FOMC announced the end of balance sheet runoff, effective December 1. The FOMC subsequently announced the start of reserve...",
+              "While Treasury bill purchases increased bank reserves, they didn’t lower longer-term borrowing costs as other QE purchases did. ",
+              "Reserve management purchases buy short term bills to offset the drain from currency growth and the Treasury General Account, so they aim to hold reser..."
+            ]
+          },
+          {
+            "claim": "The Fed directly moves only short-term rates. Longer-term rates also reflect expectations and risk.",
+            "verdict": "supported",
+            "quotes": [
+              "Louis Fed summarizes, monetary-policy tools have their most direct effect on short-term interest rates, while longer-term rates incorporate expectatio..."
+            ]
+          },
+          {
+            "claim": "The Fed doesn't set mortgage rates directly. Mortgage rates track long-term Treasury yields more closely.",
+            "verdict": "partial",
+            "quotes": [
+              "## How the Federal Reserve affects mortgage rates\nThe Fed doesn't set mortgage rates or other consumer lending rates directly. "
+            ]
+          },
+          {
+            "claim": "The target range was reported as 3.75%–4.00%, set on September 16, 2026, and held on October 28.",
+            "verdict": "supported",
+            "quotes": [
+              "**The current US federal funds target range is 3.75%–4.00%**, set on 16 September 2026 and maintained on 28 October 2026.\n\n"
+            ]
+          },
+          {
+            "claim": "The September move was reported as the first rate increase since 2023. It followed a cut to 3.50%–3.75% in December 2025.",
+            "verdict": "partial",
+            "quotes": [
+              "The Federal Reserve left the federal funds rate unchanged at 3.75%–4.00% at its October 2026 meeting, following a 25bps hike in September, which was t...",
+              "In support of its goals and in light of the shift in the balance of risks, the Committee decided to lower the target range for the federal funds rate ..."
+            ]
+          },
+          {
+            "claim": "Minutes from the October meeting said almost all participants saw further hikes as likely appropriate. PCE inflation was 3.6% in the year through September.",
+            "verdict": "partial",
+            "quotes": [
+              "The minutes show almost all participants judged that raising the federal funds target range further would likely be appropriate to return inflation to...",
+              "## Inflation, energy prices and jobs\nFigures cited in the minutes show that inflation measured by the personal consumption expenditures (PCE) price in..."
+            ]
+          },
+          {
+            "claim": "Markets priced about a 99% chance of a quarter-point hike on December 9. Governor Waller was cited as saying a half-point hike is 'probably necessary.'",
+            "verdict": "partial",
+            "quotes": [
+              "CME FedWatch put the odds at 99.2% on November 27.\n\n",
+              "- Fed Governor Christopher Waller said a half-point rate hike in December is “probably necessary” and that the Fed may need to “shock people.” "
+            ]
+          },
+          {
+            "claim": "Independence vs. accountability is the core tension. Some reformers want shorter terms to protect independence. Others want more democratic control.",
+            "verdict": "partial",
+            "quotes": [
+              "Balancing Accountability and Independence … We argue that by diluting the power of the board in favor of newly democratized Reserve Banks, **our propo...",
+              "But Katz and Miran’s reforms offer more “democratic accountability,” explicitly removing independence, and placing Fed officials under the thumb of th...",
+              "The goals of independence and oversight can be in tension, and Congress has grappled with balancing the two through proposals to increase public discl..."
+            ]
+          },
+          {
+            "claim": "In June 2026, in Trump v. Cook, the Supreme Court upheld for-cause removal protections for Fed governors by a 5-4 vote. Commentators call the ruling narrow.",
+            "verdict": "partial",
+            "quotes": [
+              "# Trump v. Cook and For-Cause Removal of Federal Reserve Governors\n## CRS PRODUCT (LIBRARY OF CONGRESS)\nOn June 29, 2026, the Supreme Court issued its...",
+              "As a technical legal matter, the Supreme Court’s decision in Trump v. Cook was a narrow one. "
+            ]
+          },
+          {
+            "claim": "The Fed is widely criticized for reacting late to the 2021–22 inflation surge. It didn't raise rates until March 2022, and Chair Powell said tightening earlier 'would've been better.'",
+            "verdict": "supported",
+            "quotes": [
+              "**The Fed failed to forecast the sharp rise in inflation in 2021-2022** and its estimates of the Federal funds … **Fed’s misinterpretation of the data...",
+              "The Fed did not begin raising the federal funds rate target until March 2022 — three months after Fed officials publicly acknowledged the demand-side ...",
+              "When asked in a recent interview whether the Fed was too slow to recognize inflation in 2021, Chair Powell admitted, \"In hindsight, it would've been b..."
+            ]
+          },
+          {
+            "claim": "Some economists propose a clearer rules-based framework to improve accountability and transparency.",
+            "verdict": "supported",
+            "quotes": [
+              "Hetzel argues that a rule-based framework, with clearly communicated objectives, would promote the Federal Reserve’s accountability and transparency a..."
+            ]
+          }
+        ]
+      },
+      "cost_usd": 0.211687,
+      "judge_cost_usd": 0.01231,
+      "latency_s": 37.7,
+      "error": null
+    },
+    {
+      "suite": "end_to_end",
+      "id": "rav4-decide",
+      "passed": false,
+      "score": 0.658,
+      "details": {
+        "finished": true,
+        "mode": "decide",
+        "mode_ok": true,
+        "invented_citations": 0,
+        "citation_support": 0.658,
+        "claims": [
+          {
+            "claim": "The 2027 RAV4 LE FWD has an MSRP of $32,300 plus a $1,595 destination charge, for $33,895 before tax and fees.",
+            "verdict": "supported",
+            "quotes": [
+              "The cheapest version, the front-wheel-drive LE hybrid, now carries an **MSRP of $32,300**, up from $31,900, according to Toyota's Nov. 5 price sheet.\n...",
+              "With the $1,595 destination charge, that comes to $33,895.\n\n"
+            ]
+          },
+          {
+            "claim": "The RAV4 is hybrid-only now. The 6th generation dropped the gas-only engine, so there is no cheaper gas RAV4 to buy new.",
+            "verdict": "partial",
+            "quotes": [
+              "# 2027 Toyota RAV4: Pricing, Specs, and What’s New\nThe 2027 Toyota RAV4 builds on the all-new 6th generation that launched for 2026, which dropped the...",
+              "Tested vehicle: 2026 Toyota RAV4 Hybrid XLE 4-door 4-wheel drive Rating applies to 2026 models The Toyota RAV4 was redesigned for the 2026 model year ..."
+            ]
+          },
+          {
+            "claim": "Verified RAV4 buyers paid a median 2.2% under MSRP. That is about $700 on this trim, nowhere near the roughly $8,900 gap to your budget.",
+            "verdict": "partial",
+            "quotes": [
+              "Verified RAV4 buyers paid a median 2.2% under MSRP (2025-12–2026-10); the CarWhere Index target is 4.2% off before rebates.\n\n"
+            ]
+          },
+          {
+            "claim": "The CR-V LX 2WD gas has an MSRP of $31,520. Destination is listed at $1,450 by Honda and $1,550 by a price tracker, so it lands around $33,000–$33,100.",
+            "verdict": "partial",
+            "quotes": [
+              "# 2027 Honda CR-V Pricing and EPA Ratings\n- Trim · Powertrain · MSRP^1 · TSRP^2 · EPA Mileage Rating^3 City/Hwy/Combined\n- LX (2WD) · 1.5T/CVT · $31,5...",
+              "2 Total Suggested Retail Price (TSRP) includes $1,450 destination charge, excluding tax, license, registration and options. ",
+              "$1,550 destination (2027 MY); $33,070 incl.\n\n",
+              "Verified buyers paid a median 5.7% under MSRP (49 deals).\n\n"
+            ]
+          },
+          {
+            "claim": "CR-V buyers reported a median 5.7% under MSRP, though that sample covers older model years.",
+            "verdict": "partial",
+            "quotes": [
+              "$1,550 destination (2027 MY); $33,070 incl.\n\n",
+              "Verified buyers paid a median 5.7% under MSRP (49 deals).\n\n"
+            ]
+          },
+          {
+            "claim": "Dealer add-ons can raise prices further. One CR-V listing shows a $699 dealer fee.",
+            "verdict": "supported",
+            "quotes": [
+              "**MSRP $34,570** · Dealer Fee +$699 · Your Price $35,269 · You may also qualify for...\n\nSee photos and info on this 2027 Honda® CR-V LX, available onl..."
+            ]
+          },
+          {
+            "claim": "The RAV4 Hybrid FWD is rated 47 city / 40 highway / 43 combined mpg.",
+            "verdict": "unsupported",
+            "quotes": [
+              "## Quick Summary: 2026 Toyota RAV4 Fuel Economy\nFront-wheel-drive Hybrid models (LE, SE, and XLE Premium) lead the lineup with an impressive EPA-estim...",
+              "## Key Takeaways: 2026 Toyota RAV4 MPG\n- **All-Hybrid Lineup**: Every 2026 RAV4 trim is now electrified, officially eliminating gas-only engines from ..."
+            ]
+          },
+          {
+            "claim": "The gas CR-V FWD is rated 28 / 33 / 30 mpg. The CR-V Hybrid FWD is rated 43 / 36 / 40 mpg.",
+            "verdict": "partial",
+            "quotes": [
+              "# 2026 Honda CR-V MPG: Fuel Economy, Gas Mileage & Efficiency \\| Honda of Lincoln\nFor front-wheel-drive configurations, the EPA-estimated fuel economy...",
+              "## Comparing Horsepower and Gas Mileage Across the 2026 Honda CR-V Lineup\nFront-wheel-drive hybrid models achieve an impressive EPA-estimated **43 mpg..."
+            ]
+          },
+          {
+            "claim": "Real-world highway mileage is lower. One source estimates 34–37 mpg at 75 mph for the RAV4 Hybrid.",
+            "verdict": "supported",
+            "quotes": [
+              "**Real-World MPG Expectations** EPA combined: 40 MPG | Real-world city: 42–45 MPG | Real-world highway (75 mph): 34–37 MPG | Cold-weather penalty: 3–5..."
+            ]
+          },
+          {
+            "claim": "Consumer Reports predicts above-average reliability for the 2026 CR-V Hybrid. Two reliability indexes disagree on which model is ahead, and both show only a small gap.",
+            "verdict": "partial",
+            "quotes": [
+              "Re-activate\n\n    Honda CR-V Hybrid\n\n    CR MPG:\n\n    Reliability\n\n    Predicted Reliability\n\n    We expect the 2026 CR-V Hybrid will be more reliable ...",
+              "# Honda CR-V vs Toyota RAV4: Reliability Compared\nHonda CR-V reliability comparison\n\nVS\n\nMore Reliable Toyota RAV4 reliability comparison\n\nThe Toyota ...",
+              "The Honda CR-V edges out the Toyota RAV4 in reliability with an average score of 89/100 compared to the RAV4's 85/100.\n\n"
+            ]
+          },
+          {
+            "claim": "The 2026 RAV4 is a first-year redesign, so it has the least real-world reliability data.",
+            "verdict": "supported",
+            "quotes": [
+              "- First-year redesign: least real-world reliability data in this pair.\n\n",
+              "As of research, the 2026 CR-V has a 5-star overall NHTSA rating and rated Good in the IIHS small-overlap, side, and headlight evaluations, but receive..."
+            ]
+          },
+          {
+            "claim": "The 2026 RAV4 got an Acceptable rating in IIHS's updated moderate-overlap test and did not earn a Top Safety Pick. Its rear-passenger results were also Acceptable.",
+            "verdict": "partial",
+            "quotes": [
+              "It earned **Good** ratings in the small-overlap front and side crash tests, but received an **Acceptable** rating in the updated moderate-overlap fron...",
+              "Its driver measures were all Good, but IIHS gave the rear passenger's head and neck, chest, and restraints Acceptable ratings. "
+            ]
+          },
+          {
+            "claim": "The CR-V was an IIHS Top Safety Pick for 2025 and has a 5-star NHTSA rating. One secondary source reports a Poor 2026 moderate-overlap result.",
+            "verdict": "partial",
+            "quotes": [
+              "The CR-V was rated as a Top Safety Pick by the Insurance Institute for Highway Safety (IIHS) for the 2025 model year, and received a 5-Star overall sc...",
+              "- First-year redesign: least real-world reliability data in this pair.\n\n",
+              "As of research, the 2026 CR-V has a 5-star overall NHTSA rating and rated Good in the IIHS small-overlap, side, and headlight evaluations, but receive..."
+            ]
+          },
+          {
+            "claim": "Toyota covers the hybrid battery for 10 years/150,000 miles and includes 2 years of free scheduled maintenance.",
+            "verdict": "supported",
+            "quotes": [
+              "The hybrid battery carries a 10-year/150,000-mile warranty and transfers it in full to the next owner. ",
+              "## Hybrid Battery and Corrosion Coverage\nThe high-voltage lithium-ion battery on the 2026 CR-V Sport Hybrid carries an 8-year or 100,000-mile warranty...",
+              "Toyota wins on hybrid battery coverage in non-CARB states at 10/150 versus Honda’s 8/100, and Toyota also includes 2 years of complimentary ToyotaCare..."
+            ]
+          },
+          {
+            "claim": "Cheaper fuel-efficient options exist. The Corolla Hybrid is listed at $23,725–$24,975 and rated 50 mpg combined. The Elantra Hybrid is $25,650 and rated 54 mpg combined.",
+            "verdict": "partial",
+            "quotes": [
+              "# Cheapest Hybrid Cars of 2026: Best Budget HEVs Ranked by MPG\n## 2026's Cheapest Hybrid Cars Ranked by Starting Price\n| Model | Base MSRP | EPA Combi...",
+              "… The 2026 Toyota Corolla Hybrid, the cheapest new hybrid available, achieves an EPA-rated 50 MPG combined (53 city / 46 highway).\n\n",
+              "The 2026 Toyota Corolla Hybrid LE is one of the least-expensive dedicated hybrid sedans, with a base MSRP of $24,975 before destination and other fees...",
+              "The 2026 Elantra Hybrid Blue starts at $25,650 before freight and is rated at 51 mpg city, 58 highway and 54 combined.\n\n"
+            ]
+          },
+          {
+            "claim": "A certified pre-owned 2021–2023 Prius was listed at $14,900–$17,800, from a single source that needs checking.",
+            "verdict": "unsupported",
+            "quotes": [
+              "Based on 2026 U.S.\n\n| Toyota Corolla Hybrid LE | $24,925 | $5,840 | $2,140 | 38% |\n| Hyundai Elantra Hybrid Blue | $25,150 | $5,910 | $2,280 | 41% |\n|..."
+            ]
+          },
+          {
+            "claim": "Average new-car loan rates are about 6.35% (Experian) to 7.06% for 60 months.",
+            "verdict": "supported",
+            "quotes": [
+              "The average car loan interest rate for new cars is 6.35%, while the average interest rate for used cars is 11.19%; your actual rate will vary based on...",
+              "As of 2026, Bankrate reports an average APR of about 7.06% for a 60-month new car loan.\n\n"
+            ]
+          },
+          {
+            "claim": "A new car loses about 20% of its value in year one. Loans of 6–7 years can leave you owing more than the car is worth.",
+            "verdict": "supported",
+            "quotes": [
+              "A new car loses roughly 20% of its value in year one — including about 11% the moment it leaves the lot — and around 60% over five years. ",
+              "Since a new car loses roughly 20% of its value in year one and about 60% over five years, stretching a loan to 6 or 7 years means you are often underw..."
+            ]
+          },
+          {
+            "claim": "NADA suggests a down payment of at least 20%.",
+            "verdict": "supported",
+            "quotes": [
+              "To avoid going upside down on your auto loan, NADA Guides recommends paying at least 20 percent of a vehicle's price as a down payment.\n\n"
+            ]
+          }
+        ]
+      },
+      "cost_usd": 0.341779,
+      "judge_cost_usd": 0.011868,
+      "latency_s": 70.4,
+      "error": null
+    }
+  ]
+}

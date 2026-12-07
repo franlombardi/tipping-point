@@ -25,7 +25,7 @@ The full approved plan lives at `C:\Users\franc\.claude\plans\pasted-content-id-
 
 - `backend/`: Python 3.13, uv, FastAPI, Pydantic v2, SQLModel (SQLite), official `anthropic` SDK, Server-Sent Events, pytest, ruff, pyright.
 - `frontend/`: Next.js (App Router, TypeScript), Tailwind, shadcn/ui, React Flow, Recharts.
-- `evals/`: eval dataset and runner. Results summarized in `evals/RESULTS.md`.
+- `backend/evals/`: eval cases and runner. Results saved to `evals/results/` and summarized in `evals/RESULTS.md` (repo root).
 
 ## Commands
 
@@ -35,7 +35,10 @@ The full approved plan lives at `C:\Users\franc\.claude\plans\pasted-content-id-
 | Backend lint and types | `backend`: `uv run ruff check .` and `uv run pyright` |
 | Backend server | `backend`: `uv run uvicorn app.main:app --reload --port 8000` |
 | Frontend dev server | `frontend`: `npm run dev` (port 3000) |
-| Frontend checks | `frontend`: `npm run lint` and `npm run build` |
+| Frontend checks | `frontend`: `npm run lint`, `npm test` and `npm run build` |
+| Backend formatting (CI checks it) | `backend`: `uv run ruff format .` |
+| Evals (cost money, run by hand) | `backend`: `uv run python -m evals` (add `--full` for live end-to-end runs, `--provider openai`, `--dry-run`) |
+| Check for new models (free) | `backend`: `uv run python -m tools.check_models` |
 
 ## Working with Francesco
 

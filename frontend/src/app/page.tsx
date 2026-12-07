@@ -6,6 +6,7 @@ import AdvocateCard from "@/components/AdvocateCard";
 import AnswerView from "@/components/AnswerView";
 import ClarifyingQuestions from "@/components/ClarifyingQuestions";
 import DecisionView from "@/components/DecisionView";
+import ModelSettings, { type Setup } from "@/components/ModelSettings";
 import NodeDetails from "@/components/NodeDetails";
 import RecentRuns, { type RunSummary } from "@/components/RecentRuns";
 import ThinkingMap from "@/components/ThinkingMap";
@@ -57,6 +58,7 @@ export default function Home() {
   const [state, dispatch] = useReducer(reducer, initialRunState);
   const [selected, setSelected] = useState<string | null>(null);
   const [runs, setRuns] = useState<RunSummary[]>([]);
+  const [setup, setSetup] = useState<Setup | null>(null);
   const sourceRef = useRef<EventSource | null>(null);
   const elapsed = useElapsed(state);
   // A replay never blocks starting a new run.
@@ -112,7 +114,7 @@ export default function Home() {
       const res = await fetch(`${API_URL}/runs`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: trimmed }),
+        body: JSON.stringify({ question: trimmed, ...(setup ?? {}) }),
       });
       if (!res.ok) throw new Error(await errorMessage(res));
       const { run_id } = (await res.json()) as { run_id: string };
@@ -184,6 +186,7 @@ export default function Home() {
           </button>
         </div>
         {inputError && <p className="text-sm text-red-600">{inputError}</p>}
+        <ModelSettings apiUrl={API_URL} value={setup} onChange={setSetup} disabled={busy} />
         <div className="flex flex-wrap gap-2 text-sm">
           {EXAMPLES.map((ex) => (
             <button

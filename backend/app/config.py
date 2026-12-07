@@ -37,6 +37,8 @@ class Settings(BaseSettings):
 class Price(BaseModel):
     input: float
     output: float
+    # Price of tokens read from the prompt cache, when the provider lists one.
+    cached_input: float | None = None
 
 
 class ProviderConfig(BaseModel):
@@ -49,6 +51,13 @@ class ModelsConfig(BaseModel):
     default_provider: str
     default_preset: str
     providers: dict[str, ProviderConfig]
+    # A mix serves each tier from a different provider, e.g. {fast: anthropic, ...}.
+    mixes: dict[str, dict[Tier, str]] = {}
+
+    def choices(self) -> list[str]:
+        """Every provider choice a run can use: real providers with presets, then mixes."""
+        real = [name for name, p in self.providers.items() if p.presets]
+        return real + list(self.mixes)
 
     def model_for(self, tier: Tier, provider: str, preset: str) -> str:
         """Return the pinned model ID that fills a tier for a provider and preset."""

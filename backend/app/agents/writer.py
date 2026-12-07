@@ -16,6 +16,10 @@ from app.runs import Run
 AGENT = "writer"
 
 
+# Quotes kept per source: shown to the fact-checker and used to check citations.
+MAX_QUOTES = 5
+
+
 class SourceRef(BaseModel):
     id: int
     url: str
@@ -67,7 +71,7 @@ def build_notes(findings: list[tuple[str, ResearchResult]]) -> tuple[str, list[S
                         page_age=page_age.get(c.url),
                     )
                     registry[c.url] = ref
-                if c.cited_text and c.cited_text not in ref.quotes and len(ref.quotes) < 3:
+                if c.cited_text and c.cited_text not in ref.quotes and len(ref.quotes) < MAX_QUOTES:
                     ref.quotes.append(c.cited_text)
                 tag = f"[S{ref.id}]"
                 if tag not in tags:
@@ -113,6 +117,8 @@ Rules:
   and mention the tipping points that matter.
 - Every factual point lists the numbers of the sources that support it (source_ids).
   Use only numbers from the Sources list. Never invent a source or a number.
+- Cite a source only for what that source itself says. Keep each cited point close to the
+  research notes' wording. Your own conclusions, comparisons and arithmetic get no source_ids.
 - If the notes don't support something, leave it out or put it in caveats.
 - Where sources disagree or figures may be outdated, say so in caveats.
 - If the topic is marked sensitive (health, legal, large money): inform, don't decide.

@@ -1,0 +1,16 @@
+# End to end: the whole pipeline with live web search. Only run with --full (about $0.25 each).
+# Clarifying questions get the first suggested option, or "No preference".
+# Measures: finishes, invented citations (target 0), whether cited sources support each
+# claim (judged against the quoted source text), cost and time.
+
+- id: refinance-decide
+  question: Should I refinance a $300,000 mortgage at 7% with 25 years left?
+  expect_mode: decide
+
+- id: fed-understand
+  question: How does the Fed set interest rates?
+  expect_mode: understand
+
+- id: rav4-decide
+  question: Should I lease or buy a Toyota RAV4 Hybrid?
+  expect_mode: decide

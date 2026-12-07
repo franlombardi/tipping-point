@@ -1,0 +1,69 @@
+# Planner: 2 to 4 sub-questions that cover what matters and don't overlap.
+# must_cover: topics a good plan has to include. A judge model checks coverage and overlap.
+
+- id: ev-georgia
+  context: |
+    # User question
+    Should I lease or buy an EV in Georgia?
+    Mode: decide
+    # What the user told us
+    - Miles per year? -> About 12,000
+    - How long do you keep a car? -> About 6 years
+  must_cover:
+    - lease prices or terms
+    - buying costs (price, loan rates or depreciation)
+    - Georgia or federal EV incentives, taxes or fees
+
+- id: refinance
+  context: |
+    # User question
+    Is it worth refinancing my 7% mortgage right now?
+    Mode: decide
+    # What the user told us
+    - Loan balance? -> $310,000
+    - Years left? -> 26
+  must_cover:
+    - current mortgage refinance rates
+    - closing costs of a refinance
+    - break-even time or how long the user stays
+
+- id: fed
+  context: |
+    # User question
+    How does the Fed set interest rates?
+    Mode: understand
+  must_cover:
+    - the FOMC and the federal funds rate target
+    - the tools the Fed uses (for example interest on reserves or open market operations)
+    - what the Fed looks at (inflation, employment, the dual mandate)
+
+- id: job-offer
+  context: |
+    # User question
+    Should I take a job offer in Austin at $140k or stay in Denver at $125k?
+    Mode: decide
+    # What the user told us
+    - Remote option? -> No, on site in both
+  must_cover:
+    - cost of living or housing costs in Austin versus Denver
+    - state income tax differences (Texas has none, Colorado has one)
+    - a risk or counter-argument (for example job stability or career growth)
+
+- id: solar
+  context: |
+    # User question
+    Should I put solar panels on my house in Phoenix?
+    Mode: decide
+  must_cover:
+    - installation cost
+    - incentives, tax credits or net metering rules in Arizona
+    - savings or payback period
+
+- id: inflation
+  context: |
+    # User question
+    Why did inflation rise so much in 2022?
+    Mode: understand
+  must_cover:
+    - supply chain or energy shocks
+    - demand side causes (stimulus, low rates, strong spending)

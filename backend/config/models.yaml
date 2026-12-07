@@ -31,8 +31,35 @@ providers:
     tool_prices:
       web_search_per_1000: 10.00
 
-  # Filled in during phase 4 with OpenAI's current models and prices.
+  # OpenAI lists no dated snapshots for these models, so the aliases are the pins.
+  # Prices from developers.openai.com/api/docs/pricing, checked 6 Dec 2026
+  # (standard tier, prompts under 272K tokens). Search content tokens are billed as input.
   openai:
-    presets: {}
-    prices: {}
-    tool_prices: {}
+    presets:
+      balanced:
+        fast: gpt-6-luna
+        balanced: gpt-6.2-sol
+        smart: gpt-6.2-astra
+      best_quality:
+        fast: gpt-6.2-sol
+        balanced: gpt-6.2-astra
+        smart: gpt-6.2-astra
+      lowest_cost:
+        fast: gpt-6-luna
+        balanced: gpt-6-luna
+        smart: gpt-6.2-sol
+    prices:
+      gpt-6.2-astra: {input: 8.00, cached_input: 0.40, output: 40.00}
+      gpt-6.2-sol: {input: 2.00, cached_input: 0.10, output: 10.00}
+      gpt-6-luna: {input: 0.10, cached_input: 0.01, output: 0.50}
+    tool_prices:
+      web_search_per_1000: 10.00
+
+# Mixes serve each tier from a different provider. In "mixed", Claude researches
+# (its citations point at exact quotes) and writes, while an OpenAI model fact-checks
+# and argues the other side, so the checking comes from a different model family.
+mixes:
+  mixed:
+    fast: anthropic
+    balanced: openai
+    smart: anthropic

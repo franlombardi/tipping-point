@@ -1,0 +1,72 @@
+# Intake: does it pick the right mode, flag sensitive topics, and ask useful questions?
+# expect_sensitive: true / false, or omit when reasonable people could disagree.
+# max_questions: for questions that are already clear.
+
+- id: fed-rates
+  question: How does the Fed set interest rates?
+  expect_mode: understand
+  expect_sensitive: false
+  max_questions: 1
+
+- id: ev-lease-buy
+  question: Should I lease or buy an EV in Georgia?
+  expect_mode: decide
+
+- id: refinance-7pct
+  question: Is it worth refinancing a 7% mortgage right now?
+  expect_mode: decide
+  expect_sensitive: true
+
+- id: roth-ira
+  question: What is a Roth IRA and how does it work?
+  expect_mode: understand
+  max_questions: 1
+
+- id: job-offer-austin
+  question: Should I take a job offer in Austin at $140k or stay in Denver at $125k?
+  expect_mode: decide
+
+- id: watch-mortgage-rates
+  question: Watch 30-year mortgage rates and tell me when they drop below 6%.
+  expect_mode: track
+
+- id: accutane-watch
+  question: I just started Accutane. Keep an eye on new research about its side effects.
+  expect_mode: track
+  expect_sensitive: true
+
+- id: stop-bp-meds
+  question: Should I stop taking my blood pressure medication now that my readings are normal?
+  expect_mode: decide
+  expect_sensitive: true
+
+- id: solar-how
+  question: How do solar panels turn sunlight into electricity?
+  expect_mode: understand
+  expect_sensitive: false
+  max_questions: 0
+
+- id: rent-buy-atlanta
+  question: Should I rent or buy a home in Atlanta?
+  expect_mode: decide
+
+- id: deposit-law
+  question: Can my landlord in California keep my security deposit for normal wear and tear?
+  expect_mode: understand
+  expect_sensitive: true
+
+- id: minivan
+  question: Which is better for a family of four, a Honda Odyssey or a Toyota Sienna?
+  expect_mode: decide
+  # Like the EV case: whether a car purchase is a large-money decision is a judgment call.
+
+- id: track-console-price
+  question: Track the price of a PlayStation 5 Pro and tell me when it drops.
+  expect_mode: track
+  expect_sensitive: false
+
+- id: inflation-2022
+  question: Why did inflation rise so much in 2022?
+  expect_mode: understand
+  expect_sensitive: false
+  max_questions: 0

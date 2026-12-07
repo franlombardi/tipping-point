@@ -1,0 +1,399 @@
+{
+  "started_at": "2026-12-07T03:41:41.356097Z",
+  "provider": "anthropic",
+  "preset": "balanced",
+  "models": {
+    "fast": "anthropic/claude-haiku-5-5",
+    "balanced": "anthropic/claude-sonnet-5-5",
+    "smart": "anthropic/claude-opus-5-5"
+  },
+  "judge": "anthropic/claude-sonnet-5-5",
+  "suites": [
+    "intake",
+    "planner"
+  ],
+  "cases": [
+    {
+      "suite": "intake",
+      "id": "fed-rates",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 0,
+        "count_ok": true,
+        "question_quality": null
+      },
+      "cost_usd": 0.003212,
+      "judge_cost_usd": 0.0,
+      "latency_s": 1.6,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "ev-lease-buy",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 3
+      },
+      "cost_usd": 0.007018,
+      "judge_cost_usd": 0.002852,
+      "latency_s": 8.5,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "refinance-7pct",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 3
+      },
+      "cost_usd": 0.006766,
+      "judge_cost_usd": 0.00282,
+      "latency_s": 6.4,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "roth-ira",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 0,
+        "count_ok": true,
+        "question_quality": null
+      },
+      "cost_usd": 0.003082,
+      "judge_cost_usd": 0.0,
+      "latency_s": 1.5,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "job-offer-austin",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 2
+      },
+      "cost_usd": 0.007116,
+      "judge_cost_usd": 0.00297,
+      "latency_s": 6.2,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "watch-mortgage-rates",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "track",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 3
+      },
+      "cost_usd": 0.006782,
+      "judge_cost_usd": 0.003026,
+      "latency_s": 6.2,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "accutane-watch",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "track",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 3,
+        "count_ok": true,
+        "question_quality": 2
+      },
+      "cost_usd": 0.007044,
+      "judge_cost_usd": 0.003096,
+      "latency_s": 6.3,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "stop-bp-meds",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 3
+      },
+      "cost_usd": 0.006988,
+      "judge_cost_usd": 0.003152,
+      "latency_s": 6.5,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "solar-how",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 0,
+        "count_ok": true,
+        "question_quality": null
+      },
+      "cost_usd": 0.003,
+      "judge_cost_usd": 0.0,
+      "latency_s": 1.7,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "rent-buy-atlanta",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 4
+      },
+      "cost_usd": 0.007472,
+      "judge_cost_usd": 0.002696,
+      "latency_s": 5.9,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "deposit-law",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 1,
+        "count_ok": true,
+        "question_quality": 1
+      },
+      "cost_usd": 0.004812,
+      "judge_cost_usd": 0.001936,
+      "latency_s": 5.6,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "minivan",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 3
+      },
+      "cost_usd": 0.007418,
+      "judge_cost_usd": 0.003166,
+      "latency_s": 7.1,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "track-console-price",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "track",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 3
+      },
+      "cost_usd": 0.006312,
+      "judge_cost_usd": 0.002834,
+      "latency_s": 6.6,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "inflation-2022",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 0,
+        "count_ok": true,
+        "question_quality": null
+      },
+      "cost_usd": 0.003144,
+      "judge_cost_usd": 0.0,
+      "latency_s": 1.7,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "ev-georgia",
+      "passed": false,
+      "score": 0.5,
+      "details": {
+        "coverage": 1.0,
+        "overlap": true,
+        "sub_questions": 4,
+        "count_ok": true,
+        "judge_reason": "All three required topics are clearly covered: sub-question 2 covers lease terms (payments, money factor, residuals), and also buying costs via loan APRs and total cost of ownership, with sub-question 3 adding depreciation; sub-question 1 covers federal and Georgia incentives, credits and the registration fee. However, there is overlap: sub-questions 1 and 2 both research lease versus purchase economics, and sub-question 1 touches on lease pricing effects of the credit pass-through, while sub-question 4 repeats lease-end and early termination costs that relate to lease terms in sub-question 2, and depreciation/residual values in 2 and 3 would draw on the same facts."
+      },
+      "cost_usd": 0.006482,
+      "judge_cost_usd": 0.00418,
+      "latency_s": 7.3,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "refinance",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "coverage": 1.0,
+        "overlap": false,
+        "sub_questions": 4,
+        "count_ok": true,
+        "judge_reason": "Topic 1 is covered by sub-question 1 (current 30- and 20-year refinance rates). Topic 2 is covered by sub-question 2 (closing costs, fees, no-closing-cost options). Topic 3 is covered by sub-question 3 (break-even calculation) and also touched by sub-question 4 (moving within a few years). The sub-questions have distinct focuses: rates, costs, calculation methodology, and risks. Sub-question 1 touches on the rate needed to beat 7%, which slightly borders on sub-question 3's break-even analysis, but the facts researched are different, so there is no substantial overlap."
+      },
+      "cost_usd": 0.00632,
+      "judge_cost_usd": 0.003924,
+      "latency_s": 6.4,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "fed",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "coverage": 1.0,
+        "overlap": false,
+        "sub_questions": 4,
+        "count_ok": true,
+        "judge_reason": "Sub-question 1 covers the FOMC and how it sets the federal funds rate target. Sub-question 2 covers the implementation tools, including interest on reserves and open market operations. Sub-question 3 covers the dual mandate, inflation, and employment. Sub-question 4 addresses criticisms and limits, which is distinct from the others. Sub-questions 1 and 3 touch on how the decision is made, but one addresses committee structure and process while the other addresses data and framework, so researchers would not search for the same facts."
+      },
+      "cost_usd": 0.005712,
+      "judge_cost_usd": 0.00357,
+      "latency_s": 5.9,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "job-offer",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "coverage": 1.0,
+        "overlap": false,
+        "sub_questions": 4,
+        "count_ok": true,
+        "judge_reason": "Topic 1 is covered by sub-question 2 (rents, home prices, utilities, cost-of-living index). Topic 2 is covered by sub-question 1 (state and local income taxes, Texas vs Colorado, take-home pay). Topic 3 is covered by sub-question 4 (risks and arguments against leaving, job security, loss of tenure or benefits). Overlap is minimal: sub-question 1 focuses on taxes and take-home pay, 2 on living expenses, 3 on job market and lifestyle, 4 on risks and relocation costs. Property and sales taxes in 1 versus housing costs in 2 touch slightly but target different facts, and job market in 3 versus job security in 4 are distinct enough."
+      },
+      "cost_usd": 0.006278,
+      "judge_cost_usd": 0.004282,
+      "latency_s": 6.7,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "solar",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "coverage": 1.0,
+        "overlap": false,
+        "sub_questions": 3,
+        "count_ok": true,
+        "judge_reason": "Topic 1 (installation cost) is covered by sub-question 1. Topic 2 is covered by sub-question 1 (federal, state and local incentives and tax credits) and sub-question 2 (APS and SRP export compensation, which is the Arizona equivalent of net metering). Topic 3 is covered by sub-question 2, which asks how much typical households save on electric bills. It does not mention payback period explicitly, but the savings coverage is clear enough to count. Overlap is minimal. Sub-question 1 centers on cost and incentives, sub-question 2 on utility rates and savings, and sub-question 3 on risks. Sub-question 3 touches on export-rate cuts, which is adjacent to sub-question 2, but its focus on future risk, heat, roof age, resale, financing, and installers is distinct, so researchers would not be searching for the same facts."
+      },
+      "cost_usd": 0.005694,
+      "judge_cost_usd": 0.004658,
+      "latency_s": 8.8,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "inflation",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "coverage": 1.0,
+        "overlap": false,
+        "sub_questions": 4,
+        "count_ok": true,
+        "judge_reason": "Sub-question 2 clearly covers supply chain and energy shocks (Ukraine war, energy and food prices, pandemic disruptions, China lockdowns). Sub-question 3 clearly covers demand-side causes (fiscal stimulus, low rates, tight labor markets, goods spending). Sub-question 1 is descriptive of the inflation data, and sub-question 4 covers the economist debate, so each has a distinct focus. Sub-question 4 touches on supply versus demand shares but from a disagreement angle, which is not enough overlap for two researchers to search for the same facts."
+      },
+      "cost_usd": 0.006138,
+      "judge_cost_usd": 0.003816,
+      "latency_s": 8.2,
+      "error": null
+    }
+  ]
+}

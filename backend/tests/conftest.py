@@ -24,7 +24,7 @@ def fake_provider() -> FakeProvider:
 def override_dependencies(store: RunStore, fake_provider: FakeProvider) -> Iterator[None]:
     """API tests never touch the real database file or the real API."""
     app.dependency_overrides[get_run_store] = lambda: store
-    app.dependency_overrides[get_provider] = lambda: fake_provider
+    app.dependency_overrides[get_provider] = lambda: lambda choice, preset: fake_provider
     yield
     app.dependency_overrides.clear()
 

@@ -52,9 +52,14 @@ def build_context(question: str, intake: IntakeResult, answers: dict[str, str] |
 
 
 async def execute_run(
-    run: Run, *, provider: Provider, models: ModelsConfig, settings: Settings
+    run: Run,
+    *,
+    provider: Provider,
+    models: ModelsConfig,
+    settings: Settings,
+    setup: dict[str, str] | None = None,
 ) -> None:
-    await run.emit("run.started", question=run.question)
+    await run.emit("run.started", question=run.question, **(setup or {}))
     try:
         intake = await run_intake(run, provider=provider, models=models)
         await run.emit("intake.questions", **intake.model_dump())

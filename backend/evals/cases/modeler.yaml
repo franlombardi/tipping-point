@@ -1,0 +1,233 @@
+# Modeler: given fixed research notes, does it pick the right template, pull the right
+# numbers, cite only real sources, and so reach the right answer?
+# expect_inputs: key -> value a careful person would extract (default tolerance 2%).
+# expect_winner: 0 or 1, the option index in the template's order, computed by the tested
+#   engine from expect_inputs (tools/verify_cases checks every case still agrees).
+
+- id: corolla-lease-buy
+  context: |
+    # User question
+    Should I lease or buy a Toyota Corolla Hybrid?
+    Mode: decide
+    # What the user told us
+    - Miles per year? -> About 15,000
+    - How long do you keep a car? -> About 7 years
+    - How would you pay? -> A loan with 10% down
+  notes: |
+    ## Sub-question: prices and lease offers
+    The 2026 Corolla Hybrid LE starts at $26,500 before fees.[S1] Toyota's current lease offer
+    is $329 a month for 36 months with $2,999 due at signing, 12,000 miles a year, and $0.25
+    per mile over the limit.[S2]
+    ## Sub-question: financing and taxes
+    The average new-car loan rate is 6.2% for a 60-month loan.[S3] Georgia charges a one-time
+    title ad valorem tax of 7% of the car's value.[S4]
+    ## Sub-question: depreciation
+    Compact hybrids lose about 12% of their value a year.[S5]
+  sources:
+    - {id: 1, url: "https://www.toyota.com/corollahybrid", title: "2026 Corolla Hybrid", quotes: ["Starting MSRP $26,500"]}
+    - {id: 2, url: "https://www.toyota.com/deals", title: "Corolla Hybrid lease offer", quotes: ["$329/mo for 36 months, $2,999 due at signing, 12,000 miles per year"]}
+    - {id: 3, url: "https://www.example-rates.com/auto", title: "Auto loan rates", quotes: ["new-car loans averaged 6.2% for 60 months"]}
+    - {id: 4, url: "https://dor.georgia.gov/tavt", title: "Georgia TAVT", quotes: ["The TAVT rate is 7.0% of the fair market value"]}
+    - {id: 5, url: "https://www.example-cars.com/depreciation", title: "Hybrid depreciation", quotes: ["compact hybrids lose about 12% of their value per year"]}
+  expect_template: lease_vs_buy
+  expect_inputs:
+    horizon_years: 7
+    annual_miles: 15000
+    purchase_price: 26500
+    down_payment: 2650
+    loan_rate: 6.2
+    loan_years: 5
+    sales_tax: 7
+    annual_depreciation: 12
+    monthly_lease_payment: 329
+    lease_due_at_signing: 2999
+    lease_term_years: 3
+    lease_mile_cap: 12000
+    overage_per_mile: 0.25
+  expect_winner: 1
+
+- id: ev-short-lease
+  context: |
+    # User question
+    Should I lease or buy a Hyundai Ioniq 5?
+    Mode: decide
+    # What the user told us
+    - Miles per year? -> About 8,000
+    - How long do you keep a car? -> 3 years, I like new cars
+    - How would you pay? -> Cash if I buy
+  notes: |
+    ## Sub-question: prices and lease offers
+    The Ioniq 5 SE costs $48,000.[S1] Hyundai is offering a subsidized lease at $199 a month
+    for 36 months with $1,500 due at signing and 10,000 miles a year.[S2]
+    ## Sub-question: depreciation and taxes
+    Used EVs lost about 20% of their value a year recently.[S3] Sales tax is 7%.[S4]
+  sources:
+    - {id: 1, url: "https://www.hyundaiusa.com/ioniq-5", title: "Ioniq 5", quotes: ["SE from $48,000"]}
+    - {id: 2, url: "https://www.hyundaiusa.com/offers", title: "Ioniq 5 lease", quotes: ["$199/month, 36 months, $1,500 due at signing, 10,000 miles/year"]}
+    - {id: 3, url: "https://www.example-ev.com/resale", title: "EV resale values", quotes: ["used EVs have lost roughly 20% of value per year"]}
+    - {id: 4, url: "https://www.example-tax.com", title: "Vehicle sales tax", quotes: ["a 7% tax applies to vehicle purchases"]}
+  expect_template: lease_vs_buy
+  expect_inputs:
+    horizon_years: 3
+    annual_miles: 8000
+    purchase_price: 48000
+    loan_years: 0
+    annual_depreciation: 20
+    monthly_lease_payment: 199
+    lease_due_at_signing: 1500
+    lease_term_years: 3
+    lease_mile_cap: 10000
+  expect_winner: 0
+
+- id: rent-buy-atlanta
+  context: |
+    # User question
+    Should I rent or buy a home in Atlanta?
+    Mode: decide
+    # What the user told us
+    - How long will you stay? -> About 4 years
+    - Budget? -> Homes around $380,000, 20% down
+    - Current rent? -> $2,100 a month
+  notes: |
+    ## Sub-question: buying costs
+    30-year fixed mortgage rates average 6.4%.[S1] Fulton County's effective property tax rate
+    is about 1.1%.[S2] Atlanta home prices rose 3% over the last year.[S3]
+    ## Sub-question: renting
+    Rents in Atlanta grew about 2% over the past year.[S4]
+  sources:
+    - {id: 1, url: "https://www.freddiemac.com/pmms", title: "Primary Mortgage Market Survey", quotes: ["30-year fixed-rate mortgage averaged 6.4%"]}
+    - {id: 2, url: "https://www.example-tax.com/fulton", title: "Fulton County property tax", quotes: ["effective property tax rate of about 1.1%"]}
+    - {id: 3, url: "https://www.example-homes.com/atlanta", title: "Atlanta home prices", quotes: ["home prices up 3% year over year"]}
+    - {id: 4, url: "https://www.example-rent.com/atlanta", title: "Atlanta rent report", quotes: ["rents grew about 2% over the past year"]}
+  expect_template: rent_vs_buy
+  expect_inputs:
+    horizon_years: 4
+    home_price: 380000
+    down_payment_pct: 20
+    mortgage_rate: 6.4
+    property_tax_rate: 1.1
+    home_appreciation: 3
+    monthly_rent: 2100
+    rent_growth: 2
+  expect_winner: 0
+
+- id: refinance-long-stay
+  context: |
+    # User question
+    Should I refinance my mortgage?
+    Mode: decide
+    # What the user told us
+    - Balance? -> $310,000 at 7.25%
+    - Years left? -> 26
+    - How long will you stay? -> At least 10 years
+  notes: |
+    ## Sub-question: current rates and costs
+    30-year fixed refinance rates average 5.9% this week.[S1] Refinance closing costs average
+    about $7,500 on a loan this size.[S2]
+  sources:
+    - {id: 1, url: "https://www.freddiemac.com/pmms", title: "Mortgage rates", quotes: ["30-year fixed averaged 5.9%"]}
+    - {id: 2, url: "https://www.example-closing.com", title: "Refinance closing costs", quotes: ["closing costs average about $7,500"]}
+  expect_template: refinance
+  expect_inputs:
+    horizon_years: 10
+    loan_balance: 310000
+    current_rate: 7.25
+    years_left: 26
+    new_rate: 5.9
+    new_term_years: 30
+    closing_costs: 7500
+  expect_winner: 1
+
+- id: refinance-short-stay
+  context: |
+    # User question
+    Is it worth refinancing my mortgage? We are moving in about two years.
+    Mode: decide
+    # What the user told us
+    - Balance? -> $200,000 at 6.8%
+    - Years left? -> 20
+  notes: |
+    ## Sub-question: current rates and costs
+    20-year fixed refinance rates average 6.4%.[S1] Closing costs on a $200,000 refinance run
+    about $9,000.[S2]
+  sources:
+    - {id: 1, url: "https://www.example-rates.com/refi", title: "Refinance rates", quotes: ["20-year fixed refinance averaged 6.4%"]}
+    - {id: 2, url: "https://www.example-closing.com/200k", title: "Closing costs", quotes: ["about $9,000 in closing costs on a $200,000 loan"]}
+  expect_template: refinance
+  expect_inputs:
+    horizon_years: 2
+    loan_balance: 200000
+    current_rate: 6.8
+    years_left: 20
+    new_rate: 6.4
+    new_term_years: 20
+    closing_costs: 9000
+  expect_winner: 0
+
+- id: job-offer-col
+  context: |
+    # User question
+    Should I take a job offer in Austin at $140k or stay in Denver at $125k?
+    Mode: decide
+    # What the user told us
+    - Bonus? -> Austin offer has a $10k bonus, Denver job pays a $5k bonus
+    - Benefits? -> About the same, worth $12,000 a year in both
+  notes: |
+    ## Sub-question: cost of living
+    Austin's cost of living index is 101 and Denver's is 112 (US average = 100).[S1]
+    ## Sub-question: commute
+    Typical commute costs are about $2,000 a year in both cities.[S2]
+  sources:
+    - {id: 1, url: "https://www.example-col.com", title: "Cost of living index", quotes: ["Austin 101, Denver 112"]}
+    - {id: 2, url: "https://www.example-commute.com", title: "Commute costs", quotes: ["about $2,000 a year"]}
+  expect_template: job_offer
+  expect_inputs:
+    a_salary: 140000
+    a_bonus: 10000
+    a_benefits: 12000
+    a_cost_of_living: 101
+    b_salary: 125000
+    b_bonus: 5000
+    b_benefits: 12000
+    b_cost_of_living: 112
+  expect_winner: 0
+
+- id: job-offer-equity
+  context: |
+    # User question
+    Offer A pays $150k plus $60k a year in stock at a pre-IPO startup. Offer B pays $170k at
+    a big public company with no stock. Same city. Which is better?
+    Mode: decide
+  notes: |
+    ## Sub-question: startup equity
+    Most pre-IPO startup equity ends up worth far less than its paper value; planners often
+    discount it by half or more.[S1]
+  sources:
+    - {id: 1, url: "https://www.example-equity.com", title: "Valuing startup equity", quotes: ["discount paper value by 50% or more"]}
+  expect_template: job_offer
+  expect_inputs:
+    a_salary: 150000
+    a_equity_per_year: 60000
+    b_salary: 170000
+    b_equity_per_year: 0
+    equity_haircut: 50
+  expect_winner: 0
+
+- id: neighborhood-weighted
+  context: |
+    # User question
+    Should we move to Decatur or Midtown Atlanta? We care most about schools, then
+    walkability, then price.
+    Mode: decide
+  notes: |
+    ## Sub-question: schools
+    City Schools of Decatur are rated 9/10; Midtown's assigned schools average 6/10.[S1]
+    ## Sub-question: walkability and price
+    Midtown's Walk Score is 92 versus Decatur's 74.[S2] Median home prices are similar.[S3]
+  sources:
+    - {id: 1, url: "https://www.example-schools.com", title: "School ratings", quotes: ["Decatur 9/10, Midtown 6/10"]}
+    - {id: 2, url: "https://www.walkscore.com", title: "Walk Score", quotes: ["Midtown 92, Decatur 74"]}
+    - {id: 3, url: "https://www.example-homes.com", title: "Home prices", quotes: ["median prices are similar"]}
+  expect_template: weighted
+  expect_inputs: {}
+  expect_winner: null

@@ -7,7 +7,6 @@ from datetime import datetime
 from functools import lru_cache
 from typing import Annotated
 
-from anthropic import AsyncAnthropic
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -18,12 +17,12 @@ from app.db import Database, make_engine
 from app.engine.analysis import analyze
 from app.engine.spec import Analysis, DecisionSpec
 from app.engine.templates import TEMPLATES
+from app.estimate import ProviderOption, options
 from app.orchestrator import execute_run
-from app.providers.anthropic_provider import AnthropicProvider
-from app.providers.base import Provider
+from app.providers.factory import ProviderFactory, ProviderUnavailable, make_factory
 from app.runs import RunEvent, RunStore
 
-app = FastAPI(title="Decision Agent API", version="0.3.0")
+app = FastAPI(title="Decision Agent API", version="0.4.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -47,23 +46,20 @@ def get_run_store() -> RunStore:
 
 
 @lru_cache
-def get_provider() -> Provider:
-    settings = get_settings()
-    if not settings.anthropic_api_key:
-        raise HTTPException(503, "ANTHROPIC_API_KEY is not set in backend/.env")
-    return AnthropicProvider(
-        AsyncAnthropic(api_key=settings.anthropic_api_key),
-        get_models_config(),
-        settings.model_preset,
-    )
+def get_provider() -> ProviderFactory:
+    """Builds the provider for a run: (provider choice, preset) -> Provider."""
+    return make_factory(get_settings(), get_models_config())
 
 
 StoreDep = Annotated[RunStore, Depends(get_run_store)]
-ProviderDep = Annotated[Provider, Depends(get_provider)]
+FactoryDep = Annotated[ProviderFactory, Depends(get_provider)]
 
 
 class RunRequest(BaseModel):
     question: str = Field(min_length=3, max_length=500)
+    # Leave empty to use MODEL_PROVIDER and MODEL_PRESET from backend/.env.
+    provider: str | None = Field(default=None, max_length=40)
+    preset: str | None = Field(default=None, max_length=40)
 
 
 class RunCreated(BaseModel):
@@ -94,14 +90,41 @@ def health() -> dict[str, object]:
         "preset": settings.model_preset,
         "models": models.providers[settings.model_provider].presets.get(settings.model_preset, {}),
         "anthropic_key_configured": bool(settings.anthropic_api_key),
+        "openai_key_configured": bool(settings.openai_api_key),
+    }
+
+
+@app.get("/options")
+def provider_options() -> dict[str, object]:
+    """Provider choices and presets for the settings screen, each with an estimated cost."""
+    settings = get_settings()
+    keys = {"anthropic": bool(settings.anthropic_api_key), "openai": bool(settings.openai_api_key)}
+    choices: list[ProviderOption] = options(get_models_config(), keys)
+    return {
+        "default_provider": settings.model_provider,
+        "default_preset": settings.model_preset,
+        "choices": [c.model_dump() for c in choices],
     }
 
 
 @app.post("/runs", status_code=201)
-async def create_run(request: RunRequest, store: StoreDep, provider: ProviderDep) -> RunCreated:
+async def create_run(request: RunRequest, store: StoreDep, factory: FactoryDep) -> RunCreated:
+    settings = get_settings()
+    choice = request.provider or settings.model_provider
+    preset = request.preset or settings.model_preset
+    try:
+        provider = factory(choice, preset)
+    except ProviderUnavailable as exc:
+        raise HTTPException(503 if "not set" in str(exc) else 422, str(exc)) from exc
     run = store.create(request.question.strip())
     task = asyncio.create_task(
-        execute_run(run, provider=provider, models=get_models_config(), settings=get_settings())
+        execute_run(
+            run,
+            provider=provider,
+            models=get_models_config(),
+            settings=settings,
+            setup={"provider": choice, "preset": preset},
+        )
     )
     _background_tasks.add(task)
     task.add_done_callback(_background_tasks.discard)
