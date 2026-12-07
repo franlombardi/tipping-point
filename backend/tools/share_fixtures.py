@@ -12,8 +12,9 @@ from pathlib import Path
 from typing import Any
 
 from app.engine.analysis import analyze
-from app.engine.spec import DecisionSpec, Variable
-from app.engine.templates import TEMPLATES, weighted_defs
+from app.engine.build import blank_spec, with_values
+from app.engine.spec import DecisionSpec
+from app.engine.templates import TEMPLATES
 
 FIXTURES = Path(__file__).resolve().parents[2] / "share" / "fixtures.json"
 RANDOM_CASES = 20
@@ -35,23 +36,11 @@ EDGE_CASES: dict[str, list[dict[str, float]]] = {
 
 
 def base_spec(template: str) -> DecisionSpec:
-    t = TEMPLATES[template]
-    defs = t.var_defs
-    options = list(t.default_options)
-    if t.dynamic:
-        defs = weighted_defs(["Price", "Commute: daily", "Schools"], ("Option A", "Option B"))
-        options = ["Option A", "Option B"]
-    variables = [Variable.model_validate({**d.model_dump(), "value": d.default}) for d in defs]
-    return DecisionSpec(template=template, title=t.name, options=options, variables=variables)
-
-
-def with_values(spec: DecisionSpec, values: dict[str, float]) -> DecisionSpec:
-    copy = spec.model_copy(deep=True)
-    for v in copy.variables:
-        if v.key in values:
-            v.value = values[v.key]
-            v.min, v.max = min(v.min, v.value), max(v.max, v.value)
-    return copy
+    if TEMPLATES[template].dynamic:
+        return blank_spec(
+            template, ["Option A", "Option B"], ["Price", "Commute: daily", "Schools"]
+        )
+    return blank_spec(template)
 
 
 def random_values(spec: DecisionSpec, rng: random.Random) -> dict[str, float]:

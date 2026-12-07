@@ -6,6 +6,15 @@
 
 > Status: all three modes work end to end, with sharing. New here? Read the plain-language guide, [docs/how-it-works.md](docs/how-it-works.md), or open the [example shared decision](share/examples/ev-lease-or-buy-georgia.html) (download it and open it in a browser; the sliders work offline).
 
+## TL;DR for engineers
+
+- **Explicit multi-agent orchestration.** Intake, planner, parallel researchers, fact-checker, modeler, devil's advocate and writer, each with one job, a small prompt and a JSON-schema output. Code, not a model, decides the flow ([ADR 0001](docs/adr/0001-explicit-orchestration.md)).
+- **The AI never does the math.** Agents fill a typed decision spec; a deterministic, unit-tested Python engine computes winners, margins and tipping points. A JavaScript port for the share page is parity-tested against it on 114 cases.
+- **Measured, not vibes.** 48 eval cases graded by code where possible and a fixed judge model otherwise, run on Claude and OpenAI, plus 136 backend tests and CI on every push.
+- **Safety by construction.** Web text is tagged as data, invented citations are stripped by code, an injection eval plants hidden instructions, every run has a dollar cap, and health and legal questions get "inform, don't decide".
+- **It keeps working after the chat.** Profile memory across runs, scheduled re-checks of the inputs that matter most, and alerts when the answer flips.
+- **Usable from any AI assistant.** An MCP server exposes the engine and saved decisions as free, read-only tools ([see below](#use-it-from-claude-mcp)).
+
 ## Why not just ask a chatbot?
 
 | | A chat assistant | Tipping Point |
@@ -169,6 +178,39 @@ flowchart LR
 - **One file, working sliders, no app needed.** "Share as a web page" downloads a single HTML file (about 50 KB) with the decision model, sliders, sources, fact-checks, devil's advocate and written answer. It opens in any browser, offline. Try the [example](share/examples/ev-lease-or-buy-georgia.html).
 - **Same math, proven.** The page runs a JavaScript port of the decision engine. Python stays the source of truth: it generates 114 test cases with answers, and CI fails if the JavaScript disagrees with any of them or the cases go stale.
 - **Safe to open.** Web text is shown as text only, and the page blocks every network request. See [ADR 0008](docs/adr/0008-share-export.md).
+
+### Use it from Claude (MCP)
+
+Tipping Point includes an [MCP](https://modelcontextprotocol.io) server, so Claude Code, Claude Desktop or any MCP client can use its decision models in a normal chat: "Show my saved EV decision. What if the price drops to $22,000?" The answer comes from the tested engine, not from the chat model.
+
+| Tool | What it does |
+|---|---|
+| `list_decision_templates` | The decision templates and the inputs each takes |
+| `analyze_decision` | Runs the engine on your numbers: winner, margin, tipping points |
+| `list_saved_decisions`, `get_saved_decision` | Decisions saved by the app, with sources, fact-check labels and the devil's advocate |
+| `what_if` | Changes inputs of a saved decision and recomputes, without saving |
+| `keep_track_status` | Watched decisions, last checks and unseen alerts |
+
+All tools are free, instant and read-only: none calls a model or the internet. New research runs stay in the app, where you see the cost and answer its questions first. See [ADR 0009](docs/adr/0009-mcp-server.md).
+
+**Claude Code:** run this once, from the repo folder (use `--scope user` instead to have it in every project):
+
+```bash
+claude mcp add tipping-point -- uv --directory backend run python -m app.mcp_server
+```
+
+**Claude Desktop:** add this to `claude_desktop_config.json` (Settings, Developer, Edit Config), with the full path to your `backend` folder, then restart Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "tipping-point": {
+      "command": "uv",
+      "args": ["--directory", "/full/path/to/tipping-point/backend", "run", "python", "-m", "app.mcp_server"]
+    }
+  }
+}
+```
 
 ## Evals
 

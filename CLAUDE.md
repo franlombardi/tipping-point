@@ -41,6 +41,7 @@ Design decisions are recorded in `docs/adr/`; `docs/how-it-works.md` is the plai
 | Frontend checks | `frontend`: `npm run lint`, `npm test` and `npm run build` |
 | Evals (cost money, run by hand) | `backend`: `uv run python -m evals` (add `--full` for live end-to-end runs, `--provider openai`, `--dry-run`) |
 | Check for new models (free) | `backend`: `uv run python -m tools.check_models` |
+| MCP server (read-only tools) | `backend`: `uv run python -m app.mcp_server` |
 | Demo pictures | `frontend`: `node scripts/record-demo.mjs` (add `--live` for a real run), then `backend`: `uv run python -m tools.make_gif` |
 
 ## Writing style

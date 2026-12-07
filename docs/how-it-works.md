@@ -72,6 +72,12 @@ The app runs on your PC, so sharing means sending a file. "Share as a web page" 
 
 For the sliders to work in that file, the engine runs in the page: `share/engine.js` is a line-by-line JavaScript port of the Python engine. To make sure the two never drift apart, Python generates 114 test cases with their answers (`share/fixtures.json`); a backend test fails if those go stale, and a frontend test fails if the JavaScript disagrees with any of them. The page also blocks every network request (Content-Security-Policy) and puts web text on screen as text only. See [ADR 0008](adr/0008-share-export.md) and the [example page](../share/examples/ev-lease-or-buy-georgia.html).
 
+## Using it from an AI assistant (MCP)
+
+MCP (Model Context Protocol) is the standard way to give an AI assistant extra tools. Tipping Point has an MCP server, so you can ask Claude Code or Claude Desktop things like "what if the EV price drops to $22,000?" about a decision you saved, and the answer is computed by the same tested engine the app uses.
+
+It only offers the free parts: looking up saved decisions, running the engine on new numbers, "what if" changes, and Keep track status. Nothing it does costs money, calls a model or changes your data. Starting new research stays in the app, because that costs money and the agents need to ask you questions first. Setup is in the README; the reasoning is in [ADR 0009](adr/0009-mcp-server.md).
+
 ## Proof: tests and evals
 
 - **Tests** (free, run on every push by GitHub Actions): pytest for the backend with recorded model responses, unit tests on every template, Vitest for the frontend (including the engine parity tests), plus lint and type checks.
