@@ -19,7 +19,7 @@ Option 3. Following Anthropic's "Building effective agents" guidance, we use a s
 ## Why
 
 - **Visibility:** every step is our code, so emitting events for the thinking map and recording cost is straightforward.
-- **Explainability:** every line can be explained in an interview. No hidden framework behavior.
+- **Explainability:** every line can be read and explained. No hidden framework behavior.
 - **Fit:** the Agent SDK is excellent for open-ended coding agents. Here it would bring file and shell tools we don't want, and hide the orchestration we want to show.
 - **Fewer dependencies** means less to break when libraries change.
 

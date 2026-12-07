@@ -1,6 +1,6 @@
 # How Tipping Point works, in plain language
 
-This is a walkthrough of every part of the project: what it does, why it is built that way, and what it costs. The last section lists questions an interviewer is likely to ask, with short answers.
+This is a walkthrough of every part of the project: what it does, why it is built that way, and what it costs. The last section answers the hard questions people ask about it.
 
 ## The idea in one paragraph
 
@@ -94,7 +94,7 @@ For the sliders to work in that file, the engine runs in the page: `share/engine
 - Intake asks what should trigger an alert, but the alert rule is fixed in code; that answer isn't used yet.
 - A re-check uses the provider of the original run, with no screen yet to switch it.
 
-## Likely interview questions
+## Hard questions, answered
 
 **Why several agents instead of one big prompt?**
 Each agent has one job, a small prompt and a typed output, so each can be tested and evaluated on its own, and given the cheapest model that does the job well (researchers use the fast tier, the modeler and writer the smart tier). Parallel researchers also make it faster.

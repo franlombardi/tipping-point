@@ -195,7 +195,7 @@ Claude's citation score rose from 64% to 92% after one change: the writer now se
 
 Full results, failed cases and history: [evals/RESULTS.md](evals/RESULTS.md). How the evals work: [ADR 0005](docs/adr/0005-evals-and-providers.md).
 
-Design decisions: [docs/adr](docs/adr). Plain-language walkthrough and likely interview questions: [docs/how-it-works.md](docs/how-it-works.md).
+Design decisions: [docs/adr](docs/adr). Plain-language walkthrough and hard questions, answered: [docs/how-it-works.md](docs/how-it-works.md).
 
 ## License
 
