@@ -201,6 +201,7 @@ def test_summary_states_the_result_and_tipping_points() -> None:
     assert "Result: Buy wins by $2,470" in text
     assert "Monthly lease payment: Buy wins above $231/month" in text
 
+
 def test_money_puts_the_minus_sign_first() -> None:
     assert fmt(-16265.4, "usd") == "-$16,265"
     assert fmt(499, "usd_per_month") == "$499/month"
