@@ -140,8 +140,10 @@ function renderResults() {
   } else {
     const ul = h("ul", { class: "plain" });
     for (const t of analysis.tipping_points.slice(0, 5)) {
+      // Say what flips the answer, from where the input is now (mirrors DecisionView flipText).
+      const [winner, direction] = t.current > t.value ? [t.winner_below, "drops below"] : [t.winner_above, "rises above"];
       ul.append(
-        h("li", null, h("strong", null, t.winner_above), ` wins if ${t.label.toLowerCase()} is above `, h("strong", null, formatValue(t.value, t.unit)), h("span", { class: "muted" }, ` (now ${formatValue(t.current, t.unit)})`)),
+        h("li", null, h("strong", null, winner), ` wins if ${t.label.toLowerCase()} ${direction} `, h("strong", null, formatValue(t.value, t.unit)), h("span", { class: "muted" }, ` (now ${formatValue(t.current, t.unit)})`)),
       );
     }
     tips.append(ul);

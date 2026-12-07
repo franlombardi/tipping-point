@@ -127,6 +127,7 @@ export type RecheckResult = {
   watch_id: number;
   changes: Change[];
   unconfirmed: string[];
+  not_found?: string[]; // added in phase 7
   old_winner: string | null;
   new_winner: string | null;
   flipped: boolean;
@@ -405,6 +406,13 @@ export function hostname(url: string): string {
 export function isOfficial(url: string): boolean {
   const host = hostname(url).toLowerCase();
   return /(\.|^)(gov|edu|mil|int)(\.[a-z]{2})?$/.test(host) || /(\.|^)(nhs\.uk|europa\.eu|who\.int)$/.test(host);
+}
+
+/** Which option takes over, and which way the input has to move from where it is now. */
+export function flipText(t: TippingPoint): { winner: string; direction: string } {
+  return t.current > t.value
+    ? { winner: t.winner_below, direction: "drops below" }
+    : { winner: t.winner_above, direction: "rises above" };
 }
 
 /** Mirrors backend/app/engine/summary.py fmt(). */

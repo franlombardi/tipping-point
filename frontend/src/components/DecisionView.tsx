@@ -11,6 +11,7 @@ import {
   type Decision,
   type DecisionSpec,
   type Evaluation,
+  flipText,
 } from "@/lib/events";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -166,13 +167,16 @@ export default function DecisionView({ decision, checks }: { decision: Decision;
             <p className="text-sm text-zinc-500">None. The answer holds across every slider&apos;s range.</p>
           ) : (
             <ul className="flex flex-col gap-1.5 text-sm">
-              {analysis.tipping_points.slice(0, 5).map((t) => (
-                <li key={t.key}>
-                  <span className="font-medium">{t.winner_above}</span> wins if {t.label.toLowerCase()} is above{" "}
-                  <span className="font-medium">{formatValue(t.value, t.unit)}</span>{" "}
-                  <span className="text-zinc-500">(now {formatValue(t.current, t.unit)})</span>
-                </li>
-              ))}
+              {analysis.tipping_points.slice(0, 5).map((t) => {
+                const flip = flipText(t);
+                return (
+                  <li key={t.key}>
+                    <span className="font-medium">{flip.winner}</span> wins if {t.label.toLowerCase()} {flip.direction}{" "}
+                    <span className="font-medium">{formatValue(t.value, t.unit)}</span>{" "}
+                    <span className="text-zinc-500">(now {formatValue(t.current, t.unit)})</span>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>

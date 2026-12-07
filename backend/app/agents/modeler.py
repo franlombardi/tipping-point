@@ -84,6 +84,15 @@ You choose inputs only. Never calculate totals or say which option wins: tested 
 {template_catalog()}"""
 
 
+# Found in a live showcase run: asked to "watch my refinance opportunity", the modeler set
+# the new rate to the user's alert level (6.5%) instead of today's researched rate, so
+# nothing in the model was researched and there was nothing to re-check.
+TRACK_NOTE = """# Keep track
+This decision will be saved and re-checked on a schedule as figures change. Model the choice
+as it stands today, with today's researched figures (for example today's market rate or
+price), sourced. Do not use a target or alert level the user mentioned as an input."""
+
+
 def _variable(d: VarDef, **overrides: object) -> Variable:
     return Variable.model_validate({**d.model_dump(), "value": d.default, **overrides})
 
@@ -172,11 +181,13 @@ async def run_modeler(
     sources: list[SourceRef],
     provider: Provider,
     models: ModelsConfig,
+    track: bool = False,
 ) -> DecisionSpec:
     await run.emit("agent.started", AGENT, task="Build the decision model", tier="smart")
+    track_note = f"\n\n{TRACK_NOTE}" if track else ""
     result = await provider.structured(
         system=SYSTEM_PROMPT,
-        prompt=f"{context}\n\n# Research notes\n{notes_block(notes)}",
+        prompt=f"{context}{track_note}\n\n# Research notes\n{notes_block(notes)}",
         tier="smart",
         output=ModelDraft,
         effort="medium",

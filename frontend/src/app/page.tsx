@@ -321,7 +321,7 @@ export default function Home() {
         state.recheckOf === null &&
         !state.watchCreated && (
           <KeepTrackButton
-            key={state.runId}
+            key={`track-${state.runId}`}
             apiUrl={API_URL}
             runId={state.runId}
             onSaved={() => setTrackVersion((v) => v + 1)}

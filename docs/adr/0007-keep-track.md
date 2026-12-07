@@ -15,6 +15,7 @@ The easy version would be to re-run the whole question every week. That costs a 
 
 - When a decision is saved, code picks the inputs to watch. An input qualifies only if it was **researched and has a source** (confidence verified, likely or uncertain, and at least one source number).
 - They are ordered by the engine's sensitivity analysis (how far the margin swings across the input's range), and the top 3 are kept.
+- **Updated in phase 7:** inputs the template marks as market figures (rates, prices, lease offers) are watched even without a source; see [ADR 0008](0008-share-export.md).
 - **Found in the live test:** the first version counted every "uncertain" input as researched and chose "Years you'll drive this car" as the top input to watch. That is your own plan, not a fact on the web. Unsourced inputs are guesses or your answers, so they are no longer watched. A test covers it.
 - Questions asked in Keep track mode run the normal Decide pipeline and are then saved. Any finished decision can also be saved later with "Keep track of this decision". Health and legal questions get no decision model ("inform, don't decide"), so there is nothing to watch.
 

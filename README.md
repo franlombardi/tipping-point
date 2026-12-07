@@ -2,7 +2,7 @@
 
 A team of AI agents that researches your question, shows its work live, and gives you a decision you can play with, trust and keep.
 
-> Status: early development. This README grows with each phase.
+> Status: all three modes work end to end, with sharing. New here? Read the plain-language guide, [docs/how-it-works.md](docs/how-it-works.md), or open the [example shared decision](share/examples/ev-lease-or-buy-georgia.html) (download it and open it in a browser; the sliders work offline).
 
 ## Why not just ask a chatbot?
 
@@ -28,8 +28,9 @@ A team of AI agents that researches your question, shows its work live, and give
 ```
 backend/    Python (FastAPI): agents, orchestration, decision engine
 frontend/   Next.js: conversation, thinking map, decision view
+share/      The share page: JavaScript engine port, page script, parity test cases, example
 evals/      Eval dataset, runner and published results
-docs/adr/   Design decisions and why they were made
+docs/       Plain-language guide (how-it-works.md) and design decisions (adr/)
 ```
 
 ## Running locally
@@ -53,7 +54,7 @@ Tests (free, no API calls): `cd backend && uv run pytest` and `cd frontend && np
 
 Evals (cost money, about $0.60, or $1.60 with `--full`): `cd backend && uv run python -m evals`
 
-## How it works (so far)
+## How it works
 
 ```mermaid
 flowchart TD
@@ -106,19 +107,25 @@ flowchart LR
     CMP -- "no" --> TL["Timeline entry"]
 ```
 
-- **Re-check the facts, not the whole question.** A saved decision is re-checked every 1, 7 or 30 days. Only the inputs that matter most are researched again; everything else stays fixed, so old and new answers are compared like for like. One re-check costs about $0.08.
+- **Re-check the facts, not the whole question.** A saved decision is re-checked every 1, 7 or 30 days. Only the inputs that matter most are researched again: sourced figures and market figures like rates and prices, never your own answers or plans. Everything else stays fixed, so old and new answers are compared like for like. One re-check costs about $0.06 to $0.08.
 - **Code decides what counts as a change.** An alert fires if the winner flips, or if the gap moves by more than a set amount (by default a fifth of it, at least $250). The alert message is built from the numbers: "The answer changed: Buy now wins by $1,823 (was Lease by $5,453). What moved: Purchase price $40,000 → $24,695."
 - **Unconfirmed figures are not applied.** New values go through the fact-checker; anything it can't confirm is left out and listed as such.
-- **A dashboard.** Each saved decision shows its answer, watched inputs, schedule, next check, a "Check now" button and a timeline of every check with its cost. Automatic checks stop for the day after $0.50. See [ADR 0007](docs/adr/0007-keep-track.md).
+- **A dashboard.** Each saved decision shows its answer, watched inputs, schedule, next check, a "Check now" button and a timeline of every check with its cost. Automatic checks stop for the day after $0.50. If no current figure can be confirmed, it says so instead of claiming nothing changed. See [ADR 0007](docs/adr/0007-keep-track.md).
+
+### Share a decision
+
+- **One file, working sliders, no app needed.** "Share as a web page" downloads a single HTML file (about 50 KB) with the decision model, sliders, sources, fact-checks, devil's advocate and written answer. It opens in any browser, offline. Try the [example](share/examples/ev-lease-or-buy-georgia.html).
+- **Same math, proven.** The page runs a JavaScript port of the decision engine. Python stays the source of truth: it generates 114 test cases with answers, and CI fails if the JavaScript disagrees with any of them or the cases go stale.
+- **Safe to open.** Web text is shown as text only, and the page blocks every network request. See [ADR 0008](docs/adr/0008-share-export.md).
 
 ## Evals
 
-46 hand-written cases test each agent with fixed inputs, plus live end-to-end runs. Code grades everything that has an exact answer; a fixed judge model (Claude Sonnet) grades the rest, whichever provider is under test. Balanced preset, December 2026:
+47 hand-written cases test each agent with fixed inputs, plus live end-to-end runs. Code grades everything that has an exact answer; a fixed judge model (Claude Sonnet) grades the rest, whichever provider is under test. Balanced preset, December 2026:
 
 | What | Claude | OpenAI |
 |---|---|---|
-| Intake: right mode, sensitivity and memory use | 16/16 | 16/16 |
-| Intake: clarifying-question quality (judge, 1 to 5) | 3.5 | 3.9 |
+| Intake: right mode, sensitivity and memory use | 17/17 | 16/16 (run before the 17th case) |
+| Intake: clarifying-question quality (judge, 1 to 5) | 3.8 | 3.9 |
 | Planner: required topics covered, no overlap | 3/6** | 5/6 |
 | Modeler: right final answer from the same notes | 8/8 | 8/8 |
 | Fact-checker: planted wrong numbers caught | 8/8 | 8/8 |
@@ -136,7 +143,7 @@ Claude's citation score rose from 64% to 92% after one change: the writer now se
 
 Full results, failed cases and history: [evals/RESULTS.md](evals/RESULTS.md). How the evals work: [ADR 0005](docs/adr/0005-evals-and-providers.md).
 
-Design decisions: [docs/adr](docs/adr).
+Design decisions: [docs/adr](docs/adr). Plain-language walkthrough and likely interview questions: [docs/how-it-works.md](docs/how-it-works.md).
 
 ## License
 

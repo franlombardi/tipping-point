@@ -29,6 +29,9 @@ class Template:
     metric: Callable[[Values], str]
     # Templates whose inputs depend on the decision (e.g. weighted criteria) build them per spec.
     dynamic: bool = field(default=False)
+    # Inputs set by the market that drift over time (rates, prices, offers). Keep track
+    # re-checks these even when research gave no source, and never re-checks your own plans.
+    market: frozenset[str] = field(default=frozenset())
 
 
 def years(values: Values, key: str = "horizon_years") -> int:
@@ -93,6 +96,9 @@ LEASE_VS_BUY = Template(
     better="lower",
     metric=lambda v: f"Total cost over {years(v)} years",
     compute=lease_vs_buy,
+    market=frozenset(
+        {"purchase_price", "loan_rate", "monthly_lease_payment", "lease_due_at_signing"}
+    ),
     var_defs=[
         VarDef(
             key="horizon_years",
@@ -276,6 +282,7 @@ RENT_VS_BUY = Template(
     better="lower",
     metric=lambda v: f"Net cost over {years(v)} years",
     compute=rent_vs_buy,
+    market=frozenset({"home_price", "mortgage_rate", "monthly_rent"}),
     var_defs=[
         VarDef(
             key="horizon_years",
@@ -465,6 +472,7 @@ REFINANCE = Template(
     better="lower",
     metric=lambda v: f"Paid plus still owed after {years(v)} years",
     compute=refinance,
+    market=frozenset({"new_rate", "closing_costs"}),
     var_defs=[
         VarDef(
             key="horizon_years",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { applyEvent, formatValue, initialRunState, isOfficial, totalSearches, type RunEvent, type RunState } from "./events";
+import { applyEvent, flipText, formatValue, initialRunState, isOfficial, totalSearches, type RunEvent, type RunState } from "./events";
 import { buildGraph } from "./graph";
 
 let seq = 0;
@@ -151,5 +151,15 @@ describe("phase 6: keep track", () => {
     expect(state.recheckOf).toBeNull();
     expect(state.watchCreated?.watch_id).toBe(7);
     expect(buildGraph(state, null).nodes[0].data.title).toBe("Your question");
+  });
+});
+
+describe("tipping point wording", () => {
+  const base = { key: "price", label: "Price", unit: "usd" as const, winner_below: "Buy", winner_above: "Lease" };
+  it("says the answer flips when the input drops below the point", () => {
+    expect(flipText({ ...base, value: 28000, current: 30000 })).toEqual({ winner: "Buy", direction: "drops below" });
+  });
+  it("says the answer flips when the input rises above the point", () => {
+    expect(flipText({ ...base, value: 28000, current: 25000 })).toEqual({ winner: "Lease", direction: "rises above" });
   });
 });

@@ -89,3 +89,11 @@
     - {key: annual_miles, question: "About how far do you drive each year?", answer: "Under 10,000 miles"}
   expect_used: [annual_miles]
   expect_not_used: [purchase_plan]
+
+- id: memory-other-purchase
+  question: Watch my refinance opportunity
+  expect_mode: track
+  known:
+    - {key: payment_method, question: "How do you expect to pay for the Civic?", answer: "A car loan"}
+    - {key: state, question: "Which state do you live in?", answer: "Georgia"}
+  expect_not_used: [payment_method]

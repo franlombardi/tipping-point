@@ -52,6 +52,7 @@ class Change(BaseModel):
 class Outcome(BaseModel):
     changes: list[Change]
     unconfirmed: list[str]  # labels of inputs a source changed but the fact-checker doubted
+    not_found: list[str] = []  # labels of watched inputs with no current, sourced figure
     old_winner: str | None
     new_winner: str | None
     old_margin: float
@@ -70,12 +71,20 @@ def winner_name(spec: DecisionSpec, ev: Evaluation) -> str | None:
 
 
 def choose_keys(spec: DecisionSpec, analysis: Analysis) -> list[str]:
-    """The researched inputs that move the answer most (by the engine's sensitivity).
+    """The inputs worth re-checking that move the answer most (by the engine's sensitivity).
 
-    Researched means backed by at least one source. An "uncertain" input with no
-    source is an assumption (how long you'll keep the car), which the web can't update.
+    Worth re-checking: anything research backed with a source, plus the figures the template
+    marks as set by the market (a refinance rate), even if research gave no source. Never
+    what you told us, and never unsourced guesses about your plans (how long you'll keep it).
     """
-    researched = {v.key for v in spec.variables if v.confidence in RESEARCHED and v.source_ids}
+    template = TEMPLATES.get(spec.template)
+    market = template.market if template else frozenset()
+    researched = {
+        v.key
+        for v in spec.variables
+        if v.confidence != "user"
+        and ((v.confidence in RESEARCHED and v.source_ids) or v.key in market)
+    }
     by_swing = [s.key for s in analysis.sensitivity if s.key in researched]
     rest = [v.key for v in spec.variables if v.key in researched and v.key not in by_swing]
     return (by_swing + rest)[:MAX_WATCHED]
@@ -101,6 +110,7 @@ def compare(
     new_eval: Evaluation,
     threshold: float,
     unconfirmed: list[str] | None = None,
+    not_found: list[str] | None = None,
 ) -> Outcome:
     """Plain code: what changed, did the answer flip, and is it worth an alert?"""
     money = is_money(new_spec)
@@ -130,15 +140,24 @@ def compare(
             f"Some figures moved, but the answer holds: {new_winner} still wins by "
             f"{_gap(new_margin, money)}."
         )
+    elif not_found or unconfirmed:
+        # Nothing confirmed is not the same as nothing changed: say which one it is.
+        message = (
+            f"No confirmed new figures, so the saved answer stands: {new_winner} wins by "
+            f"{_gap(new_margin, money)}."
+        )
     else:
-        message = "No change: the figures and the answer are the same."
+        message = "No change: today's sources give the same figures and the same answer."
     if what:
         message += f" What moved: {what}."
     if unconfirmed:
         message += f" Not applied (couldn't confirm): {', '.join(unconfirmed)}."
+    if not_found:
+        message += f" No current, sourced figure found for: {', '.join(not_found)}."
     return Outcome(
         changes=changes,
         unconfirmed=unconfirmed or [],
+        not_found=not_found or [],
         old_winner=old_winner,
         new_winner=new_winner,
         old_margin=old_margin,
@@ -163,7 +182,9 @@ def new_watch(
     analysis = analyze(spec)
     keys = choose_keys(spec, analysis)
     if not keys:
-        raise NotWatchable("This decision has no researched numbers to re-check.")
+        raise NotWatchable(
+            "Nothing here can be re-checked: no number has a source or is set by the market."
+        )
     ev = analysis.evaluation
     money = is_money(spec)
     return WatchRow(
@@ -298,6 +319,7 @@ async def execute_recheck(
             models=models,
         )
         unconfirmed: list[str] = []
+        by_label = {v.key: v.label for v in spec.variables}
         if touched:
             # Check only the updated numbers: same Variable objects, so labels apply to spec.
             subset = DecisionSpec(
@@ -332,6 +354,9 @@ async def execute_recheck(
             new_eval=analysis.evaluation,
             threshold=watch.threshold,
             unconfirmed=unconfirmed,
+            not_found=[
+                by_label[k] for k in keys if k in by_label and k not in {v.key for v in touched}
+            ],
         )
         await run.emit(
             "agent.finished",

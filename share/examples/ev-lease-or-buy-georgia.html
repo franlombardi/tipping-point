@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Should I lease or buy an EV in Georgia? · Decision Agent</title>
+<style>
+:root {
+  --bg: #fff;
+  --fg: #18181b;
+  --muted: #71717a;
+  --line: #e4e4e7;
+  --soft: #f4f4f5;
+  --win: #34d399;
+  --win-bg: #ecfdf5;
+  --link: #2563eb;
+  --adv: #fdba74;
+  --adv-bg: #fff7ed;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a0a0a;
+    --fg: #f4f4f5;
+    --muted: #a1a1aa;
+    --line: #27272a;
+    --soft: #18181b;
+    --win: #059669;
+    --win-bg: #052e2033;
+    --link: #60a5fa;
+    --adv: #9a3412;
+    --adv-bg: #43140733;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main { max-width: 960px; margin: 0 auto; padding: 32px 20px 48px; display: flex; flex-direction: column; gap: 20px; }
+h1 { font-size: 26px; line-height: 1.25; margin: 4px 0 6px; }
+h3 { font-size: 15px; margin: 0 0 8px; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+ul.plain { list-style: none; padding: 0; gap: 6px; }
+section, #results, #sliders { border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+button { font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+.eyebrow { margin: 0; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.result { margin: 2px 0 0; font-size: 18px; font-weight: 600; }
+.result-head, .row, .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.strong { font-weight: 600; }
+.num { font-variant-numeric: tabular-nums; }
+.big { font-size: 18px; font-weight: 600; }
+.cards, .two { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.two { gap: 20px; }
+.card { border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.card.winner { border-color: var(--win); background: var(--win-bg); }
+.card ul { list-style: none; padding: 0; margin-top: 8px; font-size: 14px; color: var(--muted); }
+.card li { display: flex; justify-content: space-between; gap: 12px; }
+.bar { height: 6px; border-radius: 3px; background: var(--soft); }
+.bar div { height: 6px; border-radius: 3px; background: var(--muted); }
+.sliders { list-style: none; padding: 0; display: grid; gap: 14px 24px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.sliders li { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sliders label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+input[type="range"] { width: 100%; accent-color: var(--fg); }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+.note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.badge { border-radius: 4px; padding: 1px 6px; font-weight: 600; background: var(--soft); }
+.badge.verified { background: #d1fae5; color: #065f46; }
+.badge.likely { background: #e0f2fe; color: #075985; }
+.badge.uncertain { background: #fef3c7; color: #92400e; }
+.badge.user { background: #ede9fe; color: #5b21b6; }
+.cites { font-size: 11px; vertical-align: super; }
+.advocate { border-color: var(--adv); background: var(--adv-bg); }
+.sources li { font-size: 14px; }
+footer { font-size: 12px; color: var(--muted); text-align: center; }
+
+</style>
+</head>
+<body>
+<main>
+<header id="header"></header>
+<div id="results"></div>
+<div id="sliders"></div>
+<div id="extra"></div>
+<footer>Made with Decision Agent. A team of AI agents researched this; the math is plain,
+tested code that runs in this page. The page makes no network requests: source links open
+only when you click them.</footer>
+<noscript>This page needs JavaScript for the sliders.</noscript>
+</main>
+<script type="application/json" id="decision-data">{"question": "Should I lease or buy an EV in Georgia?", "run_date": "Dec 7, 2026", "exported_at": "Dec 7, 2026", "decision": {"spec": {"template": "lease_vs_buy", "title": "Lease or buy a new EV in Georgia", "options": ["Lease a new EV (e.g., Kia EV3, 36 months)", "Buy a new EV (e.g., Kia EV3, financed)"], "variables": [{"key": "horizon_years", "label": "Years you'll drive this car", "unit": "years", "value": 3.0, "min": 1.0, "max": 12.0, "step": 1.0, "help": "", "source_ids": [], "confidence": "user", "note": "User said they expect to keep the car 3 years or less."}, {"key": "annual_miles", "label": "Miles you drive per year", "unit": "miles_per_year", "value": 9000.0, "min": 3000.0, "max": 30000.0, "step": 500.0, "help": "", "source_ids": [], "confidence": "user", "note": "User drives under 10,000 miles a year; 9,000 picked within that range."}, {"key": "purchase_price", "label": "Purchase price", "unit": "usd", "value": 29890.0, "min": 10000.0, "max": 120000.0, "step": 500.0, "help": "", "source_ids": [11], "confidence": "likely", "note": "Kia EV3 starting price of $29,890 per a 2026 cheapest-EV list; excludes fees and options."}, {"key": "down_payment", "label": "Down payment if buying", "unit": "usd", "value": 5000.0, "min": 0.0, "max": 50000.0, "step": 500.0, "help": "", "source_ids": [], "confidence": "uncertain", "note": "Estimate: a down payment of about $5,000 keeps a 7%, 60-month loan near the user's $350-$500 budget."}, {"key": "loan_rate", "label": "Car loan interest rate", "unit": "percent", "value": 7.0, "min": 0.0, "max": 15.0, "step": 0.1, "help": "", "source_ids": [10], "confidence": "likely", "note": "Average new-car loan APR of 7% in Q3 2026; the user's actual rate depends on credit, which was not shared."}, {"key": "loan_years", "label": "Loan length (0 = pay cash)", "unit": "years", "value": 5.0, "min": 0.0, "max": 8.0, "step": 1.0, "help": "", "source_ids": [], "confidence": "uncertain", "note": "Estimate: a common 60-month new-car loan term."}, {"key": "sales_tax", "label": "Sales or title tax when buying", "unit": "percent", "value": 7.0, "min": 0.0, "max": 12.0, "step": 0.1, "help": "", "source_ids": [13, 17], "confidence": "likely", "note": "Georgia charges a 7% title ad valorem tax on fair market value in place of sales tax (2026)."}, {"key": "annual_depreciation", "label": "Value lost per year", "unit": "percent", "value": 17.0, "min": 3.0, "max": 35.0, "step": 0.5, "help": "How fast the car loses resale value each year.", "source_ids": [], "confidence": "uncertain", "note": "Estimate from a reported average EV loss of about 43% over three years, which is roughly 17% a year; this varies widely by model."}, {"key": "monthly_lease_payment", "label": "Monthly lease payment", "unit": "usd_per_month", "value": 349.0, "min": 100.0, "max": 1500.0, "step": 10.0, "help": "", "source_ids": [5], "confidence": "likely", "note": "Advertised Kia EV3 lease of $349 a month for 36 months, December 2026, before taxes and fees."}, {"key": "lease_due_at_signing", "label": "Due at signing, per lease", "unit": "usd", "value": 3999.0, "min": 0.0, "max": 10000.0, "step": 100.0, "help": "", "source_ids": [5], "confidence": "likely", "note": "$3,999 due at signing on the December 2026 Kia EV3 lease offer."}, {"key": "lease_term_years", "label": "Lease length", "unit": "years", "value": 3.0, "min": 1.0, "max": 5.0, "step": 1.0, "help": "", "source_ids": [5], "confidence": "likely", "note": "36-month term on the December 2026 Kia EV3 lease offer."}, {"key": "lease_mile_cap", "label": "Lease mileage limit per year", "unit": "miles_per_year", "value": 10000.0, "min": 5000.0, "max": 20000.0, "step": 500.0, "help": "", "source_ids": [], "confidence": "uncertain", "note": "Estimate: December 2026 EV lease ads are often based on 10,000 miles a year; confirm the cap on the actual offer."}, {"key": "overage_per_mile", "label": "Charge per extra mile", "unit": "usd_per_mile", "value": 0.25, "min": 0.0, "max": 0.5, "step": 0.01, "help": "", "source_ids": [26], "confidence": "likely", "note": "Kelley Blue Book cites a typical penalty of about $0.25 per excess mile."}, {"key": "lease_tax", "label": "Tax on lease payments", "unit": "percent", "value": 7.0, "min": 0.0, "max": 12.0, "step": 0.1, "help": "", "source_ids": [18, 19], "confidence": "uncertain", "note": "Georgia leases pay 7% TAVT instead of sales tax; sources disagree on whether it is based on total lease payments or fair market value."}]}, "analysis": {"evaluation": {"metric": "Total cost over 3 years", "better": "lower", "options": [{"name": "Lease a new EV (e.g., Kia EV3, 36 months)", "total": 17722.41, "breakdown": [{"label": "Monthly lease payments", "amount": 12564.0}, {"label": "Due at signing (1 lease)", "amount": 3999.0}, {"label": "Tax on lease payments", "amount": 1159.41}, {"label": "Extra-mileage charges", "amount": 0.0}]}, {"name": "Buy a new EV (e.g., Kia EV3, financed)", "total": 18752.15, "breakdown": [{"label": "Down payment", "amount": 5000.0}, {"label": "Sales or title tax", "amount": 2092.3}, {"label": "Loan payments", "amount": 17742.67}, {"label": "Loan payoff when you sell", "amount": 11007.89}, {"label": "Resale value after 3 years", "amount": -17090.71}]}], "winner": 0, "margin": 1029.74}, "tipping_points": [{"key": "purchase_price", "label": "Purchase price", "unit": "usd", "value": 28313.8345, "current": 29890.0, "winner_below": "Buy a new EV (e.g., Kia EV3, financed)", "winner_above": "Lease a new EV (e.g., Kia EV3, 36 months)"}, {"key": "monthly_lease_payment", "label": "Monthly lease payment", "unit": "usd_per_month", "value": 375.7325, "current": 349.0, "winner_below": "Lease a new EV (e.g., Kia EV3, 36 months)", "winner_above": "Buy a new EV (e.g., Kia EV3, financed)"}, {"key": "horizon_years", "label": "Years you'll drive this car", "unit": "years", "value": 3.5, "current": 3.0, "winner_below": "Lease a new EV (e.g., Kia EV3, 36 months)", "winner_above": "Buy a new EV (e.g., Kia EV3, financed)"}, {"key": "annual_depreciation", "label": "Value lost per year", "unit": "percent", "value": 15.3654, "current": 17.0, "winner_below": "Buy a new EV (e.g., Kia EV3, financed)", "winner_above": "Lease a new EV (e.g., Kia EV3, 36 months)"}, {"key": "annual_miles", "label": "Miles you drive per year", "unit": "miles_per_year", "value": 11372.9828, "current": 9000.0, "winner_below": "Lease a new EV (e.g., Kia EV3, 36 months)", "winner_above": "Buy a new EV (e.g., Kia EV3, financed)"}, {"key": "lease_due_at_signing", "label": "Due at signing, per lease", "unit": "usd", "value": 4961.3711, "current": 3999.0, "winner_below": "Lease a new EV (e.g., Kia EV3, 36 months)", "winner_above": "Buy a new EV (e.g., Kia EV3, financed)"}, {"key": "loan_rate", "label": "Car loan interest rate", "unit": "percent", "value": 5.187, "current": 7.0, "winner_below": "Buy a new EV (e.g., Kia EV3, financed)", "winner_above": "Lease a new EV (e.g., Kia EV3, 36 months)"}, {"key": "lease_term_years", "label": "Lease length", "unit": "years", "value": 2.5, "current": 3.0, "winner_below": "Buy a new EV (e.g., Kia EV3, financed)", "winner_above": "Lease a new EV (e.g., Kia EV3, 36 months)"}, {"key": "down_payment", "label": "Down payment if buying", "unit": "usd", "value": 11638.9729, "current": 5000.0, "winner_below": "Lease a new EV (e.g., Kia EV3, 36 months)", "winner_above": "Buy a new EV (e.g., Kia EV3, financed)"}, {"key": "lease_mile_cap", "label": "Lease mileage limit per year", "unit": "miles_per_year", "value": 7627.0172, "current": 10000.0, "winner_below": "Buy a new EV (e.g., Kia EV3, financed)", "winner_above": "Lease a new EV (e.g., Kia EV3, 36 months)"}, {"key": "loan_years", "label": "Loan length (0 = pay cash)", "unit": "years", "value": 3.0417, "current": 5.0, "winner_below": "Buy a new EV (e.g., Kia EV3, financed)", "winner_above": "Lease a new EV (e.g., Kia EV3, 36 months)"}, {"key": "sales_tax", "label": "Sales or title tax when buying", "unit": "percent", "value": 3.5549, "current": 7.0, "winner_below": "Buy a new EV (e.g., Kia EV3, financed)", "winner_above": "Lease a new EV (e.g., Kia EV3, 36 months)"}], "sensitivity": [{"key": "purchase_price", "label": "Purchase price", "unit": "usd", "advantage_at_min": -11964.76, "advantage_at_max": 59900.21, "swing": 71864.97}, {"key": "monthly_lease_payment", "label": "Monthly lease payment", "unit": "usd_per_month", "advantage_at_min": 10621.22, "advantage_at_max": -43306.78, "swing": 53928.0}, {"key": "horizon_years", "label": "Years you'll drive this car", "unit": "years", "advantage_at_min": 19.32, "advantage_at_max": -37421.17, "swing": 37440.5}, {"key": "annual_depreciation", "label": "Value lost per year", "unit": "percent", "advantage_at_min": -9159.35, "advantage_at_max": 9911.91, "swing": 19071.25}, {"key": "annual_miles", "label": "Miles you drive per year", "unit": "miles_per_year", "advantage_at_min": 1029.74, "advantage_at_max": -13970.26, "swing": 15000.0}, {"key": "lease_due_at_signing", "label": "Due at signing, per lease", "unit": "usd", "advantage_at_min": 5308.67, "advantage_at_max": -5391.33, "swing": 10700.0}]}, "sources": [{"id": 1, "url": "https://uscode.house.gov/view.xhtml?req=%28title%3A26+section%3A30D+edition%3Aprelim%29", "title": "26 USC 30D: Clean vehicle credit", "page_age": null, "quotes": ["**No credit shall be allowed under this section with respect to any vehicle acquired after September 30, 2025**. "]}, {"id": 2, "url": "https://irs.gov/instructions/i8936", "title": "Instructions for Form 8936 (2025)", "page_age": null, "quotes": ["Taxpayers cannot claim clean vehicle credits for new, previously owned, or commercial clean vehicles that they acquired after September 30, 2025. "]}, {"id": 3, "url": "https://unclekam.com/tax-strategy-blog/section-45w-ev-credit-2026-rules-for-tax-pros/", "title": "Tax Pros: The Section 45W EV Credit Ended—Here's What You Must Do in 2026", "page_age": "68 days ago", "quotes": ["… The One Big Beautiful Bill Act **ended this commercial clean vehicle credit for vehicles acquired after September 30, 2025**.\n\n"]}, {"id": 4, "url": "https://leasecheetah.com/best-ev-lease-deals", "title": "Best EV Lease Deals in December 2026 — from $289/mo", "page_age": "6 days ago", "quotes": ["## The cheapest EV to lease in December 2026\nKia Niro EV\n\nThe Kia Niro EV is the cheapest EV to lease in December 2026: $289 a month with $3,999 due a...", "1 Kia Niro EV$3,999 due · 36 mo · EPA range 253 mi$289/mo advertised$392/mo real cost\n\n15 Chevrolet Blazer EV$6,889 due · 36 mo · EPA range 283–312 mi..."]}, {"id": 5, "url": "https://www.carsdirect.com/deals-articles/best-green-car-deals", "title": "Best EV Lease Deals: December 2026 - CarsDirect", "page_age": "4 days ago", "quotes": ["You can now lease the Wind FWD for $349 for 36 months with $3,999 due at signing, or an effective monthly cost of $460. ", "This makes the effective monthly cost $490.\n\n", "# Best EV Lease Deals: December 2026\n## 2026 Toyota bZ EV Crossover\n- **Lease from $369 per month**\n- **Cheapest deal in the Southeast region**\n- **Re..."]}, {"id": 6, "url": "https://www.truecar.com/deals/fuel-electric/", "title": "Best EV Lease Deals \u0026 Incentives for December 2026 - TRUECar", "page_age": "160 days ago", "quotes": ["## EV Deals \u0026 Incentives FAQs\nA total of 57 electric vehicle models have a lease special, including the 2026 Honda Prologue, which can be leased for 3...", "The lowest EV lease payments for December 2026 are the 2026 Kia Niro EV at $269/mo for 24 months with $3,999 due at signing, the 2026 Hyundai IONIQ 5 ..."]}, {"id": 7, "url": "https://completecarlease.com/learn/how-to-read-a-2026-ev-lease-ad/", "title": "How to Read a 2026 EV Lease Ad", "page_age": "122 days ago", "quotes": ["| Number | What to check on an EV lease specifically |\n\n| Selling price | Negotiate it the same as any car; EV inventory levels vary a lot by model ri..."]}, {"id": 8, "url": "https://atomicelectricvehicles.com/blog/electric-car-lease-deals-2026-comparison-how-to-lock-in-20260527/", "title": "Electric Car Lease Deals 2026 Comparison: How to Lock In Sub-$300 Payments Before Incentives Disappear", "page_age": "194 days ago", "quotes": ["Leasing companies aren’t terrified anymore, so money factors (lease-speak for interest rates) have dropped from the 6-7% range to roughly 3.5-4.2% for..."]}, {"id": 9, "url": "https://vulcanax.com/blog/car-affordability-2026/", "title": "Car Affordability in 2026: The Payment, the Term, and Who Is Still Buying New", "page_age": "79 days ago", "quotes": ["Incentives 6.5% of ATP, down from 7.2% a year earlier | Kelley Blue Book, Sept.\n\n| Average new-vehicle loan, Q2 2026 | $43,610, up $1,715 year over ye..."]}, {"id": 10, "url": "https://finance.yahoo.com/economy/articles/car-payments-just-hit-record-141354915.html", "title": "Car payments just hit a record $787 a month—and 1 in 4 new-car buyers is now signing a 7-year loan", "page_age": "54 days ago", "quotes": ["The average APR on new-car loans was 7% in the third quarter, unchanged from the previous quarter and a year earlier."]}, {"id": 11, "url": "https://www.carsondisplay.com/car-news/cheapest-electric-cars-in-the-us/", "title": "Top 10 Cheapest Electric Cars in the US (2026) - CarsOnDisplay", "page_age": null, "quotes": ["The Kia EV3 ($29,890) and Nissan Leaf ($29,990) follow, and every other EV on this list starts at $34,980 or more.\n\n"]}, {"id": 12, "url": "https://thechargeport.com/cheapest-evs", "title": "Cheapest Electric Vehicles 2026: Every EV Ranked by Price", "page_age": "71 days ago", "quotes": ["**The Nissan Leaf is third at $29,990**.\n\n"]}, {"id": 13, "url": "https://thecalcdesk.com/vehicle/georgia/", "title": "Georgia Vehicle Registration \u0026 Title Fees 2026 (Calculator)", "page_age": null, "quotes": ["**$238.59 a year for non-commercial electric vehicles** registering or renewing between July 1, 2026 and June 30, 2027. ", "# Georgia Vehicle Registration \u0026 Title Fees 2026 (Calculator)\n## Georgia vehicle fees at a glance\nTitle ad valorem tax Of fair market value; dealer tr...", "For a $30,000 car from a dealer: $2,100 TAVT, a $18 title and a $20 tag — $2,138. "]}, {"id": 14, "url": "https://thechargeport.com/ev-guide/georgia", "title": "Georgia EV Incentives 2026: Rebates \u0026 Charger Credits", "page_age": "29 days ago", "quotes": ["With approximately 161,200 registered battery-electric vehicles, Georgia charges a $238.59 annual EV fee (recalculated every July 1). "]}, {"id": 15, "url": "https://taxfoundation.org/data/all/state/electric-vehicle-ev-taxes/", "title": "Electric Vehicles: EV Taxes by State, 2026", "page_age": "113 days ago", "quotes": ["# Electric Vehicle Tax Treatment by State, 2026\n#### States Apply a Variety of Tax Treatments to Electric Vehicles\n##### Electric Vehicle Annual Fees ..."]}, {"id": 16, "url": "https://evratio.com/ev-incentives-by-state/", "title": "EV Incentives By State", "page_age": "103 days ago", "quotes": ["Fees shown are the standard annual amount for a battery-electric vehicle; Texas charges $400 for the initial two-year registration and $200 on renewal..."]}, {"id": 17, "url": "https://comparemechanic.com/article/vehicle-registration-fees-georgia", "title": "Georgia Vehicle Registration Fees in 2026: How Much It Costs to Register a Car", "page_age": "182 days ago", "quotes": ["| Standard ICE vehicle annual total | $20 / yr | No value-based, weight-based, or age-based component |\n\n| Georgia sales tax on vehicle purchase | $0 ..."]}, {"id": 18, "url": "https://www.leaseguide.com/glossary/georgia-car-lease/", "title": "Georgia Car Lease Tax 2023 - by LeaseGuide.com", "page_age": "1422 days ago", "quotes": ["For Georgia car leases, the new one-time TAVT means **no separate sales tax on down payment**,  **no sales tax on monthly lease payments**, and **no m...", "Here are a couple of points of interest for Georgia leasing customers:\n\n1)  When you see a car company offering a car lease deal with a specific month..."]}, {"id": 19, "url": "https://bellanissanofunioncity.com/new-georgia-lease-laws", "title": "New Georgia Lease Laws - Bella Nissan of Union City", "page_age": "1019 days ago", "quotes": ["# New Georgia Lease Laws\n**As of January 1, 2018, TAVT on leased vehicles will be calculated based on the total of lease payments rather than the full..."]}, {"id": 20, "url": "https://carrealtalk.com/compliance/georgia-tavt-title-ad-valorem-tax/", "title": "Georgia TAVT — Title Ad Valorem Tax Mechanics for 2026 - Car Real Talk", "page_age": "155 days ago", "quotes": ["** Leased vehicles are subject to TAVT on the fair market value at lease inception, with statutory rules for lease modifications and lease-end purchas..."]}, {"id": 21, "url": "https://leasesolutions.com/learn/georgia-lease-buyouts/", "title": "Georgia Lease Buyouts: The 7% TAVT, Paid Twice (2026)", "page_age": "107 days ago", "quotes": ["**A Georgia lease buyout owes the 7% Title Ad Valorem Tax a second time**, paid at your County Tag Office within 30 days of the purchase, and the tax ..."]}, {"id": 22, "url": "https://www.evchargesavings.com/utility/georgia-power", "title": "Georgia Power EV Charging Cost — Georgia (16.4¢/kWh)", "page_age": "203 days ago", "quotes": ["**Georgia residential rate: 16.4¢/kWh**.\n\n"]}, {"id": 23, "url": "https://evcharginghelp.com/utilities/georgia-power", "title": "Georgia Power", "page_age": null, "quotes": ["Super Off-Peak window (11 p.m. to 7 a.m. daily) is priced at approximately 2.19 cents per kWh, the lowest tier on the plan. "]}, {"id": 24, "url": "https://www.evchargesavings.com/guides/ev-utility-rate-plans-guide", "title": "EV Utility Rate Plans: How to Cut Your Home Charging Cost in Half", "page_age": "203 days ago", "quotes": ["The super off-peak period runs 11pm–7am at approximately 2.2¢/kWh (energy charge) with fuel cost adders bringing the total to ~6.6¢/kWh. "]}, {"id": 25, "url": "https://evchargerinstallhub.com/blog/nec-2026-ev-charger-georgia/", "title": "Georgia EV Charger Installation 2026: Permits, Costs \u0026 Rebates", "page_age": "39 days ago", "quotes": ["The plan requires a 12-month commitment.\n\n", "## Georgia Power EV Charger Rebate: $150 per Charger\nGeorgia Power's 2026 program terms pay **$150 per Level 2 charger**, up to two chargers per accou...", "Most homeowners pay $1,200–$3,000 for a complete Level 2 home charger installation, including the charger hardware, labor and permit.\n\n"]}, {"id": 26, "url": "https://www.kbb.com/car-advice/lease-buy-electric-car/", "title": "Leasing vs. Buying an Electric Car in 2026 - Kelley Blue Book", "page_age": "354 days ago", "quotes": ["Even if the EV is worth less than the lessor projected it would be at lease end, you won’t owe a penny more.\n\n", "A typical penalty is about $0.25 per excess mile.\n\n"]}, {"id": 27, "url": "https://leasematurity.com/learn/early-lease-termination-penalties-fees-2026-exit-guide/", "title": "Understanding Early Lease Termination Penalties and Fees: Your 2026 Exit Guide - Lease Maturity Services", "page_age": "202 days ago", "quotes": ["Depending on how far you are into your contract, your total early termination liability can easily skyrocket to anywhere from $2,000 to $10,000+.\n\n"]}, {"id": 28, "url": "https://www.federalreserve.gov/pubs/Leasing/resource/consider/endclosed_info8.htm", "title": "More Information About Excessive Wear-and-Tear Charges", "page_age": null, "quotes": ["Examples of excessive wear and tear include\n\n  • Broken or missing parts\n  • Dented or damaged body panels or trim\n  • Cuts, tears, burns, or permanen..."]}]}, "checks": [{"key": "purchase_price", "label": "Purchase price", "verdict": "likely", "reason": "A secondary 2026 list gives the Kia EV3 at $29,890; no Kia source was quoted.", "before": 29890.0, "after": 29890.0}, {"key": "loan_rate", "label": "Car loan interest rate", "verdict": "likely", "reason": "A reputable news article says the average new-car APR was 7% in Q3, though individual rates vary.", "before": 7.0, "after": 7.0}, {"key": "sales_tax", "label": "Sales or title tax when buying", "verdict": "likely", "reason": "A calculator source implies a 7% TAVT ($2,100 on $30,000), but it is not an official state source.", "before": 7.0, "after": 7.0}, {"key": "monthly_lease_payment", "label": "Monthly lease payment", "verdict": "likely", "reason": "CarsDirect cites $349 for 36 months on the Wind FWD, matching the claim; it is a secondary source.", "before": 349.0, "after": 349.0}, {"key": "lease_due_at_signing", "label": "Due at signing, per lease", "verdict": "likely", "reason": "CarsDirect states $3,999 due at signing for the same offer.", "before": 3999.0, "after": 3999.0}, {"key": "lease_term_years", "label": "Lease length", "verdict": "likely", "reason": "The offer is for 36 months, which is 3 years.", "before": 3.0, "after": 3.0}, {"key": "overage_per_mile", "label": "Charge per extra mile", "verdict": "likely", "reason": "KBB says a typical penalty is about $0.25 per excess mile, but this is a general figure, not specific to this lease.", "before": 0.25, "after": 0.25}, {"key": "lease_tax", "label": "Tax on lease payments", "verdict": "uncertain", "reason": "The sources are older and do not clearly state a 7% rate for leases; they only say tax is based on lease payments rather than the full value.", "before": 7.0, "after": 7.0}], "advocate": {"case_for": "Buy a new EV (e.g., Kia EV3, financed)", "advocacy": {"headline": "Buying is a close call that could win if the car holds its value, you keep it a bit longer, or the lease quote rises once Georgia tax and fees are added.", "points": [{"text": "The model's lease win is only $1,030 over three years, and it rests on assumptions flagged as uncertain, including 17% yearly value loss, the $5,000 down payment and the 5-year loan. The lease wins only if value loss is above about 15.4%, so a modest change in resale reverses the result.", "source_ids": []}, {"text": "The lease price is an advertised figure and may rise. Georgia's TAVT on leases is unresolved: one source bases it on total lease payments, another on full fair market value at inception. Advertised payments also exclude taxes and fees, and the payment rises unless the tax is paid up front. The tipping point is only $376/month, just $27 above the $349 quote.", "source_ids": [18, 19, 20]}], "what_would_change_it": []}}, "answer": {"headline": "Under the model's assumptions, the numbers favor leasing a new EV such as the Kia EV3 for 36 months: about $17,722 over 3 years, versus $18,752 to finance one, a gap of about $1,030. That gap is small and can flip if the lease payment, purchase price, how long you keep the car or its resale value changes.", "sections": [{"heading": "What the model found and what could flip it", "points": [{"text": "For your 3-year, roughly 9,000-miles-a-year plan, the modeled lease costs about $1,030 less than buying with $5,000 down on a 5-year loan. That works out to under $30 a month, so it is a close call.", "source_ids": []}, {"text": "Buying comes out ahead if the lease payment rises above about $376 a month, the car's price falls below about $28,314, or you keep the car longer than about 3.5 years.", "source_ids": []}, {"text": "Buying also wins if the car loses less than about 15.4% of its value per year (the model assumes 17%), or if you drive more than about 11,373 miles a year.", "source_ids": []}, {"text": "Because you plan to replace the car within about 3 years, you would absorb most of the early drop in value if you bought. That is the main thing tilting the numbers toward leasing.", "source_ids": []}]}, {"heading": "Offers and prices behind the comparison", "points": [{"text": "The Kia EV3 was advertised at $349 a month for 36 months with $3,999 due at signing.", "source_ids": [5]}, {"text": "Spreading that signing amount over the lease makes the EV3's effective cost $460 a month, inside your $350 to $500 range.", "source_ids": [5]}, {"text": "The Kia Niro EV was advertised at $289 a month with $3,999 due.", "source_ids": [4]}, {"text": "Counting the amount due, the Niro EV's real cost is $392 a month.", "source_ids": [4]}, {"text": "Toyota's bZ lease from $369 a month was listed as the cheapest deal in the Southeast region.", "source_ids": [5]}, {"text": "The Kia EV3 starts at $29,890.", "source_ids": [11]}, {"text": "The Nissan Leaf starts at $29,990.", "source_ids": [11, 12]}, {"text": "The average new-car loan APR was 7% in the third quarter.", "source_ids": [10]}, {"text": "No federal clean vehicle credit is allowed for a vehicle acquired after September 30, 2025, so there is no federal tax credit when buying.", "source_ids": [1, 2]}, {"text": "The commercial clean vehicle credit, which used to fund lease discounts, also ended for vehicles acquired after September 30, 2025.", "source_ids": [3]}, {"text": "With no federal credit on either side, neither option gets a tax subsidy, so the offers have to be compared on payment, amount due and rate.", "source_ids": []}]}, {"heading": "Georgia costs that apply either way", "points": [{"text": "Georgia's annual EV fee is $238.59 for non-commercial EVs registering between July 1, 2026 and June 30, 2027.", "source_ids": [13, 14]}, {"text": "The EV fee is recalculated every July 1.", "source_ids": [14]}, {"text": "Georgia charges no sales tax on a vehicle purchase.", "source_ids": [17]}, {"text": "Buying a $30,000 car from a dealer means about $2,100 in title ad valorem tax, an $18 title fee and a $20 tag.", "source_ids": [13]}, {"text": "Georgia leases have no sales tax on monthly payments.", "source_ids": [18]}, {"text": "If you lease and later buy the car out, Georgia charges the 7% title ad valorem tax a second time.", "source_ids": [21]}, {"text": "Georgia Power's standard residential rate is 16.4 cents per kWh.", "source_ids": [22]}, {"text": "Georgia Power's overnight plan has a super off-peak window from 11 p.m. to 7 a.m. priced at about 2.19 cents per kWh.", "source_ids": [23]}, {"text": "One guide says fuel cost adders bring the overnight total to about 6.6 cents per kWh.", "source_ids": [24]}, {"text": "The overnight plan requires a 12-month commitment.", "source_ids": [25]}, {"text": "Georgia Power pays a $150 rebate per Level 2 charger.", "source_ids": [25]}, {"text": "Most homeowners pay $1,200 to $3,000 for a complete Level 2 charger installation.", "source_ids": [25]}]}, {"heading": "Risks of each option", "points": [{"text": "With a lease, if the EV is worth less than the lessor projected at lease end, you don't owe more.", "source_ids": [26]}, {"text": "A typical lease penalty is about $0.25 per excess mile. Your under-10,000-mile driving makes this unlikely on a 10,000-mile lease.", "source_ids": [26]}, {"text": "Ending a lease early can cost $2,000 to $10,000 or more, depending on how far into the contract you are.", "source_ids": [27]}, {"text": "Damaged body panels and broken or missing parts are examples of excess wear that can be charged when you return a leased car.", "source_ids": [28]}, {"text": "Buying gives you flexibility to sell at any time, but you carry all of the resale risk. EV resale values are uncertain, and a car you sell after 3 years could be worth more or less than the model assumes.", "source_ids": []}]}], "disagreements": [{"text": "One source says title ad valorem tax on Georgia leases is based on the total of the lease payments.", "source_ids": [19]}, {"text": "A newer source says leased vehicles are taxed on fair market value at lease inception. Which rule applies changes the true cost of a lease.", "source_ids": [20]}, {"text": "Sources differ on what overnight charging really costs: about 2.19 cents per kWh for the energy charge alone, versus about 6.6 cents once fuel adders are included.", "source_ids": [23, 24]}], "caveats": ["The model's 17% yearly value loss, $5,000 down payment, 5-year loan and 7% tax on lease payments are uncertain assumptions. Changing any of them can shrink or reverse the roughly $1,030 gap.", "Lease offers are national or regional advertised deals that exclude taxes and fees. No Georgia-specific dealer quotes were verified, and the offers expire.", "Sources list different amounts for Georgia's annual EV fee and for Georgia Power's charger rebate, so confirm the current figures.", "Some lease-deal sites still claim a federal lease tax credit pass-through. That conflicts with the law and IRS guidance and was treated as unreliable.", "Your credit score affects both the lease money factor and the loan rate. Leases often require stronger credit.", "Tax rules can change. Confirm credit availability before signing."], "next_steps": ["Get written, out-the-door quotes from Georgia dealers for both a 36-month lease and a financed purchase of the same model. Include all taxes, fees, the money factor and the loan APR.", "Ask your county tag office or the Georgia Department of Revenue how title ad valorem tax is calculated on a lease and on a lease buyout.", "Check the quotes against the tipping points: a lease above about $376 a month, or a purchase price below about $28,314, shifts the numbers toward buying.", "Talk with a financial adviser or tax professional about how either option fits your budget and credit before committing."], "professional_questions": ["Given that I plan to replace the car within about 3 years, how much resale-value risk am I taking on if I buy instead of lease?", "How will my credit profile affect the lease money factor compared with the loan APR I'd likely get?", "Is there any current federal or Georgia tax benefit that applies to my EV purchase or lease?", "If my plans change, what would early termination, a lease transfer or a buyout cost compared with selling a car I own?", "How is Georgia title ad valorem tax calculated on this specific lease, and what would I owe if I bought the car at lease end?"]}}</script>
+<script type="module">
+// @ts-check
+/**
+ * The decision engine for exported share pages: a line-by-line port of backend/app/engine.
+ *
+ * A share page must recompute when a slider moves, with no backend running, so the math has
+ * to run in the page. Python stays the source of truth: share/fixtures.json holds answers the
+ * Python engine computed, a backend test fails if they go stale, and a frontend test fails if
+ * this file disagrees with them. Change a template in Python, regenerate, then port it here.
+ */
+
+const TIE = 1e-6; // a difference smaller than this counts as a tie
+const GRID = 80; // samples across each input's range when looking for tipping points
+const BISECT_STEPS = 40;
+
+/** @typedef {{label: string, amount: number}} LineItem */
+/** @typedef {Record<string, number>} Values */
+/** @typedef {{key: string, label: string, unit: string, value: number, min: number, max: number, step: number}} Variable */
+/** @typedef {{template: string, title: string, options: string[], variables: Variable[]}} Spec */
+
+/** Python's round(): a half goes to the even neighbour (2.5 -> 2, 3.5 -> 4). */
+export function pyRound(/** @type {number} */ x) {
+  const r = Math.round(x);
+  if (Math.abs(x % 1) !== 0.5) return r;
+  return r % 2 === 0 ? r : r - 1;
+}
+
+function roundTo(/** @type {number} */ x, /** @type {number} */ digits) {
+  const f = 10 ** digits;
+  return pyRound(x * f) / f;
+}
+
+const sum = (/** @type {number[]} */ xs) => xs.reduce((a, b) => a + b, 0);
+const range = (/** @type {number} */ n) => Array.from({ length: n }, (_, i) => i);
+
+// Loan math (finance.py) -------------------------------------------------------------------
+
+export function monthlyPayment(/** @type {number} */ principal, /** @type {number} */ ratePct, /** @type {number} */ years) {
+  const months = pyRound(years * 12);
+  if (principal <= 0 || months <= 0) return 0;
+  const r = ratePct / 1200;
+  if (r === 0) return principal / months;
+  return (principal * r) / (1 - (1 + r) ** -months);
+}
+
+export function balanceAfter(
+  /** @type {number} */ principal,
+  /** @type {number} */ ratePct,
+  /** @type {number} */ years,
+  /** @type {number} */ monthsPaid,
+) {
+  const months = pyRound(years * 12);
+  if (principal <= 0 || months <= 0 || monthsPaid >= months) return 0;
+  const r = ratePct / 1200;
+  const payment = monthlyPayment(principal, ratePct, years);
+  if (r === 0) return Math.max(0, principal - payment * monthsPaid);
+  const grown = (1 + r) ** monthsPaid;
+  return Math.max(0, principal * grown - (payment * (grown - 1)) / r);
+}
+
+// Templates (templates.py) -----------------------------------------------------------------
+
+const item = (/** @type {string} */ label, /** @type {number} */ amount) => ({ label, amount });
+const years = (/** @type {Values} */ v, key = "horizon_years") => Math.max(1, pyRound(v[key]));
+
+/** @param {Values} v @returns {[LineItem[], LineItem[]]} */
+function leaseVsBuy(v) {
+  const h = years(v);
+  const price = v.purchase_price;
+  const down = Math.min(v.down_payment, price);
+  const financed = price - down;
+
+  let payments, payoff, loanLabel;
+  if (v.loan_years >= 1) {
+    const months = Math.min(h * 12, pyRound(v.loan_years * 12));
+    payments = monthlyPayment(financed, v.loan_rate, v.loan_years) * months;
+    payoff = balanceAfter(financed, v.loan_rate, v.loan_years, months);
+    loanLabel = "Loan payments";
+  } else {
+    [payments, payoff, loanLabel] = [financed, 0, "Rest of the price, paid in cash"];
+  }
+  const resale = price * (1 - v.annual_depreciation / 100) ** h;
+
+  const buy = [
+    item("Down payment", down),
+    item("Sales or title tax", (price * v.sales_tax) / 100),
+    item(loanLabel, payments),
+  ];
+  if (payoff > 0) buy.push(item("Loan payoff when you sell", payoff));
+  buy.push(item(`Resale value after ${h} years`, -resale));
+
+  const leases = Math.ceil(h / Math.max(1, pyRound(v.lease_term_years)) - 1e-9);
+  const leasePayments = v.monthly_lease_payment * 12 * h;
+  const signing = v.lease_due_at_signing * leases;
+  const lease = [
+    item("Monthly lease payments", leasePayments),
+    item(`Due at signing (${leases} lease${leases > 1 ? "s" : ""})`, signing),
+    item("Tax on lease payments", ((leasePayments + signing) * v.lease_tax) / 100),
+    item("Extra-mileage charges", Math.max(0, v.annual_miles - v.lease_mile_cap) * v.overage_per_mile * h),
+  ];
+  return [lease, buy];
+}
+
+/** @param {Values} v @returns {[LineItem[], LineItem[]]} */
+function rentVsBuy(v) {
+  const h = years(v);
+  const price = v.home_price;
+  const down = (price * v.down_payment_pct) / 100;
+  const closing = (price * v.closing_cost_pct) / 100;
+  const loan = price - down;
+  const months = Math.min(h * 12, pyRound(v.mortgage_years * 12));
+  const payments = monthlyPayment(loan, v.mortgage_rate, v.mortgage_years) * months;
+  const payoff = balanceAfter(loan, v.mortgage_rate, v.mortgage_years, months);
+  const growth = 1 + v.home_appreciation / 100;
+  const valueSum = sum(range(h).map((t) => price * growth ** t));
+  const sale = price * growth ** h * (1 - v.selling_cost_pct / 100);
+  const lostReturns = (down + closing) * ((1 + v.investment_return / 100) ** h - 1);
+
+  const buy = [
+    item("Down payment", down),
+    item("Closing costs", closing),
+    item("Mortgage payments", payments),
+    item("Property tax", (valueSum * v.property_tax_rate) / 100),
+    item("Maintenance", (valueSum * v.maintenance_rate) / 100),
+    item("Insurance and HOA", (v.home_insurance + v.hoa_monthly * 12) * h),
+    item("Investment returns lost on cash put down", lostReturns),
+    item("Mortgage payoff when you sell", payoff),
+    item(`Sale price after ${h} years, minus selling costs`, -sale),
+  ];
+  const rentGrowth = 1 + v.rent_growth / 100;
+  const rent = [
+    item("Rent", sum(range(h).map((t) => v.monthly_rent * 12 * rentGrowth ** t))),
+    item("Renter's insurance", v.renters_insurance * h),
+  ];
+  return [rent, buy];
+}
+
+/** @param {Values} v @returns {[LineItem[], LineItem[]]} */
+function refinance(v) {
+  const h = years(v);
+  const balance = v.loan_balance;
+  const loanCost = (/** @type {number} */ rate, /** @type {number} */ term) => {
+    const months = Math.min(h * 12, pyRound(term * 12));
+    return [monthlyPayment(balance, rate, term) * months, balanceAfter(balance, rate, term, months)];
+  };
+  const [keepPaid, keepLeft] = loanCost(v.current_rate, v.years_left);
+  const [newPaid, newLeft] = loanCost(v.new_rate, v.new_term_years);
+  const keep = [item("Payments on the current loan", keepPaid), item(`Still owed after ${h} years`, keepLeft)];
+  const refi = [
+    item("Closing costs", v.closing_costs),
+    item("Payments on the new loan", newPaid),
+    item(`Still owed after ${h} years`, newLeft),
+  ];
+  return [keep, refi];
+}
+
+/** @param {Values} v @returns {[LineItem[], LineItem[]]} */
+function jobOffer(v) {
+  const keepEquity = 1 - v.equity_haircut / 100;
+  const offer = (/** @type {string} */ p) => {
+    const col = Math.max(v[`${p}_cost_of_living`], 1) / 100;
+    const items = [
+      item("Salary", v[`${p}_salary`]),
+      item("Bonus", v[`${p}_bonus`]),
+      item("Equity, after risk discount", v[`${p}_equity_per_year`] * keepEquity),
+      item("Benefits", v[`${p}_benefits`]),
+      item("Commute cost", -v[`${p}_commute_cost`]),
+    ];
+    const cash = sum(items.map((i) => i.amount));
+    items.push(item("Cost-of-living adjustment", cash / col - cash));
+    return items;
+  };
+  return [offer("a"), offer("b")];
+}
+
+const criteriaCount = (/** @type {Values} */ v) => Object.keys(v).filter((k) => k.startsWith("weight_")).length;
+
+/** @param {Values} v @returns {[LineItem[], LineItem[]]} */
+function weighted(v) {
+  const n = criteriaCount(v);
+  const totalWeight = sum(range(n).map((i) => v[`weight_${i}`])) || 1;
+  // Score out of 100: weighted average of 0-10 scores, times 10.
+  const option = (/** @type {string} */ p) =>
+    range(n).map((i) => item(`Criterion ${i + 1}`, (v[`weight_${i}`] * v[`${p}_score_${i}`] * 10) / totalWeight));
+  return [option("a"), option("b")];
+}
+
+/** @type {Record<string, {better: "lower" | "higher", compute: (v: Values) => [LineItem[], LineItem[]], metric: (v: Values) => string}>} */
+export const TEMPLATES = {
+  lease_vs_buy: { better: "lower", compute: leaseVsBuy, metric: (v) => `Total cost over ${years(v)} years` },
+  rent_vs_buy: { better: "lower", compute: rentVsBuy, metric: (v) => `Net cost over ${years(v)} years` },
+  refinance: { better: "lower", compute: refinance, metric: (v) => `Paid plus still owed after ${years(v)} years` },
+  job_offer: { better: "higher", compute: jobOffer, metric: () => "Yearly value, adjusted for cost of living" },
+  weighted: { better: "higher", compute: weighted, metric: () => "Weighted score out of 100" },
+};
+
+// Analysis (analysis.py) -------------------------------------------------------------------
+
+function templateFor(/** @type {Spec} */ spec) {
+  const t = TEMPLATES[spec.template];
+  if (!t) throw new Error(`Unknown template ${spec.template}`);
+  return t;
+}
+
+/** @param {Spec} spec @returns {Values} */
+export function valuesOf(spec) {
+  return Object.fromEntries(spec.variables.map((v) => [v.key, v.value]));
+}
+
+function advantage(/** @type {ReturnType<typeof templateFor>} */ t, /** @type {Values} */ values) {
+  const [a, b] = t.compute(values).map((items) => sum(items.map((i) => i.amount)));
+  return t.better === "lower" ? b - a : a - b;
+}
+
+/** Weighted template: replace "Criterion 1" with the criterion's name. */
+function nameCriteria(/** @type {Spec} */ spec, /** @type {LineItem[]} */ items) {
+  const labels = Object.fromEntries(spec.variables.map((v) => [v.key, v.label]));
+  return items.map((it, i) => {
+    const label = labels[`a_score_${i}`] ?? it.label;
+    const at = label.indexOf(": ");
+    return item(at >= 0 ? label.slice(at + 2) : label, it.amount);
+  });
+}
+
+export function evaluate(/** @type {Spec} */ spec) {
+  const t = templateFor(spec);
+  const values = valuesOf(spec);
+  let [a, b] = t.compute(values);
+  if (spec.template === "weighted") [a, b] = [nameCriteria(spec, a), nameCriteria(spec, b)];
+  const options = [a, b].map((items, i) => ({
+    name: spec.options[i],
+    total: roundTo(sum(items.map((x) => x.amount)), 2),
+    breakdown: items.map((x) => item(x.label, roundTo(x.amount, 2))),
+  }));
+  const adv = advantage(t, values);
+  return {
+    metric: t.metric(values),
+    better: t.better,
+    options,
+    winner: Math.abs(adv) < TIE ? -1 : adv > 0 ? 0 : 1,
+    margin: roundTo(Math.abs(adv), 2),
+  };
+}
+
+function bisect(/** @type {(x: number) => number} */ f, /** @type {number} */ lo, /** @type {number} */ hi, /** @type {number} */ fLo) {
+  for (let i = 0; i < BISECT_STEPS; i++) {
+    const mid = (lo + hi) / 2;
+    const fMid = f(mid);
+    if (fMid > 0 === fLo > 0) [lo, fLo] = [mid, fMid];
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/** For each input, the value where the winner flips (nearest to today's value), if any. */
+export function tippingPoints(/** @type {Spec} */ spec) {
+  const t = templateFor(spec);
+  const base = valuesOf(spec);
+  const found = [];
+  for (const v of spec.variables) {
+    if (v.max <= v.min) continue;
+    const advAt = (/** @type {number} */ x) => advantage(t, { ...base, [v.key]: x });
+    const crossings = [];
+    /** @type {[number, number] | null} */
+    let last = null;
+    for (let i = 0; i <= GRID; i++) {
+      const x = v.min + ((v.max - v.min) * i) / GRID;
+      const y = advAt(x);
+      if (Math.abs(y) <= TIE) continue;
+      if (last !== null && last[1] > 0 !== y > 0) crossings.push(bisect(advAt, last[0], x, last[1]));
+      last = [x, y];
+    }
+    if (crossings.length === 0) continue;
+    let x = crossings[0];
+    for (const c of crossings) if (Math.abs(c - v.value) < Math.abs(x - v.value)) x = c;
+    const below = advAt(Math.max(v.min, x - (v.max - v.min) / GRID / 2));
+    found.push({
+      key: v.key,
+      label: v.label,
+      unit: v.unit,
+      value: roundTo(x, 4),
+      current: v.value,
+      winner_below: below > 0 ? spec.options[0] : spec.options[1],
+      winner_above: below > 0 ? spec.options[1] : spec.options[0],
+    });
+  }
+  // Closest flips (relative to each input's range) first: those are the fragile ones.
+  const byKey = Object.fromEntries(spec.variables.map((v) => [v.key, v]));
+  const closeness = (/** @type {{key: string, value: number, current: number}} */ p) =>
+    Math.abs(p.value - p.current) / (byKey[p.key].max - byKey[p.key].min);
+  return found.sort((p, q) => closeness(p) - closeness(q));
+}
+
+/** Inputs ranked by how much they move the result across their range. */
+export function sensitivity(/** @type {Spec} */ spec, top = 6) {
+  const t = templateFor(spec);
+  const base = valuesOf(spec);
+  const rows = [];
+  for (const v of spec.variables) {
+    const lo = advantage(t, { ...base, [v.key]: v.min });
+    const hi = advantage(t, { ...base, [v.key]: v.max });
+    const swing = Math.abs(hi - lo);
+    if (swing > TIE) {
+      rows.push({
+        key: v.key,
+        label: v.label,
+        unit: v.unit,
+        advantage_at_min: roundTo(lo, 2),
+        advantage_at_max: roundTo(hi, 2),
+        swing: roundTo(swing, 2),
+      });
+    }
+  }
+  return rows.sort((p, q) => q.swing - p.swing).slice(0, top);
+}
+
+export function analyze(/** @type {Spec} */ spec) {
+  return { evaluation: evaluate(spec), tipping_points: tippingPoints(spec), sensitivity: sensitivity(spec) };
+}
+
+// @ts-check
+/**
+ * Draws an exported decision and keeps its sliders live. Runs with engine.js inlined above it.
+ *
+ * Safety: much of the data came from web pages (titles, notes, quotes). Everything is put on
+ * the page as text (textContent), never as HTML, and only http(s) links become clickable.
+ * The page's Content-Security-Policy also blocks every network request.
+ */
+/* global analyze */
+
+const DATA = JSON.parse(/** @type {HTMLElement} */ (document.getElementById("decision-data")).textContent || "{}");
+
+const CONFIDENCE = {
+  verified: ["Verified", "An official or primary source states this number."],
+  likely: ["Likely", "A reputable source supports it."],
+  uncertain: ["Uncertain", "Sources don't fully support it, disagree, or may be out of date."],
+  user: ["You said", "From the asker's answers."],
+  assumed: ["Assumed", "A typical value nobody researched. Adjust it to your situation."],
+};
+
+/**
+ * Create an element. Children are text or elements; text is always inserted as text.
+ * @param {string} tag
+ * @param {Record<string, string> | null} attrs
+ * @param {...(Node | string | null | false | undefined)} children
+ */
+function h(tag, attrs, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
+  for (const c of children) if (c || c === "") el.append(typeof c === "string" ? document.createTextNode(c) : c);
+  return el;
+}
+
+function safeLink(/** @type {string} */ url, /** @type {string} */ text, title = "") {
+  if (!/^https?:\/\//i.test(url)) return h("span", null, text);
+  return h("a", { href: url, target: "_blank", rel: "noreferrer noopener", title }, text);
+}
+
+function hostname(/** @type {string} */ url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+/** Mirrors frontend/src/lib/events.ts formatValue(). */
+function formatValue(/** @type {number} */ value, /** @type {string} */ unit) {
+  const n = (/** @type {number} */ d) => value.toLocaleString("en-US", { maximumFractionDigits: d });
+  const sign = value < 0 ? "-" : "";
+  const money = (/** @type {number} */ d) =>
+    `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })}`;
+  switch (unit) {
+    case "usd":
+      return money(0);
+    case "usd_per_month":
+      return `${money(0)}/mo`;
+    case "usd_per_year":
+      return `${money(0)}/yr`;
+    case "usd_per_mile":
+      return `${money(2)}/mi`;
+    case "percent":
+      return `${n(2)}%`;
+    case "years":
+      return `${n(1)} yr`;
+    case "miles_per_year":
+      return `${n(0)} mi/yr`;
+    default:
+      return n(1);
+  }
+}
+
+const decision = DATA.decision;
+const original = structuredClone(decision.spec);
+let spec = structuredClone(decision.spec);
+const isMoney = spec.template !== "weighted";
+const sources = new Map((decision.sources || []).map((/** @type {any} */ s) => [s.id, s]));
+
+function cite(/** @type {number[]} */ ids) {
+  const out = h("span", { class: "cites" });
+  for (const id of ids || []) {
+    const s = sources.get(id);
+    if (s) out.append(" ", safeLink(s.url, `[${id}]`, s.title || ""));
+  }
+  return out;
+}
+
+function resultSentence(/** @type {any} */ ev) {
+  if (ev.winner < 0) return "It's a tie.";
+  const winner = ev.options[ev.winner].name;
+  if (!isMoney) {
+    const [a, b] = ev.options.map((/** @type {any} */ o) => o.total.toFixed(0));
+    return `${winner} scores higher: ${a} vs ${b} out of 100.`;
+  }
+  const amount = formatValue(ev.margin, "usd");
+  return ev.better === "lower"
+    ? `${winner} costs ${amount} less (${ev.metric.toLowerCase()}).`
+    : `${winner} is worth ${amount} more (${ev.metric.toLowerCase()}).`;
+}
+
+const show = (/** @type {number} */ x) => (isMoney ? formatValue(x, "usd") : x.toFixed(1));
+
+/** The parts that change when a slider moves. */
+function renderResults() {
+  const analysis = /** @type {any} */ (analyze(spec));
+  const ev = analysis.evaluation;
+  const changed = spec.variables.some((/** @type {any} */ v, /** @type {number} */ i) => v.value !== original.variables[i].value);
+
+  const top = h(
+    "div",
+    { class: "result-head" },
+    h("div", null, h("p", { class: "eyebrow" }, "Decision model · computed in this page by tested code"), h("p", { class: "result" }, resultSentence(ev))),
+  );
+  if (changed) {
+    const reset = h("button", { type: "button" }, "Reset to researched values");
+    reset.addEventListener("click", () => {
+      spec = structuredClone(original);
+      renderAll();
+    });
+    top.append(reset);
+  }
+
+  const cards = h("div", { class: "cards" });
+  ev.options.forEach((/** @type {any} */ o, /** @type {number} */ i) => {
+    const list = h("ul", null);
+    for (const item of o.breakdown) list.append(h("li", null, h("span", null, item.label), h("span", { class: "num" }, show(item.amount))));
+    cards.append(
+      h(
+        "div",
+        { class: i === ev.winner ? "card winner" : "card" },
+        h("div", { class: "card-head" }, h("strong", null, o.name), h("span", { class: "num big" }, isMoney ? formatValue(o.total, "usd") : `${o.total.toFixed(0)} / 100`)),
+        list,
+      ),
+    );
+  });
+
+  const tips = h("div", null, h("h3", null, "Tipping points"));
+  if (analysis.tipping_points.length === 0) {
+    tips.append(h("p", { class: "muted" }, "None. The answer holds across every slider's range."));
+  } else {
+    const ul = h("ul", { class: "plain" });
+    for (const t of analysis.tipping_points.slice(0, 5)) {
+      // Say what flips the answer, from where the input is now (mirrors DecisionView flipText).
+      const [winner, direction] = t.current > t.value ? [t.winner_below, "drops below"] : [t.winner_above, "rises above"];
+      ul.append(
+        h("li", null, h("strong", null, winner), ` wins if ${t.label.toLowerCase()} ${direction} `, h("strong", null, formatValue(t.value, t.unit)), h("span", { class: "muted" }, ` (now ${formatValue(t.current, t.unit)})`)),
+      );
+    }
+    tips.append(ul);
+  }
+
+  const maxSwing = Math.max(1, ...analysis.sensitivity.map((/** @type {any} */ s) => s.swing));
+  const matters = h("div", null, h("h3", null, "What matters most"));
+  const ul = h("ul", { class: "plain" });
+  for (const s of analysis.sensitivity) {
+    const bar = h("div", { class: "bar" }, h("div", { style: `width:${(s.swing / maxSwing) * 100}%` }));
+    ul.append(h("li", null, h("div", { class: "row" }, h("span", null, s.label), h("span", { class: "muted num" }, `±${show(s.swing / 2)}`)), bar));
+  }
+  matters.append(ul);
+
+  /** @type {HTMLElement} */ (document.getElementById("results")).replaceChildren(top, cards, h("div", { class: "two" }, tips, matters));
+}
+
+function renderSliders() {
+  const checks = DATA.checks || [];
+  const head = h("div", { class: "row" }, h("h3", null, "The numbers (move any slider)"));
+  if (checks.length) {
+    const count = (/** @type {string} */ v) => checks.filter((/** @type {any} */ c) => c.verdict === v).length;
+    head.append(h("span", { class: "muted small" }, `Fact-checker: ${count("verified")} verified, ${count("likely")} likely, ${count("uncertain")} uncertain`));
+  }
+  const list = h("ul", { class: "sliders" });
+  for (const v of spec.variables) {
+    const value = h("span", { class: "num strong" }, formatValue(v.value, v.unit));
+    const input = /** @type {HTMLInputElement} */ (
+      h("input", { type: "range", id: `v-${v.key}`, min: String(v.min), max: String(v.max), step: String(v.step), value: String(v.value), "aria-label": v.label })
+    );
+    input.addEventListener("input", () => {
+      v.value = Number(input.value);
+      value.textContent = formatValue(v.value, v.unit);
+      renderResults();
+    });
+    const [label, explain] = CONFIDENCE[/** @type {keyof typeof CONFIDENCE} */ (v.confidence)] || CONFIDENCE.uncertain;
+    const meta = h("div", { class: "meta" }, h("span", { class: `badge ${v.confidence}`, title: explain }, label));
+    for (const id of v.source_ids || []) {
+      const s = sources.get(id);
+      if (s) meta.append(safeLink(s.url, `[${id}] ${hostname(s.url)}`, s.title || ""));
+    }
+    if (v.note) meta.append(h("span", { class: "note", title: v.note }, v.note));
+    list.append(h("li", null, h("div", { class: "row" }, h("label", { for: `v-${v.key}`, title: v.help || v.label }, v.label), value), input, meta));
+  }
+  /** @type {HTMLElement} */ (document.getElementById("sliders")).replaceChildren(head, list);
+}
+
+function renderStatic() {
+  const header = /** @type {HTMLElement} */ (document.getElementById("header"));
+  header.append(
+    h("p", { class: "eyebrow" }, "Decision Agent · shared decision"),
+    h("h1", null, DATA.question || spec.title),
+    h("p", { class: "muted small" }, `Researched ${DATA.run_date || ""} · exported ${DATA.exported_at || ""}. Everything here runs in your browser. The page makes no network requests.`),
+  );
+
+  const extra = /** @type {HTMLElement} */ (document.getElementById("extra"));
+  const adv = DATA.advocate;
+  if (adv) {
+    const pts = h("ul", null);
+    for (const p of adv.advocacy.points) pts.append(h("li", null, p.text, cite(p.source_ids)));
+    const box = h("section", { class: "advocate" }, h("p", { class: "eyebrow" }, `Devil's advocate · the case for ${adv.case_for}`), h("p", { class: "strong" }, adv.advocacy.headline), pts);
+    if (adv.advocacy.what_would_change_it.length) {
+      const w = h("ul", null);
+      for (const x of adv.advocacy.what_would_change_it) w.append(h("li", null, x));
+      box.append(h("h3", null, `${adv.case_for} wins if`), w);
+    }
+    extra.append(box);
+  }
+
+  const ans = DATA.answer;
+  if (ans) {
+    const box = h("section", { class: "answer" }, h("p", { class: "eyebrow" }, "The researched answer · written for the researched values, it doesn't change with the sliders"), h("p", { class: "strong" }, ans.headline));
+    for (const sec of ans.sections || []) {
+      const ul = h("ul", null);
+      for (const p of sec.points) ul.append(h("li", null, p.text, cite(p.source_ids)));
+      box.append(h("h3", null, sec.heading), ul);
+    }
+    if ((ans.caveats || []).length) {
+      const ul = h("ul", null);
+      for (const c of ans.caveats) ul.append(h("li", null, c));
+      box.append(h("h3", null, "Caveats"), ul);
+    }
+    extra.append(box);
+  }
+
+  if (sources.size) {
+    const ol = h("ul", { class: "plain sources" });
+    for (const s of sources.values()) {
+      ol.append(h("li", null, `[${s.id}] `, safeLink(s.url, s.title || hostname(s.url)), h("span", { class: "muted" }, ` · ${hostname(s.url)}${s.page_age ? ` · ${s.page_age}` : ""}`)));
+    }
+    extra.append(h("section", null, h("h3", null, "Sources"), ol));
+  }
+}
+
+function renderAll() {
+  renderResults();
+  renderSliders();
+}
+
+renderStatic();
+renderAll();
+
+</script>
+</body>
+</html>

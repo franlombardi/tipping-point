@@ -160,6 +160,7 @@ async def execute_run(
                 provider=provider,
                 models=models,
                 sensitive=intake.sensitive,
+                track=intake.mode == "track",
             )
             if intake.mode == "track" and memory is not None:
                 await start_watching(run, memory, spec, sources, setup or {})
@@ -199,10 +200,17 @@ async def decide(
     provider: Provider,
     models: ModelsConfig,
     sensitive: bool = False,
+    track: bool = False,
 ) -> DecisionSpec:
     """Build the decision model, check its numbers, compute it, then argue and explain."""
     spec = await run_modeler(
-        run, context=context, notes=notes, sources=sources, provider=provider, models=models
+        run,
+        context=context,
+        notes=notes,
+        sources=sources,
+        provider=provider,
+        models=models,
+        track=track,
     )
     run.check_budget()
     await run_fact_checker(run, spec=spec, sources=sources, provider=provider, models=models)

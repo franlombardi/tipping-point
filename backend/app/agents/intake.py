@@ -72,6 +72,8 @@ something listed there; put the keys of the facts that matter for this question 
 used_facts. If you ask a related question, reuse that fact's key as the question id.
 A fact only counts if it still fits: if the new question reopens it (they once said "new
 only" and now ask "new or used?"), leave it out of used_facts and ask again if needed.
+It also only counts if it is about the same thing: what they said about one purchase or loan
+(how they'd pay for a car) does not apply to a different one (a mortgage).
 
 {SECURITY_RULE}"""
 

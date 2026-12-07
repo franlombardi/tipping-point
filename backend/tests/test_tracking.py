@@ -12,7 +12,14 @@ from app.engine.analysis import analyze
 from app.engine.spec import DecisionSpec
 from app.runs import RunStore
 from app.scheduler import Tracker
-from app.tracking import _sub_questions, choose_keys, compare, default_threshold, new_watch
+from app.tracking import (
+    _sub_questions,
+    choose_keys,
+    compare,
+    default_threshold,
+    new_watch,
+    winner_name,
+)
 from evals.grading import spec_from_values
 from tests.fakes import FACT_CHECK, INTAKE_WITH_QUESTIONS, FakeProvider
 from tests.test_memory import run_once
@@ -71,20 +78,42 @@ def test_threshold_is_a_fifth_of_the_gap_with_a_floor() -> None:
     assert default_threshold(40, money=False) == 8
 
 
-def test_only_researched_inputs_are_watched_most_sensitive_first() -> None:
+def test_only_inputs_worth_rechecking_are_watched_most_sensitive_first() -> None:
     spec = lease_spec()
     for v in spec.variables:
-        if v.key in ("purchase_price", "loan_rate", "lease_payment", "annual_miles"):
-            v.confidence = "likely"
-            v.source_ids = [1]
+        v.confidence = "user"  # you told us: never re-checked
+        if v.key in ("purchase_price", "loan_rate", "sales_tax"):
+            v.confidence, v.source_ids = "likely", [1]
         if v.key == "horizon_years":
-            v.confidence = "uncertain"  # a guess with no source: nothing to re-research
-    spec.variables[[v.key for v in spec.variables].index("annual_miles")].confidence = "user"
+            v.confidence = "uncertain"  # a guess about your plans, no source: nothing to research
     keys = choose_keys(spec, analyze(spec))
+    assert set(keys) <= {"purchase_price", "loan_rate", "sales_tax"} and len(keys) <= 3
     assert "horizon_years" not in keys
-    assert set(keys) <= {"purchase_price", "loan_rate", "lease_payment"} and len(keys) <= 3
     swings = [s.key for s in analyze(spec).sensitivity if s.key in keys]
     assert keys[: len(swings)] == swings
+
+
+def test_nothing_confirmed_is_not_reported_as_nothing_changed() -> None:
+    spec = lease_spec(purchase_price=30000)
+    ev = analyze(spec).evaluation
+    common = {"old_winner": winner_name(spec, ev), "old_margin": ev.margin, "new_eval": ev}
+    found = compare(spec, spec, threshold=250, **common)
+    assert found.message.startswith("No change: today's sources give the same figures")
+    missing = compare(spec, spec, threshold=250, not_found=["Purchase price"], **common)
+    assert missing.message.startswith("No confirmed new figures, so the saved answer stands")
+    assert "No current, sourced figure found for: Purchase price." in missing.message
+    assert not missing.alert and missing.not_found == ["Purchase price"]
+
+
+def test_market_figures_are_watched_even_without_a_source() -> None:
+    """A live run found today's refinance rate in uncited text: no source, but it is exactly
+    the figure to re-check. Your own answers and plans are still never watched."""
+    spec = spec_from_values("refinance", {"new_rate": 7.43, "loan_balance": 310000})
+    for v in spec.variables:
+        v.confidence = "user" if v.key in ("loan_balance", "current_rate") else "uncertain"
+    keys = choose_keys(spec, analyze(spec))
+    assert "new_rate" in keys
+    assert not {"horizon_years", "loan_balance", "current_rate"} & set(keys)
 
 
 def test_updates_need_a_real_source_and_a_watched_key() -> None:
@@ -104,13 +133,16 @@ def test_updates_need_a_real_source_and_a_watched_key() -> None:
     assert touched[0].confidence == "likely"
 
 
-def test_a_decision_with_no_researched_inputs_cannot_be_watched() -> None:
+def test_a_decision_built_only_from_your_answers_cannot_be_watched() -> None:
     import pytest
 
     from app.tracking import NotWatchable
 
+    spec = lease_spec()
+    for v in spec.variables:
+        v.confidence = "user"
     with pytest.raises(NotWatchable):
-        new_watch(run_id="r", question="q", spec=lease_spec(), sources=[], setup={}, now=NOW)
+        new_watch(run_id="r", question="q", spec=spec, sources=[], setup={}, now=NOW)
 
 
 # -- End to end with the scripted provider ----------------------------------------------
@@ -130,6 +162,18 @@ async def test_a_track_question_builds_the_model_and_saves_a_watch(store: RunSto
     run_id = store.db.list_runs(1)[0].id
     created = [e for e in store.stored_events(run_id) or [] if e.type == "watch.created"]
     assert created and created[0].data["watch_id"] == watch.id
+
+
+async def test_the_modeler_models_today_only_for_keep_track(store: RunStore) -> None:
+    def modeler_prompt(provider: FakeProvider) -> str:
+        return next(c["prompt"] for c in provider.structured_calls if c["output"] == "ModelDraft")
+
+    track = FakeProvider(intake={**INTAKE_WITH_QUESTIONS, "mode": "track"})
+    await run_once(store, track, {"annual_miles": "Over 15,000"})
+    decide = FakeProvider()
+    await run_once(store, decide, {"annual_miles": "Over 15,000"})
+    assert "# Keep track" in modeler_prompt(track)
+    assert "# Keep track" not in modeler_prompt(decide)
 
 
 async def test_a_recheck_updates_the_saved_decision(store: RunStore, tracker: Tracker) -> None:
