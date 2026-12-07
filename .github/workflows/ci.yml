@@ -57,3 +57,6 @@ jobs:
             sleep 2
           done
           cat start.log; exit 1
+      - name: Stop the app (so later cleanup steps are not left waiting)
+        if: always()
+        run: pkill -f uvicorn || true; pkill -f "next" || true; pkill -f start.sh || true
