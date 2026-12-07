@@ -2,6 +2,8 @@
 
 **AI agents research your decision and show you what would change it.** A team of agents researches your question, shows its work live, and gives you a decision model you can play with, trust and keep.
 
+![Agents research "Should I lease or buy an EV in Georgia?" on a live map, then dragging the purchase price slider flips the answer from lease to buy](docs/demo/demo.gif)
+
 > Status: all three modes work end to end, with sharing. New here? Read the plain-language guide, [docs/how-it-works.md](docs/how-it-works.md), or open the [example shared decision](share/examples/ev-lease-or-buy-georgia.html) (download it and open it in a browser; the sliders work offline).
 
 ## Why not just ask a chatbot?
@@ -17,6 +19,38 @@
 | Shows its work | Limited | A live "thinking map" of every agent, with cost |
 | Proof it works | None | Published eval scores |
 
+## See it work
+
+A real run of "Should I lease or buy an EV in Georgia?" (December 2026, about $0.38 of API credit). The pictures are made by a script that drives the app, so they can be re-made whenever the app changes ([how](#making-the-demo-pictures)).
+
+**1. It asks what it needs, and remembers what you told it before.** Saved answers are reused; only the missing ones are asked.
+
+![Clarifying questions next to the thinking map, with answers remembered from earlier runs](docs/demo/02-questions.png)
+
+**2. A team of agents researches in parallel, and every step is visible.** Click any box to see its model, cost, time, searches and findings.
+
+![The thinking map: intake, planner, four researchers with their web searches, modeler, fact-checker, decision engine, devil's advocate and writer, with one researcher's details open](docs/demo/03b-agent-details.png)
+
+**3. Tested code does the math, not the AI.** The decision model shows each option's total, the exact tipping points that would change the answer, and how much each number matters.
+
+![The decision model: leasing costs $1,014 less over 3 years, with tipping points and what matters most](docs/demo/04-decision.png)
+
+**4. Drag a number and watch the answer change.** Here the purchase price drops below its tipping point and buying wins.
+
+![After lowering the purchase price, buying wins by $1,468](docs/demo/05-flipped.png)
+
+**5. A devil's advocate argues for the other option,** with sources, and says what would have to be true for it to win.
+
+![The devil's advocate card making the case for buying](docs/demo/06-advocate.png)
+
+**6. Keep track re-checks saved decisions and alerts you when the answer flips.** Here a Honda Civic decision changed from lease to buy when the researched price moved.
+
+![Keep track: two saved decisions with their re-check history and an alert](docs/demo/07-keep-track.png)
+
+**7. Share it as one web page.** The sliders still work, with no server and no network requests.
+
+![The exported share page](docs/demo/08-share.png)
+
 ## Three modes
 
 - **Understand:** "How does the Fed set interest rates?" gives a cited explainer.
@@ -30,7 +64,7 @@ backend/    Python (FastAPI): agents, orchestration, decision engine
 frontend/   Next.js: conversation, thinking map, decision view
 share/      The share page: JavaScript engine port, page script, parity test cases, example
 evals/      Eval dataset, runner and published results
-docs/       Plain-language guide (how-it-works.md) and design decisions (adr/)
+docs/       Plain-language guide (how-it-works.md), design decisions (adr/) and demo pictures (demo/)
 ```
 
 ## Running locally
@@ -63,6 +97,10 @@ npm run dev                 # open http://localhost:3000
 ```
 
 </details>
+
+### Making the demo pictures
+
+With the app running, from `frontend/`: `node scripts/record-demo.mjs` replays the latest saved run for free (add `--live` to ask the question again, about $0.30). It drives the app in a test browser with [Playwright](https://playwright.dev), saves the pictures to `docs/demo/`, and keeps your profile memory as it was. Then, from `backend/`, `uv run python -m tools.make_gif` builds the GIF. The first time, run `npx playwright install chromium` in `frontend/`.
 
 Tests (free, no API calls): `cd backend && uv run pytest` and `cd frontend && npm test`
 

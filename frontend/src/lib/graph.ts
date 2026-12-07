@@ -52,8 +52,19 @@ function agentMeta(a: AgentState): string {
   return parts.join(" · ");
 }
 
+// A starting size lets React Flow show a box before it has measured it. Without one, a box
+// rebuilt during a fast stream of events (a replay, a slow machine) can stay hidden.
+const NODE_START_HEIGHT = 90;
+
 function node(id: string, x: number, y: number, data: MapNodeData, selectedId: string | null): MapNode {
-  return { id, type: "step", position: { x: x - NODE_WIDTH / 2, y }, data: { ...data, selected: id === selectedId } };
+  return {
+    id,
+    type: "step",
+    position: { x: x - NODE_WIDTH / 2, y },
+    initialWidth: NODE_WIDTH,
+    initialHeight: NODE_START_HEIGHT,
+    data: { ...data, selected: id === selectedId },
+  };
 }
 
 function edge(source: string, target: string, active = false): Edge {

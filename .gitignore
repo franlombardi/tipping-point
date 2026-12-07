@@ -33,3 +33,4 @@ Thumbs.db
 
 # Eval run artifacts (summaries in evals/RESULTS.md are committed)
 evals/runs/
+docs/demo/.frames/
