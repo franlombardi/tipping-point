@@ -327,6 +327,20 @@ export default function Home() {
             onSaved={() => setTrackVersion((v) => v + 1)}
           />
         )}
+      {state.decision && state.status === "finished" && state.runId && (
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <a
+            href={`${API_URL}/runs/${state.runId}/share`}
+            download
+            className="rounded-lg border border-zinc-300 px-3 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+          >
+            Share as a web page
+          </a>
+          <span className="text-zinc-500">
+            Downloads one file with the sliders, sources and devil&apos;s advocate. It opens in any browser, without this app.
+          </span>
+        </div>
+      )}
       {state.advocate && state.decision && <AdvocateCard advocate={state.advocate} sources={state.decision.sources} />}
       {state.answer &&
         (state.intake?.mode === "understand" ? (

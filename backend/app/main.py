@@ -9,7 +9,7 @@ from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 from sse_starlette.sse import EventSourceResponse
@@ -25,6 +25,7 @@ from app.orchestrator import execute_run
 from app.providers.factory import ProviderFactory, ProviderUnavailable, make_factory
 from app.runs import RunEvent, RunStore
 from app.scheduler import AlreadyChecking, Tracker
+from app.share import NotShareable, render_share_page, share_filename, share_payload
 from app.tracking import (
     SCHEDULES,
     NotWatchable,
@@ -46,7 +47,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         task.cancel()
 
 
-app = FastAPI(title="Decision Agent API", version="0.6.0", lifespan=lifespan)
+app = FastAPI(title="Decision Agent API", version="0.7.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -220,6 +221,23 @@ def delete_profile_fact(fact_id: int, store: StoreDep) -> None:
 @app.delete("/profile")
 def forget_everything(store: StoreDep) -> dict[str, int]:
     return {"deleted": store.db.delete_all_facts()}
+
+
+@app.get("/runs/{run_id}/share")
+def share_run(run_id: str, store: StoreDep) -> Response:
+    """Download the decision as one web page with working sliders (no app needed to open it)."""
+    events = store.stored_events(run_id)
+    if events is None:
+        raise HTTPException(404, "Run not found")
+    try:
+        payload = share_payload(events, datetime.now(UTC))
+    except NotShareable as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return Response(
+        render_share_page(payload),
+        media_type="text/html; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{share_filename(payload)}"'},
+    )
 
 
 @app.post("/recompute")
