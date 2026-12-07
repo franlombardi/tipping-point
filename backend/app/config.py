@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     model_provider: str = "anthropic"
     model_preset: str = "balanced"
     run_budget_usd: float = 1.00
+    research_max_searches: int = 5
 
 
 class Price(BaseModel):

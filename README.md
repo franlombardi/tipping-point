@@ -34,7 +34,37 @@ docs/adr/   Design decisions and why they were made
 
 ## Running locally
 
-Coming in phase 1.
+You need Python 3.13 with [uv](https://docs.astral.sh/uv/), Node.js 24, and an Anthropic API key.
+
+```bash
+# 1. Backend (terminal 1)
+cd backend
+cp .env.example .env        # then paste your ANTHROPIC_API_KEY into .env
+uv sync
+uv run uvicorn app.main:app --port 8000
+
+# 2. Frontend (terminal 2)
+cd frontend
+npm install
+npm run dev                 # open http://localhost:3000
+```
+
+Tests (free, no API calls): `cd backend && uv run pytest`
+
+## How it works (so far)
+
+```mermaid
+flowchart LR
+    UI["Web app (Next.js)"] -- "POST /runs" --> API["FastAPI"]
+    API --> R["Researcher agent"]
+    R -- "provider adapter" --> C["Claude + web search"]
+    R -- "typed events" --> S["Run event log"]
+    S -- "Server-Sent Events (live + replay)" --> UI
+```
+
+- Every step (search started, results, answer text, cost) is a typed event, streamed live and kept so a run can be replayed.
+- Agents ask for a model tier, never a model name; `backend/config/models.yaml` decides which model that is.
+- Citations come from Claude's server-side web search. Real API responses are recorded as fixtures so parsing is tested for free.
 
 ## License
 
