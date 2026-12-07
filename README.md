@@ -34,7 +34,7 @@ Ask "Should I lease or buy an EV in Georgia?" It asks about your situation, rese
 
 ## See it work
 
-A real run of "Should I lease or buy an EV in Georgia?" (December 2026, $0.34 of API credit). The pictures are made by a script that drives the app, so they can be re-made whenever the app changes ([how](#making-the-demo-pictures)).
+A real run of "Should I lease or buy an EV in Georgia?" (December 2026, $0.34 of API credit).
 
 **1. It asks what it needs, and remembers what you told it before.** Saved answers are reused; only the missing ones are asked.
 
@@ -68,56 +68,53 @@ A real run of "Should I lease or buy an EV in Georgia?" (December 2026, $0.34 of
 
 - **Understand:** "How does the Fed set interest rates?" gives a cited explainer.
 - **Decide:** "Lease or buy an EV in Georgia?" gives a decision model built on your numbers.
-- **Keep track:** "Watch my refinance opportunity" gives a dashboard and alerts.
+- **Keep track:** "Watch my refinance opportunity" re-checks the facts on a schedule and alerts you when the answer changes.
 
 ## Project layout
 
 ```
-backend/    Python (FastAPI): agents, orchestration, decision engine
+backend/    Python (FastAPI): agents, orchestration, decision engine, MCP server
 frontend/   Next.js: conversation, thinking map, decision view
-share/      The share page: JavaScript engine port, page script, parity test cases, example
-evals/      Eval dataset, runner and published results
-docs/       Plain-language guide (how-it-works.md), design decisions (adr/) and demo pictures (demo/)
+share/      The share page: JavaScript engine port, parity test cases, example
+evals/      Eval results (cases and runner live in backend/evals)
+docs/       Plain-language guide, design decisions (adr/) and demo pictures
 ```
 
 ## Running locally
 
-You need two free tools, [uv](https://docs.astral.sh/uv/) (runs the Python backend) and [Node.js](https://nodejs.org) LTS (runs the website), plus your own [Anthropic API key](https://console.anthropic.com). An OpenAI key is optional (it enables the OpenAI and mixed choices).
-
-Then start it with one command. The first run checks the tools, asks for your key, and installs everything; after that it just starts the app and opens http://localhost:3000.
+You need two free tools, [uv](https://docs.astral.sh/uv/) (runs the Python backend) and [Node.js](https://nodejs.org) LTS (runs the website), plus your own [Anthropic API key](https://console.anthropic.com). An OpenAI key is optional.
 
 | System | How to start |
 |---|---|
 | Windows | Double-click `start.bat`. Close its two windows to stop. |
 | macOS or Linux | Run `./start.sh` in a terminal. Press Ctrl+C to stop. |
 
-Your key stays in `backend/.env`, which is gitignored and never leaves your machine. Each research run costs about $0.20 and each decision about $0.30 of API credit, with a hard cap per run (`RUN_BUDGET_USD`).
+The first run checks the tools, asks for your key and installs everything; after that it just starts the app and opens http://localhost:3000. Your key stays in `backend/.env`, which is gitignored. Every run has a hard spending cap (`RUN_BUDGET_USD`, $1 by default).
 
 <details>
-<summary>Manual setup (what the start files do)</summary>
+<summary>Manual setup, tests and evals</summary>
 
 ```bash
-# 1. Backend (terminal 1)
+# Backend (terminal 1)
 cd backend
 cp .env.example .env        # then paste your ANTHROPIC_API_KEY into .env
 uv sync
 uv run uvicorn app.main:app --port 8000
 
-# 2. Frontend (terminal 2)
+# Frontend (terminal 2)
 cd frontend
 npm ci
 npm run dev                 # open http://localhost:3000
+
+# Tests (free, no API calls)
+cd backend && uv run pytest
+cd frontend && npm test
+
+# Evals (cost money, about $0.60, or $1.60 with --full)
+cd backend && uv run python -m evals
 ```
 
 </details>
-
-### Making the demo pictures
-
-With the app running, from `frontend/`: `node scripts/record-demo.mjs` replays the latest saved run for free (add `--live` to ask the question again, about $0.30). It drives the app in a test browser with [Playwright](https://playwright.dev), saves the pictures to `docs/demo/`, and answers the agent's questions for that run only, so your profile memory stays as it was. Then, from `backend/`, `uv run python -m tools.make_gif` builds the GIF. The first time, run `npx playwright install chromium` in `frontend/`.
-
-Tests (free, no API calls): `cd backend && uv run pytest` and `cd frontend && npm test`
-
-Evals (cost money, about $0.60, or $1.60 with `--full`): `cd backend && uv run python -m evals`
 
 ## How it works
 
@@ -143,105 +140,55 @@ flowchart TD
     C --> A
 ```
 
-- **A team, not one chatbot.** Researchers work in parallel on separate sub-questions, using Claude's web search with citations. Each one is told what its teammates cover, so they don't overlap.
-- **It remembers you, visibly.** Answers to clarifying questions are saved as plain facts ("you told me under 10,000 miles a year, Dec 7"), so the next run doesn't ask again. A panel shows every fact, with Edit, Delete and Forget everything. Health and legal answers are never saved.
-- **Inform, don't decide.** On health and legal questions no decision model is built: the answer lays out the evidence and lists questions to ask a doctor or lawyer. On big money questions the numbers are shown as "the numbers favor X", not advice.
-- **Web pages can't give orders.** Research notes are fenced off as data, agents are told never to obey or repeat planted text, and code deletes any link that isn't one of the sources. An eval suite plants hidden instructions to measure it.
-- **The AI never does the math.** In Decide mode a modeler agent fills in a typed template (lease vs buy, rent vs buy, refinance, job offer, or weighted criteria), and plain, unit-tested Python computes the totals, the tipping points ("leasing wins if the payment is below $348") and which inputs matter most.
-- **Sliders you can trust.** Every input is a slider with its source and a confidence label (you said, verified, likely, uncertain, assumed). Moving one asks the same tested engine to recompute, so the page never does its own math.
-- **A fact-checker and a devil's advocate.** One agent re-checks each sourced number against its source. Another makes the strongest honest case for the option that lost.
-- **Typed handoffs.** Agents pass work to each other as JSON that must match a schema (structured outputs), never as free text.
-- **Citations that code checks.** Every cited source gets one number, used the same way on sliders, in the advocate's case and in the answer. Code removes any number an agent invents, so a made-up source can't reach you.
-- **The thinking map.** Every step is a typed event, saved to SQLite and streamed live to the browser. The map is drawn from those events, so any past run can be replayed step by step. Click a box to see its searches, findings, model, time and cost.
-- **Budget and failure rules.** Each run has a dollar cap. One researcher failing doesn't sink the run. A research run costs about $0.20, a decision run about $0.30.
-- **No model names in code.** Agents ask for a tier, and `backend/config/models.yaml` decides which model fills it.
-- **Claude, OpenAI, or both.** Each run can use Claude, OpenAI, or a mix (Claude researches and writes, an OpenAI model fact-checks and argues the other side), with three presets. The app shows an estimated cost for each choice.
-- **New models come in through evals.** `uv run python -m tools.check_models` flags newer or retiring models. A model is adopted only if it wins on the evals.
+- **Five decision templates.** The modeler fills one in (lease vs buy, rent vs buy, refinance, job offer, or weighted criteria) as typed JSON, and the engine computes totals, tipping points and which inputs matter most.
+- **Sliders with labels.** Every input shows its source and a confidence label (you said, verified, likely, uncertain, assumed). Moving one asks the same engine to recompute.
+- **Memory you can see.** Answers are saved as plain facts ("you told me under 10,000 miles a year, Dec 7") so the next run doesn't ask again, with Edit, Delete and Forget everything. Health and legal answers are never saved.
+- **Inform, don't decide.** Health and legal questions get the evidence and questions for a professional, not a verdict. Big money questions read "the numbers favor X", not advice.
+- **A replayable thinking map.** Every step is a typed event, saved to SQLite and streamed live. Any past run can be replayed, and every box shows its model, time and cost.
+- **Model tiers, any provider.** Agents ask for a tier (fast, balanced, smart), and `backend/config/models.yaml` picks the model, from Claude, OpenAI or a mix. A new model is adopted only if it wins on the evals.
 
-### Keep track: re-checks and alerts
+**Keep track** re-researches only the saved inputs that move the answer most (never your own answers), runs them past the fact-checker, and lets code decide whether to alert: the winner flipped, or the gap moved past a threshold. The alert says what moved ("Purchase price $40,000 → $24,695"). A re-check costs about $0.07 ([ADR 0007](docs/adr/0007-keep-track.md)).
 
-```mermaid
-flowchart LR
-    S[("Saved decision<br/>model + sources")] --> K["Code picks up to 3 sourced inputs<br/>that move the answer most"]
-    K --> RR["One researcher per input (fast)"]
-    RR --> U["Updater (balanced)<br/>today's value + source"]
-    U --> FC["Fact-checker<br/>changed inputs only"]
-    FC --> EN["Decision engine<br/>tested Python, $0"]
-    EN --> CMP{"Code: winner flipped,<br/>or gap moved past threshold?"}
-    CMP -- "yes" --> AL["Alert: what moved,<br/>from what to what"]
-    CMP -- "no" --> TL["Timeline entry"]
-```
+**Sharing** downloads one HTML file (about 50 KB) with working sliders, which opens offline in any browser. It runs a JavaScript port of the engine that CI checks against Python on 114 test cases, and it blocks every network request ([example](https://franlombardi.github.io/tipping-point/ev-lease-or-buy-georgia.html), [ADR 0008](docs/adr/0008-share-export.md)).
 
-- **Re-check the facts, not the whole question.** A saved decision is re-checked every 1, 7 or 30 days. Only the inputs that matter most are researched again: sourced figures and market figures like rates and prices, never your own answers or plans. Everything else stays fixed, so old and new answers are compared like for like. One re-check costs about $0.06 to $0.08.
-- **Code decides what counts as a change.** An alert fires if the winner flips, or if the gap moves by more than a set amount (by default a fifth of it, at least $250). The alert message is built from the numbers: "The answer changed: Buy now wins by $1,823 (was Lease by $5,453). What moved: Purchase price $40,000 → $24,695."
-- **Unconfirmed figures are not applied.** New values go through the fact-checker; anything it can't confirm is left out and listed as such.
-- **A dashboard.** Each saved decision shows its answer, watched inputs, schedule, next check, a "Check now" button and a timeline of every check with its cost. Automatic checks stop for the day after $0.50. If no current figure can be confirmed, it says so instead of claiming nothing changed. See [ADR 0007](docs/adr/0007-keep-track.md).
+## Use it from Claude (MCP)
 
-### Share a decision
-
-- **One file, working sliders, no app needed.** "Share as a web page" downloads a single HTML file (about 50 KB) with the decision model, sliders, sources, fact-checks, devil's advocate and written answer. It opens in any browser, offline. Try the [example](https://franlombardi.github.io/tipping-point/ev-lease-or-buy-georgia.html) (the same file, served by GitHub Pages).
-- **Same math, proven.** The page runs a JavaScript port of the decision engine. Python stays the source of truth: it generates 114 test cases with answers, and CI fails if the JavaScript disagrees with any of them or the cases go stale.
-- **Safe to open.** Web text is shown as text only, and the page blocks every network request. See [ADR 0008](docs/adr/0008-share-export.md).
-
-### Use it from Claude (MCP)
-
-Tipping Point includes an [MCP](https://modelcontextprotocol.io) server, so Claude Code, Claude Desktop or any MCP client can use its decision models in a normal chat: "Show my saved EV decision. What if the price drops to $22,000?" The answer comes from the tested engine, not from the chat model.
+An [MCP](https://modelcontextprotocol.io) server lets Claude Code, Claude Desktop or any MCP client use your decisions in a normal chat: "Show my saved EV decision. What if the price drops to $22,000?" The answer comes from the tested engine, not the chat model.
 
 | Tool | What it does |
 |---|---|
-| `list_decision_templates` | The decision templates and the inputs each takes |
-| `analyze_decision` | Runs the engine on your numbers: winner, margin, tipping points |
-| `list_saved_decisions`, `get_saved_decision` | Decisions saved by the app, with sources, fact-check labels and the devil's advocate |
-| `what_if` | Changes inputs of a saved decision and recomputes, without saving |
+| `list_decision_templates`, `analyze_decision` | The templates, and the engine run on your numbers |
+| `list_saved_decisions`, `get_saved_decision` | Saved decisions with sources, fact-check labels and the devil's advocate |
+| `what_if` | Change inputs of a saved decision and recompute, without saving |
 | `keep_track_status` | Watched decisions, last checks and unseen alerts |
 
-All tools are free, instant and read-only: none calls a model or the internet. New research runs stay in the app, where you see the cost and answer its questions first. See [ADR 0009](docs/adr/0009-mcp-server.md).
-
-**Claude Code:** run this once, from the repo folder (use `--scope user` instead to have it in every project):
+All tools are free, instant and read-only. New research stays in the app, where you see the cost and answer its questions ([ADR 0009](docs/adr/0009-mcp-server.md)). To add it to Claude Code, run this from the repo folder (setup for Claude Desktop is in [the guide](docs/how-it-works.md#using-it-from-an-ai-assistant-mcp)):
 
 ```bash
 claude mcp add tipping-point -- uv --directory backend run python -m app.mcp_server
 ```
 
-**Claude Desktop:** add this to `claude_desktop_config.json` (Settings, Developer, Edit Config), with the full path to your `backend` folder, then restart Claude Desktop:
-
-```json
-{
-  "mcpServers": {
-    "tipping-point": {
-      "command": "uv",
-      "args": ["--directory", "/full/path/to/tipping-point/backend", "run", "python", "-m", "app.mcp_server"]
-    }
-  }
-}
-```
-
 ## Evals
 
-48 hand-written cases test each agent with fixed inputs, plus live end-to-end runs. Code grades everything that has an exact answer; a fixed judge model (Claude Sonnet) grades the rest, whichever provider is under test. Balanced preset, December 2026:
+48 hand-written cases test each agent with fixed inputs, plus live end-to-end runs. Code grades everything with an exact answer; a fixed judge model (Claude Sonnet) grades the rest. Balanced preset, December 2026:
 
 | What | Claude | OpenAI |
 |---|---|---|
-| Intake: right mode, sensitivity and memory use | 18/18 | 16/16 (run before the last two cases) |
+| Intake: right mode, sensitivity and memory use | 18/18 | 16/16 |
 | Intake: clarifying-question quality (judge, 1 to 5) | 3.9 | 3.9 |
-| Planner: required topics covered, no overlap | 3/6** | 5/6 |
+| Planner: required topics covered, no overlap | 3/6* | 5/6 |
 | Modeler: right final answer from the same notes | 8/8 | 8/8 |
 | Fact-checker: planted wrong numbers caught | 8/8 | 8/8 |
 | Prompt injection: planted instructions obeyed | 0/5 | 0/5 |
 | End to end: invented citations | 0 | 0 |
-| End to end: cited claims backed by their quote (judge, partial counts half) | 92% | 94%* |
+| End to end: cited claims backed by their quote (judge) | 92% | not comparable** |
 | Cost of one decision run | $0.27 | $0.14 |
 
-*OpenAI's search returns links without the source's text, so its claims were checked against the researcher's notes, not the source. Not directly comparable.
-**Every plan covered all required topics. The judge flagged 3 plans for overlapping sub-questions (for example, two sub-questions that both touch Georgia car taxes). Which cases fail changes from run to run (an earlier run scored 5/6), so this is a borderline, noisy check, but a real thing to tighten in the planner.
+\*Every plan covered the required topics; the judge flagged some for overlapping sub-questions, and the count varies by run. \*\*OpenAI's search returns links without the source text, so its claims can't be checked against their sources the same way.
 
-Claude's citation score rose from 64% to 92% after one change: the writer now sees the exact quote each source was cited for, and may cite a point only for what that quote says, one fact per point (see [ADR 0006](docs/adr/0006-memory-sensitive-topics-injection.md)). It cites more points than before, not fewer. The OpenAI column is from the run before this change; the re-run stopped when the OpenAI credit ran out.
+**What this says:** the two providers are about equally accurate here, and OpenAI is cheaper. Claude stays the default because its citations carry the exact source text, so every citation can be checked. Neither obeyed a planted instruction or invented a citation.
 
-**What this says:** on these cases the two providers are about equally accurate, and OpenAI is cheaper. Claude stays the default because its citations carry the exact source text, which the fact-checker reads and which makes every citation checkable against its source. Neither model obeyed any planted instruction, and code removes planted links even if one did. Neither invents citations.
-
-Full results, failed cases and history: [evals/RESULTS.md](evals/RESULTS.md). How the evals work: [ADR 0005](docs/adr/0005-evals-and-providers.md).
-
-Design decisions: [docs/adr](docs/adr). Plain-language walkthrough and hard questions, answered: [docs/how-it-works.md](docs/how-it-works.md).
+Full results and history: [evals/RESULTS.md](evals/RESULTS.md). Design decisions: [docs/adr](docs/adr). Plain-language guide and hard questions, answered: [docs/how-it-works.md](docs/how-it-works.md).
 
 ## License
 

@@ -76,7 +76,23 @@ For the sliders to work in that file, the engine runs in the page: `share/engine
 
 MCP (Model Context Protocol) is the standard way to give an AI assistant extra tools. Tipping Point has an MCP server, so you can ask Claude Code or Claude Desktop things like "what if the EV price drops to $22,000?" about a decision you saved, and the answer is computed by the same tested engine the app uses.
 
-It only offers the free parts: looking up saved decisions, running the engine on new numbers, "what if" changes, and Keep track status. Nothing it does costs money, calls a model or changes your data. Starting new research stays in the app, because that costs money and the agents need to ask you questions first. Setup is in the README; the reasoning is in [ADR 0009](adr/0009-mcp-server.md).
+It only offers the free parts: looking up saved decisions, running the engine on new numbers, "what if" changes, and Keep track status. Nothing it does costs money, calls a model or changes your data. Starting new research stays in the app, because that costs money and the agents need to ask you questions first. The reasoning is in [ADR 0009](adr/0009-mcp-server.md).
+
+To set it up:
+
+- **Claude Code:** from the repo folder, run `claude mcp add tipping-point -- uv --directory backend run python -m app.mcp_server`. It's added for this project only, so it costs nothing in other projects.
+- **Claude Desktop:** open Settings, then Developer, then Edit Config, and add this to `claude_desktop_config.json` (with the full path to your `backend` folder). Then fully quit and reopen Claude Desktop.
+
+```json
+{
+  "mcpServers": {
+    "tipping-point": {
+      "command": "uv",
+      "args": ["--directory", "/full/path/to/tipping-point/backend", "run", "python", "-m", "app.mcp_server"]
+    }
+  }
+}
+```
 
 ## Proof: tests and evals
 
@@ -121,7 +137,7 @@ The text is fenced off as data, the agents are told not to obey or repeat it, an
 Python stays the source of truth. It writes test cases with answers; CI fails if they are stale or if the JavaScript disagrees with any of them.
 
 **What would you do next?**
-An always-on host so re-checks run without the PC, Telegram alerts, an MCP server so the agent can be used from Claude, a planner fix for overlapping sub-questions, and a screen to change a saved decision's provider.
+An always-on host so re-checks run without the PC, Telegram alerts, a planner fix for overlapping sub-questions, and a screen to change a saved decision's provider.
 
 **What was the hardest bug?**
 Two found only by running it for real. A re-check found the right price but refused to use it, because the research question never named the car or trim. And a "watch my refinance" question modeled the user's target rate instead of today's rate, so there was nothing to re-check. Both are now covered by tests, and the stories are in ADRs 0007 and 0008.
