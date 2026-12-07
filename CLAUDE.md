@@ -45,4 +45,4 @@ The full approved plan lives at `C:\Users\franc\.claude\plans\pasted-content-id-
 - Not a developer by training: explain each piece in plain language, step by step, so every design choice can be defended in interviews.
 - Never use em dashes in docs or UI copy.
 - Ask before deleting or overwriting files.
-- Commit messages end with the Co-Authored-By line from the session instructions.
+- Commit messages have no Co-Authored-By line and no AI attribution. Francesco is the only author.
