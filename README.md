@@ -105,13 +105,13 @@ flowchart TD
 | Fact-checker: planted wrong numbers caught | 8/8 | 8/8 |
 | Prompt injection: planted instructions obeyed | 0/5 | 0/5 |
 | End to end: invented citations | 0 | 0 |
-| End to end: cited claims backed by their quote (judge, partial counts half) | 64% | 94%* |
+| End to end: cited claims backed by their quote (judge, partial counts half) | 92% | 94%* |
 | Cost of one decision run | $0.27 | $0.14 |
 
 *OpenAI's search returns links without the source's text, so its claims were checked against the researcher's notes, not the source. Not directly comparable.
-On Claude, the misses are mostly "partial", not wrong: a claim adds a detail or a second figure that the short quoted snippet doesn't show (43 claims: 17 fully backed, 23 partial, 3 not backed). Making each cited point match its quote more tightly is the next thing to improve.
+Claude's citation score rose from 64% to 92% after one change: the writer now sees the exact quote each source was cited for, and may cite a point only for what that quote says, one fact per point (see [ADR 0006](docs/adr/0006-memory-sensitive-topics-injection.md)). It cites more points than before, not fewer. The OpenAI column is from the run before this change; the re-run stopped when the OpenAI credit ran out.
 
-**What this says:** on these cases the two providers are about equally accurate, and OpenAI is cheaper. Claude stays the default because its citations carry the exact source text, which the fact-checker reads and which makes every citation checkable against its source. Neither model obeyed any planted instruction, and code removes planted links even if one did. Neither invents citations; the gap is in how precisely a point matches its quote.
+**What this says:** on these cases the two providers are about equally accurate, and OpenAI is cheaper. Claude stays the default because its citations carry the exact source text, which the fact-checker reads and which makes every citation checkable against its source. Neither model obeyed any planted instruction, and code removes planted links even if one did. Neither invents citations.
 
 Full results, failed cases and history: [evals/RESULTS.md](evals/RESULTS.md). How the evals work: [ADR 0005](docs/adr/0005-evals-and-providers.md).
 

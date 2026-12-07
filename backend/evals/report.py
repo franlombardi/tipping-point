@@ -126,6 +126,12 @@ def suite_metrics(
         sup = [float(v) for c in ok if isinstance(v := _d(c, "citation_support"), int | float)]
         label = "Claims supported by their quoted source (judge)"
         m[label] = _pct(mean(sup) if sup else None) + (" *" if openai_research else "")
+        cited = sum(int(_d(c, "cited_points") or 0) for c in ok)  # type: ignore[call-overload]
+        if cited:
+            uncited = sum(int(_d(c, "uncited_points") or 0) for c in ok)  # type: ignore[call-overload]
+            unquoted = sum(int(_d(c, "unquoted_figures") or 0) for c in ok)  # type: ignore[call-overload]
+            m["Points with a source / without"] = f"{cited} / {uncited}"
+            m["Cited points with a figure no quote contains (code)"] = f"{unquoted}/{cited}"
         m["Average cost per run"] = f"${mean(c.cost_usd for c in cases):.2f}"
         m["Average time per run"] = f"{mean(c.latency_s for c in cases):.0f}s"
     m["Cost (agents + judge)"] = f"${sum(c.cost_usd + c.judge_cost_usd for c in cases):.3f}"

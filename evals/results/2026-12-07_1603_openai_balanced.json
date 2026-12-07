@@ -1,0 +1,154 @@
+{
+  "started_at": "2026-12-07T16:03:19.250490Z",
+  "provider": "openai",
+  "preset": "balanced",
+  "models": {
+    "fast": "openai/gpt-6-luna",
+    "balanced": "openai/gpt-6.2-sol",
+    "smart": "openai/gpt-6.2-astra"
+  },
+  "judge": "anthropic/claude-sonnet-5-5",
+  "suites": [
+    "end_to_end"
+  ],
+  "cases": [
+    {
+      "suite": "end_to_end",
+      "id": "refinance-decide",
+      "passed": false,
+      "score": 0.0,
+      "details": {
+        "finished": false,
+        "mode": "decide",
+        "mode_ok": true,
+        "invented_citations": 0,
+        "citation_support": null,
+        "claims": [],
+        "error": "RuntimeError: Every researcher failed"
+      },
+      "cost_usd": 0.009592,
+      "judge_cost_usd": 0.0,
+      "latency_s": 24.3,
+      "error": null
+    },
+    {
+      "suite": "end_to_end",
+      "id": "fed-understand",
+      "passed": true,
+      "score": 0.95,
+      "details": {
+        "finished": true,
+        "mode": "understand",
+        "mode_ok": true,
+        "invented_citations": 0,
+        "citation_support": 0.95,
+        "cited_points": 10,
+        "uncited_points": 2,
+        "unquoted_figures": 0,
+        "claims": [
+          {
+            "claim": "The committee chooses a range that it judges will move the economy toward maximum employment and stable prices.",
+            "verdict": "supported",
+            "quotes": [
+              "<research_notes> - The **FOMC** chooses the federal funds target range; it aims to set monetary policy so the economy moves toward **maximum employment and stable prices**. The Committee’s longer-run inflation goal is **2%**, measured by the annual change in the PCE price index. Maximum employment has no fixed numeric target because it is not directly measurable and changes over time.",
+              "Broadly, a higher range tightens financial conditions and may be appropriate when inflation is too high or the economy is overheating; a lower range eases conditions and may be appropriate when activity is weak or inflation too low. If the goals conflict, the Committee says it balances the extent of the departures and the time likely needed for each goal to return to levels consistent with its mandate."
+            ]
+          },
+          {
+            "claim": "Its longer-run inflation goal is 2%, measured by the annual change in the PCE price index.",
+            "verdict": "supported",
+            "quotes": [
+              "<research_notes> - The **FOMC** chooses the federal funds target range; it aims to set monetary policy so the economy moves toward **maximum employment and stable prices**. The Committee’s longer-run inflation goal is **2%**, measured by the annual change in the PCE price index. Maximum employment has no fixed numeric target because it is not directly measurable and changes over time.",
+              "Broadly, a higher range tightens financial conditions and may be appropriate when inflation is too high or the economy is overheating; a lower range eases conditions and may be appropriate when activity is weak or inflation too low. If the goals conflict, the Committee says it balances the extent of the departures and the time likely needed for each goal to return to levels consistent with its mandate."
+            ]
+          },
+          {
+            "claim": "Raising the range can cool an overheating economy or bring inflation down; lowering it can support a weak economy or counter inflation that is too low.",
+            "verdict": "supported",
+            "quotes": [
+              "<research_notes> - The **FOMC** chooses the federal funds target range; it aims to set monetary policy so the economy moves toward **maximum employment and stable prices**. The Committee’s longer-run inflation goal is **2%**, measured by the annual change in the PCE price index. Maximum employment has no fixed numeric target because it is not directly measurable and changes over time.",
+              "Broadly, a higher range tightens financial conditions and may be appropriate when inflation is too high or the economy is overheating; a lower range eases conditions and may be appropriate when activity is weak or inflation too low. If the goals conflict, the Committee says it balances the extent of the departures and the time likely needed for each goal to return to levels consistent with its mandate."
+            ]
+          },
+          {
+            "claim": "Because policy takes time to affect jobs and prices, the committee weighs risks rather than following a fixed formula.",
+            "verdict": "supported",
+            "quotes": [
+              "They weigh the risks and account for the fact that policy affects activity, employment, and prices with a lag. There is no fixed data threshold or mechanical formula; decisions reflect judgment about progress toward both goals and the balance of risks.",
+              "All FOMC participants discuss the outlook and policy options, but the **12 voting members** make the decision by vote. The postmeeting statement reports the decision, rationale, votes, and any dissents; minutes, projections, and press conferences provide more context."
+            ]
+          },
+          {
+            "claim": "All participants discuss the outlook, but the 12 voting members decide whether to raise, lower or hold the range.",
+            "verdict": "partial",
+            "quotes": [
+              "They weigh the risks and account for the fact that policy affects activity, employment, and prices with a lag. There is no fixed data threshold or mechanical formula; decisions reflect judgment about progress toward both goals and the balance of risks.",
+              "All FOMC participants discuss the outlook and policy options, but the **12 voting members** make the decision by vote. The postmeeting statement reports the decision, rationale, votes, and any dissents; minutes, projections, and press conferences provide more context."
+            ]
+          },
+          {
+            "claim": "The main tool is interest on reserve balances: banks can earn interest risk-free on money held at the Fed, so they have little reason to lend it for less.",
+            "verdict": "supported",
+            "quotes": [
+              "Main lever — IORB:** The Board sets the interest rate paid on reserve balances (IORB). Banks can earn that rate risk-free at the Fed, so it gives them little reason to lend reserves to private borrowers below it. That makes IORB the principal tool for guiding the federal funds rate upward.",
+              "Supporting floor — ON RRP:** Eligible nonbank money-market participants, which cannot earn IORB, can invest overnight at the Fed through its ON RRP facility. That alternative discourages them from lending cash at lower rates, helping put a floor under overnight market rates and absorb excess liquidity."
+            ]
+          },
+          {
+            "claim": "Eligible nonbank lenders can instead earn an overnight rate at the Fed through its reverse repo facility, which discourages them from accepting lower rates elsewhere.",
+            "verdict": "supported",
+            "quotes": [
+              "Main lever — IORB:** The Board sets the interest rate paid on reserve balances (IORB). Banks can earn that rate risk-free at the Fed, so it gives them little reason to lend reserves to private borrowers below it. That makes IORB the principal tool for guiding the federal funds rate upward.",
+              "Supporting floor — ON RRP:** Eligible nonbank money-market participants, which cannot earn IORB, can invest overnight at the Fed through its ON RRP facility. That alternative discourages them from lending cash at lower rates, helping put a floor under overnight market rates and absorb excess liquidity."
+            ]
+          },
+          {
+            "claim": "The Fed keeps reserves plentiful enough that it can steer rates mainly through those interest payments, without having to fine-tune the quantity of reserves every day.",
+            "verdict": "supported",
+            "quotes": [
+              "Reserves:** In an ample-reserves framework, the Fed supplies enough reserves that rate control mainly comes from these administered rates—not from daily fine-tuning of reserve quantities. It monitors reserve supply and demand, including changes in other Fed liabilities; if reserves risk becoming scarce, reserve-management actions can add reserves to maintain ample conditions."
+            ]
+          },
+          {
+            "claim": "The federal funds market is where banks and other deposit-taking institutions borrow dollars, usually overnight and without collateral.",
+            "verdict": "supported",
+            "quotes": [
+              "Federal funds market:** A market for unsecured, usually overnight, U.S.-dollar loans. Depository institutions borrow from other depository institutions and certain other entities, primarily government-sponsored enterprises. In today’s market, nonbank lenders—especially Federal Home Loan Banks—account for most lending; banks and other depository institutions borrow.",
+              "The New York Fed generally publishes the EFFR for the prior business day at about 9:00 a.m. Eastern Time."
+            ]
+          },
+          {
+            "claim": "The New York Fed calculates the effective federal funds rate from reported overnight transactions.",
+            "verdict": "supported",
+            "quotes": [
+              "How the EFFR is calculated:** The New York Fed uses overnight federal funds transaction data reported by domestic banks and U.S. branches and agencies of foreign banks on the Federal Reserve’s FR 2420 report. It sorts transactions from lowest to highest rate, adds their dollar volumes cumulatively, and selects the rate at the 50th percentile of total transaction volume—the **volume-weighted median**. The published rate is rounded to the nearest basis point."
+            ]
+          }
+        ]
+      },
+      "cost_usd": 0.091703,
+      "judge_cost_usd": 0.008176,
+      "latency_s": 38.1,
+      "error": null
+    },
+    {
+      "suite": "end_to_end",
+      "id": "rav4-decide",
+      "passed": false,
+      "score": 0.0,
+      "details": {
+        "finished": false,
+        "mode": "decide",
+        "mode_ok": true,
+        "invented_citations": 0,
+        "citation_support": null,
+        "claims": [],
+        "error": "RateLimitError: Error code: 429 - You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/."
+      },
+      "cost_usd": 0.125243,
+      "judge_cost_usd": 0.0,
+      "latency_s": 54.5,
+      "error": null
+    }
+  ]
+}

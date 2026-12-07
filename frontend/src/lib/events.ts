@@ -82,6 +82,7 @@ export type FinalAnswer = {
   unsupported_citations: number;
   uncited_points: number;
   removed_links?: number;
+  unquoted_figures?: number;
   inform_only?: boolean;
 };
 

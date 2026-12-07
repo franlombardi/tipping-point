@@ -111,6 +111,7 @@ export function SourceList({ final }: { final: FinalAnswer }) {
   const { sources } = final;
   if (sources.length === 0) return null;
   const removed = final.removed_links ?? 0;
+  const unquoted = final.unquoted_figures ?? 0;
   return (
     <div className="border-t border-zinc-200 pt-3 text-sm dark:border-zinc-800">
       <h3 className="mb-2 font-medium">Sources</h3>
@@ -137,6 +138,7 @@ export function SourceList({ final }: { final: FinalAnswer }) {
         Checks by code: {plural(final.unsupported_citations, "invented citation")} removed
         {final.uncited_points > 0 && `, ${plural(final.uncited_points, "point")} without a source`}
         {removed > 0 && `, ${plural(removed, "unknown link")} removed`}
+        {unquoted > 0 && `, ${plural(unquoted, "cited point")} with a figure its quotes don't show`}
       </p>
     </div>
   );

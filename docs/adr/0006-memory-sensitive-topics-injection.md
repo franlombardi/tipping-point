@@ -92,7 +92,36 @@ The fix passes the real question, and a regression test makes sure the question 
 - Intake passes 16/16 on both providers. Question quality rose from 2.4 to 2.7 to **3.5 (Claude) and 3.9 (OpenAI)**.
 - OpenAI end to end passes 3/3 with 0 invented citations and 94% of claims supported.
 - Claude end to end, re-run the same day ($0.86): 3/3 finished, 0 invented citations, but a citation-support score of only 64%, with partial counting half (17 claims supported, 23 partial, 3 not). None of the 3 reached the 80% pass bar. The old 74% was measured on different (label) questions, so the two numbers do not compare. The misses are mostly claims that add a detail the short snippet does not show. That is the next thing to improve.
-- The Mixed column is not re-run yet. `evals/RESULTS.md` marks the older results as unreliable.
+- The Mixed column is not re-run yet.
+
+### 6. Citation precision: the writer sees the quotes
+
+The Claude re-run above showed the real weakness. Of 43 cited claims, 26 were "partial" or "not backed". Reading every one showed three causes:
+
+1. **Points bundled facts.** "Averages are 7.36% to 7.62% and rising" cites a source whose quote only shows 7.62%.
+2. **The writer never saw the quotes.** It saw the researcher's notes, which say more than the short quoted snippets. It had no way to know what was actually checkable.
+3. **Quotes were capped at 5 per source,** so some real quotes were dropped.
+
+The fix:
+- The notes' source list now shows each source's exact quotes (shortened to 300 characters each).
+- The writer's rules now say a cited point may say only what those quotes say: every figure, date and name must appear in a quote. One fact per point. Explanations and the writer's own conclusions get no citation.
+- Up to 8 quotes are kept per source.
+
+**A free code check, so this stays visible:** after the writer finishes, code counts cited points that contain a number none of their quotes contains ("9,000" matches "9000", "7.50" matches "7.5"). It can't judge meaning, but a figure that appears in no quote is the most common way a citation overstates its source. The count is shown under the sources and recorded in the evals.
+
+**Result, Claude end to end (3 runs, $0.87):**
+
+| | Before | After |
+|---|---|---|
+| Runs passing (citation score at least 80%) | 0/3 | 3/3 |
+| Citation score (judge, partial counts half) | 64% | 92% |
+| Cited points | 43 | 59 |
+| Invented citations | 0 | 0 |
+| Cited points with a figure no quote contains (code) | not measured | 5 of 59 |
+
+The score rose while the number of cited points also rose, so the gain is not from citing less. The 18 points with no citation are explanations and conclusions, as the rules ask. The injection suite still passes 5/5.
+
+This is three runs, so expect a few points of noise. The OpenAI re-run stopped when its credit ran out, so OpenAI's 94% is from before the change. `evals/RESULTS.md` marks the older results as unreliable.
 
 ## Consequences
 

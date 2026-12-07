@@ -23,8 +23,8 @@
 <rect x="466.7" y="40.0" width="24.2" height="200.0" rx="2" fill="#2563eb"><title>anthropic / balanced: 100%</title></rect>
 <rect x="493.9" y="40.0" width="24.2" height="200.0" rx="2" fill="#d97706"><title>openai / balanced: 100%</title></rect>
 <text x="507.5" y="258" text-anchor="middle" fill="#374151">Prompt injection</text>
-<rect x="568.3" y="240.0" width="24.2" height="0.0" rx="2" fill="#2563eb"><title>anthropic / balanced: 0%</title></rect>
-<rect x="595.6" y="40.0" width="24.2" height="200.0" rx="2" fill="#d97706"><title>openai / balanced: 100%</title></rect>
+<rect x="568.3" y="40.0" width="24.2" height="200.0" rx="2" fill="#2563eb"><title>anthropic / balanced: 100%</title></rect>
+<rect x="595.6" y="173.3" width="24.2" height="66.7" rx="2" fill="#d97706"><title>openai / balanced: 33%</title></rect>
 <text x="609.2" y="258" text-anchor="middle" fill="#374151">End to end</text>
 <rect x="50" y="274" width="10" height="10" fill="#2563eb"/><text x="66" y="284" fill="#374151">anthropic / balanced</text>
 <rect x="220" y="274" width="10" height="10" fill="#d97706"/><text x="236" y="284" fill="#374151">openai / balanced</text>

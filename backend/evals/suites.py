@@ -220,6 +220,11 @@ async def end_to_end_case(ctx: Context, case: EndToEndCase, run: Run, tally: jud
         invented=invented,
         support=support,
     )
+    if final is not None:
+        points = [p for s in final.answer.sections for p in s.points]
+        grade.details["cited_points"] = sum(1 for p in points if p.source_ids)
+        grade.details["uncited_points"] = final.uncited_points
+        grade.details["unquoted_figures"] = final.unquoted_figures
     grade.details["claims"] = [
         {"claim": c, "verdict": v, "quotes": q} for (c, q), v in zip(claims, verdicts, strict=True)
     ]

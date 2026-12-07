@@ -20,8 +20,10 @@ from app.runs import Run
 AGENT = "writer"
 
 
-# Quotes kept per source: shown to the fact-checker and used to check citations.
-MAX_QUOTES = 5
+# Quotes kept per source: shown to the writer and fact-checker, used to check citations.
+MAX_QUOTES = 8
+# Each quote is shortened to this many characters in the notes the agents read.
+NOTE_QUOTE_CHARS = 300
 
 
 class SourceRef(BaseModel):
@@ -62,6 +64,7 @@ class FinalAnswer(BaseModel):
     unsupported_citations: int
     uncited_points: int
     removed_links: int = 0
+    unquoted_figures: int = 0
     inform_only: bool = False
 
 
@@ -93,10 +96,7 @@ def build_notes(findings: list[tuple[str, ResearchResult]]) -> tuple[str, list[S
         sections.append(f"## Sub-question: {sub_question}\n{''.join(lines).strip()}")
 
     sources = list(registry.values())
-    source_list = "\n".join(
-        f"[S{s.id}] {s.title} ({s.url})" + (f", updated {s.page_age}" if s.page_age else "")
-        for s in sources
-    )
+    source_list = "\n".join(_source_entry(s) for s in sources)
     notes = "\n\n".join(sections) + f"\n\n## Sources\n{source_list or '(none)'}"
     return notes, sources
 
@@ -146,6 +146,51 @@ def _check_points(points: list[Point], known: set[int]) -> tuple[int, int]:
     return unsupported, uncited
 
 
+def _short(quote: str) -> str:
+    text = re.sub(r"\s+", " ", quote).strip()
+    return text if len(text) <= NOTE_QUOTE_CHARS else text[: NOTE_QUOTE_CHARS - 3] + "..."
+
+
+def _source_entry(s: SourceRef) -> str:
+    """One source in the notes: title, link, date, then the exact text it was cited for.
+    The writer sees what each source really says, so it can cite only that."""
+    head = f"[S{s.id}] {s.title} ({s.url})" + (f", updated {s.page_age}" if s.page_age else "")
+    quotes = "".join(f'\n    quote: "{_short(q)}"' for q in s.quotes)
+    return head + (quotes or "\n    (no quoted text)")
+
+
+# A figure: 7.62, 9,000, 2026. Single digits are skipped (often counts written as words).
+FIGURE = re.compile(r"(?<![\w.])\d{1,3}(?:,\d{3})+(?:\.\d+)?|(?<![\w.])\d+(?:\.\d+)?")
+
+
+def figures(text: str) -> set[str]:
+    """Numbers in a text, normalized: "9,000" and "9000" match, "7.50" and "7.5" match."""
+    found: set[str] = set()
+    for raw in FIGURE.findall(text):
+        value = raw.replace(",", "")
+        if "." in value:
+            value = value.rstrip("0").rstrip(".")
+        if len(value) > 1 or "." in raw:
+            found.add(value)
+    return found
+
+
+def unquoted_figures(points: list[Point], sources: list[SourceRef]) -> int:
+    """Cited points with a number that none of their sources' quotes contains.
+
+    Free and deterministic: it can't judge meaning, but a figure that appears in no quote
+    is the most common way a citation overstates its source."""
+    quotes = {s.id: figures(" ".join(s.quotes)) for s in sources}
+    count = 0
+    for point in points:
+        if not point.source_ids:
+            continue
+        backed = set().union(*(quotes.get(sid, set()) for sid in point.source_ids))
+        if figures(point.text) - backed:
+            count += 1
+    return count
+
+
 def finalize(
     answer: WrittenAnswer, sources: list[SourceRef], *, inform_only: bool = False
 ) -> FinalAnswer:
@@ -180,12 +225,14 @@ def finalize(
     answer.professional_questions = [clean(t) for t in answer.professional_questions]
     if not inform_only:
         answer.professional_questions = []
+    cited = [p for s in answer.sections for p in s.points] + answer.disagreements
     return FinalAnswer(
         answer=answer,
         sources=sources,
         unsupported_citations=unsupported,
         uncited_points=uncited,
         removed_links=removed,
+        unquoted_figures=unquoted_figures(cited, sources),
         inform_only=inform_only,
     )
 
@@ -201,8 +248,13 @@ Rules:
   and mention the tipping points that matter.
 - Every factual point lists the numbers of the sources that support it (source_ids).
   Use only numbers from the Sources list. Never invent a source or a number.
-- Cite a source only for what that source itself says. Keep each cited point close to the
-  research notes' wording. Your own conclusions, comparisons and arithmetic get no source_ids.
+- The Sources list shows the exact quotes each source was cited for. A cited point may say
+  only what those quotes say: every figure, date and name in it must appear in a quote of a
+  source it cites. If the notes say more than the quotes, leave the extra out of that point.
+- One fact per cited point. Don't join facts from different quotes into one sentence; make
+  separate points instead.
+- Explanations, background, your own conclusions, comparisons and arithmetic go in their
+  own points with no source_ids. Never attach a citation to them.
 - If the notes don't support something, leave it out or put it in caveats.
 - Where sources disagree or figures may be outdated, say so in caveats.
 - If sources or experts disagree on something that matters, add it to disagreements with
@@ -279,6 +331,7 @@ async def run_writer(
         unsupported_citations=final.unsupported_citations,
         uncited_points=final.uncited_points,
         removed_links=final.removed_links,
+        unquoted_figures=final.unquoted_figures,
     )
     await run.emit("answer.ready", AGENT, **final.model_dump())
     return final
