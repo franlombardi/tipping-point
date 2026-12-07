@@ -60,8 +60,10 @@ def test_finalize_drops_invented_ids_and_keeps_shared_numbers() -> None:
                 ],
             )
         ],
+        disagreements=[],
         caveats=[],
         next_steps=[],
+        professional_questions=[],
     )
     final = finalize(answer, sources)
     points = final.answer.sections[0].points

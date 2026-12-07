@@ -29,7 +29,9 @@ INTAKE_WITH_QUESTIONS = {
     "mode": "decide",
     "restated_question": "Should I lease or buy an electric car in Georgia?",
     "sensitive": False,
+    "sensitive_kind": "none",
     "sensitive_reason": "",
+    "used_facts": [],
     "questions": [
         {
             "id": "annual_miles",
@@ -60,8 +62,10 @@ ANSWER = {
             ],
         }
     ],
+    "disagreements": [{"text": "Sources differ on resale values.", "source_ids": [1, 2]}],
     "caveats": ["Rates change often."],
     "next_steps": ["Get a lease quote."],
+    "professional_questions": ["Ask a tax adviser about credits."],
 }
 
 
@@ -161,7 +165,9 @@ class FakeProvider:
         effort: Effort = "medium",
         max_tokens: int = 8000,
     ) -> StructuredResult[T]:
-        self.structured_calls.append({"output": output.__name__, "tier": tier, "prompt": prompt})
+        self.structured_calls.append(
+            {"output": output.__name__, "tier": tier, "prompt": prompt, "system": system}
+        )
         return StructuredResult[T](
             provider=self.name,
             model=MODELS.model_for(tier, self.name, "balanced"),

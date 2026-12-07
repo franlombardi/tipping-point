@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.agents.common import SECURITY_RULE, record_call
+from app.agents.common import SECURITY_RULE, notes_block, record_call
 from app.agents.writer import SourceRef
 from app.config import ModelsConfig
 from app.engine.spec import DecisionSpec, VarDef, Variable
@@ -176,7 +176,7 @@ async def run_modeler(
     await run.emit("agent.started", AGENT, task="Build the decision model", tier="smart")
     result = await provider.structured(
         system=SYSTEM_PROMPT,
-        prompt=f"{context}\n\n# Research notes\n{notes}",
+        prompt=f"{context}\n\n# Research notes\n{notes_block(notes)}",
         tier="smart",
         output=ModelDraft,
         effort="medium",

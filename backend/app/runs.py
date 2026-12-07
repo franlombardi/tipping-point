@@ -22,6 +22,7 @@ EventType = Literal[
     "intake.questions",
     "run.waiting",
     "intake.answered",
+    "memory.used",
     "plan.ready",
     "search.started",
     "search.results",

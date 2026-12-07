@@ -8,8 +8,10 @@ import ClarifyingQuestions from "@/components/ClarifyingQuestions";
 import DecisionView from "@/components/DecisionView";
 import ModelSettings, { type Setup } from "@/components/ModelSettings";
 import NodeDetails from "@/components/NodeDetails";
+import ProfilePanel from "@/components/ProfilePanel";
 import RecentRuns, { type RunSummary } from "@/components/RecentRuns";
 import ThinkingMap from "@/components/ThinkingMap";
+import UnderstandView from "@/components/UnderstandView";
 import { EVENT_TYPES, applyEvent, initialRunState, totalSearches, type RunEvent, type RunState } from "@/lib/events";
 import { buildGraph } from "@/lib/graph";
 
@@ -147,6 +149,7 @@ export default function Home() {
 
   const graph = useMemo(() => buildGraph(state, selected), [state, selected]);
   const showQuestions = state.status === "waiting" && !state.replay && state.intake;
+  const sensitiveKind = state.intake?.sensitive_kind ?? "none";
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-6 sm:p-8">
@@ -237,6 +240,18 @@ export default function Home() {
               Replaying a saved run{state.status === "finished" || state.status === "failed" ? " (done)" : "…"}
             </p>
           )}
+          {state.remembered.length > 0 && (
+            <div className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-100">
+              <p className="font-medium">Using what you told me before</p>
+              <ul className="list-disc pl-5">
+                {state.remembered.map((f) => (
+                  <li key={f.id}>
+                    {f.question}: <span className="font-medium">{f.answer}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {showQuestions && state.intake && <ClarifyingQuestions intake={state.intake} onSubmit={submitAnswers} />}
           {selected ? (
             <NodeDetails state={state} nodeId={selected} />
@@ -248,12 +263,18 @@ export default function Home() {
             const run = runs.find((r) => r.id === id);
             if (run) replay(run);
           }} />
+          <ProfilePanel apiUrl={API_URL} refreshKey={finished} />
         </aside>
       </div>
 
       {state.decision && <DecisionView key={state.runId} decision={state.decision} checks={state.checks} />}
       {state.advocate && state.decision && <AdvocateCard advocate={state.advocate} sources={state.decision.sources} />}
-      {state.answer && <AnswerView final={state.answer} />}
+      {state.answer &&
+        (state.intake?.mode === "understand" ? (
+          <UnderstandView final={state.answer} kind={sensitiveKind} />
+        ) : (
+          <AnswerView final={state.answer} kind={sensitiveKind} />
+        ))}
     </main>
   );
 }

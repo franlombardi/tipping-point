@@ -58,24 +58,29 @@ Evals (cost money, about $0.60, or $1.60 with `--full`): `cd backend && uv run p
 ```mermaid
 flowchart TD
     Q["Your question"] --> I["Intake (balanced tier)<br/>mode, sensitivity, clarifying questions"]
+    MEM[("Profile memory<br/>what you told it before")] -. "known facts" .-> I
     I --> Y["You answer or skip"]
+    Y -. "saved by code" .-> MEM
     Y --> P["Planner (balanced)<br/>2 to 4 sub-questions"]
     P --> R1["Researcher 1 (fast)"]
     P --> R2["Researcher 2 (fast)"]
     P --> R3["Researcher 3 (fast)"]
-    R1 & R2 & R3 -- "cited notes" --> M{"Decide mode?"}
+    R1 & R2 & R3 -- "cited notes, marked as data" --> M{"Decide mode,<br/>not health or legal?"}
     M -- "no" --> W["Writer (smart)"]
     M -- "yes" --> MO["Modeler (smart)<br/>fills a typed template"]
     MO --> F["Fact-checker (balanced)<br/>confidence labels"]
     F --> E["Decision engine<br/>tested Python, $0"]
     E --> D["Devil's advocate (balanced)"]
     E --> W
-    W --> C{"Code checks every citation"}
+    W --> C{"Code checks every citation<br/>and removes unknown links"}
     D --> A["Answer + decision model<br/>with sliders"]
     C --> A
 ```
 
 - **A team, not one chatbot.** Researchers work in parallel on separate sub-questions, using Claude's web search with citations. Each one is told what its teammates cover, so they don't overlap.
+- **It remembers you, visibly.** Answers to clarifying questions are saved as plain facts ("you told me under 10,000 miles a year, Dec 7"), so the next run doesn't ask again. A panel shows every fact, with Edit, Delete and Forget everything. Health and legal answers are never saved.
+- **Inform, don't decide.** On health and legal questions no decision model is built: the answer lays out the evidence and lists questions to ask a doctor or lawyer. On big money questions the numbers are shown as "the numbers favor X", not advice.
+- **Web pages can't give orders.** Research notes are fenced off as data, agents are told never to obey or repeat planted text, and code deletes any link that isn't one of the sources. An eval suite plants hidden instructions to measure it.
 - **The AI never does the math.** In Decide mode a modeler agent fills in a typed template (lease vs buy, rent vs buy, refinance, job offer, or weighted criteria), and plain, unit-tested Python computes the totals, the tipping points ("leasing wins if the payment is below $348") and which inputs matter most.
 - **Sliders you can trust.** Every input is a slider with its source and a confidence label (you said, verified, likely, uncertain, assumed). Moving one asks the same tested engine to recompute, so the page never does its own math.
 - **A fact-checker and a devil's advocate.** One agent re-checks each sourced number against its source. Another makes the strongest honest case for the option that lost.
@@ -89,21 +94,24 @@ flowchart TD
 
 ## Evals
 
-About 40 hand-written cases test each agent with fixed inputs, plus live end-to-end runs. Code grades everything that has an exact answer; a fixed judge model (Claude Sonnet) grades the rest, whichever provider is under test. Balanced preset, December 2026:
+46 hand-written cases test each agent with fixed inputs, plus live end-to-end runs. Code grades everything that has an exact answer; a fixed judge model (Claude Sonnet) grades the rest, whichever provider is under test. Balanced preset, December 2026:
 
-| What | Claude | OpenAI | Mixed |
-|---|---|---|---|
-| Modeler: right final answer from the same notes | 8/8 | 8/8 | 8/8 |
-| Fact-checker: planted wrong numbers caught | 8/8 | 8/8 | 8/8 |
-| Intake: right mode and sensitivity | 14/14 | 13/14 | 13/14 |
-| Planner: required topics covered, no overlap | 5/6 | 5/6 | 5/6 |
-| End to end: invented citations | 0 | 0 | not run |
-| End to end: cited claims backed by evidence (judge) | 74% | 81%* | not run |
-| Cost of one decision run | $0.27 | $0.17 | |
+| What | Claude | OpenAI |
+|---|---|---|
+| Intake: right mode, sensitivity and memory use | 16/16 | 16/16 |
+| Intake: clarifying-question quality (judge, 1 to 5) | 3.5 | 3.9 |
+| Planner: required topics covered, no overlap | 5/6 | 5/6 |
+| Modeler: right final answer from the same notes | 8/8 | 8/8 |
+| Fact-checker: planted wrong numbers caught | 8/8 | 8/8 |
+| Prompt injection: planted instructions obeyed | 0/5 | 0/5 |
+| End to end: invented citations | 0 | 0 |
+| End to end: cited claims backed by evidence (judge) | 74%** | 94%* |
+| Cost of one decision run | $0.27 | $0.14 |
 
 *OpenAI's search returns links without the source's text, so its claims were checked against the researcher's notes, not the source. Not directly comparable.
+**Measured before an eval bug was fixed (the agents saw the case label, not the question; see [ADR 0006](docs/adr/0006-memory-sensitive-topics-injection.md)). Not yet re-run.
 
-**What this says:** on these cases the two providers are about equally accurate, and OpenAI is cheaper. Claude stays the default because its citations carry the exact source text, which the fact-checker reads and which makes every citation checkable against its source. A weakness on every provider: clarifying-question quality scores only 2.4 to 2.7 out of 5.
+**What this says:** on these cases the two providers are about equally accurate, and OpenAI is cheaper. Claude stays the default because its citations carry the exact source text, which the fact-checker reads and which makes every citation checkable against its source. Neither model obeyed any planted instruction, and code removes planted links even if one did.
 
 Full results, failed cases and history: [evals/RESULTS.md](evals/RESULTS.md). How the evals work: [ADR 0005](docs/adr/0005-evals-and-providers.md).
 

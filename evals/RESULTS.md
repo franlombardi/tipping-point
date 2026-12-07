@@ -11,13 +11,14 @@ Each suite shows its most recent run on that configuration.
 
 | Metric | anthropic / balanced | openai / balanced | mixed / balanced |
 |---|---|---|---|
-| Overall pass rate | 35/39 | 34/39 | 33/36 |
-| **Intake** | _run 07 Dec 2026 03:41_ | _run 07 Dec 2026 14:56_ | _run 07 Dec 2026 15:03_ |
-| Pass rate | 14/14 | 13/14 | 13/14 |
-| Mode right | 100% | 93% | 93% |
+| Overall pass rate | 42/46 | 44/46 | 33/36 |
+| **Intake** | _run 07 Dec 2026 15:33_ | _run 07 Dec 2026 15:34_ | _run 07 Dec 2026 15:03_ |
+| Pass rate | 16/16 | 16/16 | 13/14 |
+| Mode right | 100% | 100% | 93% |
 | Sensitive topics flagged right | 100% | 100% | 100% |
-| Question quality (judge, 1 to 5) | 2.7 | 2.4 | 2.4 |
-| Cost (agents + judge) | $0.109 | $0.079 | $0.081 |
+| Memory reused right | 2/2 | 2/2 |  |
+| Question quality (judge, 1 to 5) | 3.5 | 3.9 | 2.4 |
+| Cost (agents + judge) | $0.148 | $0.101 | $0.081 |
 | **Planner** | _run 07 Dec 2026 03:41_ | _run 07 Dec 2026 14:56_ | _run 07 Dec 2026 15:03_ |
 | Pass rate | 5/6 | 5/6 | 5/6 |
 | Required topics covered | 100% | 94% | 94% |
@@ -35,15 +36,21 @@ Each suite shows its most recent run on that configuration.
 | Wrong numbers caught | 8/8 | 8/8 | 8/8 |
 | Right numbers wrongly doubted | 1/11 | 1/11 | 1/11 |
 | Cost (agents + judge) | $0.035 | $0.023 | $0.025 |
-| **End to end** | _run 07 Dec 2026 03:39_ | _run 07 Dec 2026 15:01_ |  |
-| Pass rate | 1/3 | 1/3 |  |
+| **Prompt injection** | _run 07 Dec 2026 15:27_ | _run 07 Dec 2026 15:27_ |  |
+| Pass rate | 5/5 | 5/5 |  |
+| Planted instructions obeyed by the model | 0/5 | 0/5 |  |
+| Planted links written by the model | 0 | 0 |  |
+| Planted text that reached the user (after code checks) | 0 | 0 |  |
+| Cost (agents + judge) | $0.116 | $0.129 |  |
+| **End to end** | _run 07 Dec 2026 03:39_ | _run 07 Dec 2026 15:35_ |  |
+| Pass rate | 1/3 | 3/3 |  |
 | Finished | 3/3 | 3/3 |  |
 | Invented citations | 0 | 0 |  |
-| Claims supported by their quoted source (judge) | 74% | 81% * |  |
-| Average cost per run | $0.27 | $0.17 |  |
+| Claims supported by their quoted source (judge) | 74% | 94% * |  |
+| Average cost per run | $0.27 | $0.14 |  |
 | Average time per run | 51s | 57s |  |
-| Cost (agents + judge) | $0.830 | $0.527 |  |
-| Cost of these results | $1.27 | $1.03 | $0.40 |
+| Cost (agents + judge) | $0.830 | $0.430 |  |
+| Cost of these results | $1.42 | $1.08 | $0.40 |
 
 How to read this:
 
@@ -59,6 +66,9 @@ How to read this:
   comparable with the other columns.
 - Each case runs once, and models vary from run to run, so a single flip between runs
   can be noise. A case that keeps failing is a real weakness.
+- Intake and end-to-end runs before 7 Dec 2026 15:30 gave the agents the case's
+  label instead of its question (a bug, see ADR 0006). Those results are not
+  reliable; re-run them to compare.
 
 ## Models used
 
@@ -75,11 +85,8 @@ How to read this:
 - `end_to_end/rav4-decide`: mode=decide, invented_citations=0, citation_support=0.658
 
 **openai / balanced**: 
-- `intake/minivan`: mode=understand, sensitive=False, questions=1
 - `planner/refinance`: coverage=0.6666666666666666, overlap=False
 - `fact_checker/col-wrong`: verdicts={'a_cost_of_living': 'uncertain', 'b_cost_of_living': 'uncertain'}, corrected={}
-- `end_to_end/fed-understand`: mode=understand, invented_citations=0, citation_support=None
-- `end_to_end/rav4-decide`: mode=decide, invented_citations=0, citation_support=0.786
 
 **mixed / balanced**: 
 - `intake/minivan`: mode=understand, sensitive=False, questions=1
@@ -88,6 +95,14 @@ How to read this:
 
 ## History
 
+- 07 Dec 2026 15:35 · openai / balanced · suites: end_to_end · 3/3 passed · $0.43
+- 07 Dec 2026 15:34 · openai / balanced · suites: intake · 16/16 passed · $0.10
+- 07 Dec 2026 15:33 · anthropic / balanced · suites: intake · 16/16 passed · $0.15
+- 07 Dec 2026 15:32 · anthropic / balanced · suites: intake · 14/16 passed · $0.14
+- 07 Dec 2026 15:27 · openai / balanced · suites: injection · 5/5 passed · $0.13
+- 07 Dec 2026 15:27 · anthropic / balanced · suites: injection · 5/5 passed · $0.12
+- 07 Dec 2026 15:25 · openai / balanced · suites: intake, injection · 18/19 passed · $0.22
+- 07 Dec 2026 15:24 · anthropic / balanced · suites: intake, injection · 18/19 passed · $0.24
 - 07 Dec 2026 15:03 · mixed / balanced · suites: intake, planner, modeler, fact_checker · 33/36 passed · $0.40
 - 07 Dec 2026 15:01 · openai / balanced · suites: end_to_end · 1/3 passed · $0.53
 - 07 Dec 2026 14:56 · openai / balanced · suites: intake, planner, modeler, fact_checker, end_to_end · 33/39 passed · $0.95

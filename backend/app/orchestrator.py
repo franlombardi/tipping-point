@@ -1,9 +1,11 @@
 """Runs the research team, step by step, in plain Python (see ADR 0001 and 0003).
 
-    intake -> (user answers) -> planner -> researchers in parallel -> ...
-        understand mode: writer
-        decide mode:     modeler -> fact-checker -> decision engine (code)
-                         -> devil's advocate and writer in parallel
+    profile memory -> intake -> (user answers, saved to memory) -> planner
+    -> researchers in parallel -> ...
+        understand mode:            writer
+        decide, health or legal:    writer in "inform, don't decide" mode
+        decide mode:                modeler -> fact-checker -> decision engine (code)
+                                    -> devil's advocate and writer in parallel
 
 The model decides what to search and what to write. This code decides the order,
 the parallelism, the budget checks and what happens on failure.
@@ -11,6 +13,7 @@ the parallelism, the budget checks and what happens on failure.
 
 import asyncio
 import logging
+from datetime import UTC, datetime
 
 from app.agents.devils_advocate import run_devils_advocate
 from app.agents.fact_checker import run_fact_checker
@@ -20,6 +23,7 @@ from app.agents.planner import run_planner
 from app.agents.researcher import run_researcher
 from app.agents.writer import SourceRef, build_notes, run_writer
 from app.config import ModelsConfig, Settings
+from app.db import Database, ProfileFact
 from app.engine.analysis import analyze
 from app.engine.summary import describe
 from app.providers.base import Provider, ResearchResult
@@ -28,7 +32,20 @@ from app.runs import Run
 logger = logging.getLogger("decision_agent")
 
 
-def build_context(question: str, intake: IntakeResult, answers: dict[str, str] | None) -> str:
+# Sensitive kinds where no decision model is built: the answer informs, it never picks.
+INFORM_ONLY_KINDS = frozenset({"health", "legal"})
+
+
+def inform_only(intake: IntakeResult) -> bool:
+    return intake.sensitive_kind in INFORM_ONLY_KINDS
+
+
+def build_context(
+    question: str,
+    intake: IntakeResult,
+    answers: dict[str, str] | None,
+    remembered: list[ProfileFact] | None = None,
+) -> str:
     """Everything later agents need to know about the user's request."""
     lines = [
         f"# User question\n{question}",
@@ -37,6 +54,11 @@ def build_context(question: str, intake: IntakeResult, answers: dict[str, str] |
     ]
     if intake.sensitive:
         lines.append(f"Sensitive topic: yes ({intake.sensitive_reason}). Inform, don't decide.")
+    if remembered:
+        lines.append(
+            "# What the user told us in earlier runs\n"
+            + "\n".join(f"- {f.question} -> {f.answer}" for f in remembered)
+        )
     qa = [
         f"- {q.question} -> {answers[q.id].strip()}"
         for q in intake.questions
@@ -58,18 +80,29 @@ async def execute_run(
     models: ModelsConfig,
     settings: Settings,
     setup: dict[str, str] | None = None,
+    memory: Database | None = None,
 ) -> None:
     await run.emit("run.started", question=run.question, **(setup or {}))
     try:
-        intake = await run_intake(run, provider=provider, models=models)
+        known = memory.list_facts() if memory else []
+        intake = await run_intake(run, provider=provider, models=models, known=known)
         await run.emit("intake.questions", **intake.model_dump())
+        remembered = [f for f in known if f.key in intake.used_facts]
+        if remembered:
+            await run.emit(
+                "memory.used",
+                facts=[f.model_dump(mode="json") for f in remembered],
+            )
 
         answers: dict[str, str] | None = None
         if intake.questions:
             answers = await run.wait_for_answers(settings.answer_timeout_s)
             await run.emit("intake.answered", answers=answers or {}, skipped=not answers)
+            # Health and legal answers are not remembered: private by default (ADR 0006).
+            if memory and answers and not inform_only(intake):
+                remember_answers(memory, run.id, intake, answers)
 
-        context = build_context(run.question, intake, answers)
+        context = build_context(run.question, intake, answers, remembered)
 
         run.check_budget()
         plan = await run_planner(
@@ -113,18 +146,41 @@ async def execute_run(
 
         notes, sources = build_notes(findings)
         run.check_budget()
-        if intake.mode == "decide":
+        if intake.mode == "decide" and not inform_only(intake):
             await decide(
-                run, context=context, notes=notes, sources=sources, provider=provider, models=models
+                run,
+                context=context,
+                notes=notes,
+                sources=sources,
+                provider=provider,
+                models=models,
+                sensitive=intake.sensitive,
             )
         else:
             await run_writer(
-                run, context=context, notes=notes, sources=sources, provider=provider, models=models
+                run,
+                context=context,
+                notes=notes,
+                sources=sources,
+                provider=provider,
+                models=models,
+                inform_only=intake.sensitive,
             )
         await run.emit("run.finished", total_cost_usd=run.total_cost_usd)
     except Exception as exc:
         logger.exception("Run %s failed", run.id)
         await run.emit("run.failed", error=f"{type(exc).__name__}: {exc}")
+
+
+def remember_answers(
+    memory: Database, run_id: str, intake: IntakeResult, answers: dict[str, str]
+) -> None:
+    """Save each answered question as a profile fact. Plain code, no model call."""
+    now = datetime.now(UTC)
+    for q in intake.questions:
+        answer = answers.get(q.id, "").strip()
+        if answer:
+            memory.save_fact(key=q.id, question=q.question, answer=answer, run_id=run_id, now=now)
 
 
 async def decide(
@@ -135,6 +191,7 @@ async def decide(
     sources: list[SourceRef],
     provider: Provider,
     models: ModelsConfig,
+    sensitive: bool = False,
 ) -> None:
     """Build the decision model, check its numbers, compute it, then argue and explain."""
     spec = await run_modeler(
@@ -184,6 +241,7 @@ async def decide(
             provider=provider,
             models=models,
             decision=summary,
+            inform_only=sensitive,
         ),
         return_exceptions=True,
     )

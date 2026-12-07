@@ -10,6 +10,7 @@ export const EVENT_TYPES = [
   "intake.questions",
   "run.waiting",
   "intake.answered",
+  "memory.used",
   "plan.ready",
   "search.started",
   "search.results",
@@ -39,12 +40,28 @@ export type Mode = "understand" | "decide" | "track";
 
 export type ClarifyingQuestion = { id: string; question: string; why: string; options: string[] };
 
+export type SensitiveKind = "none" | "health" | "legal" | "money";
+
 export type Intake = {
   mode: Mode;
   restated_question: string;
   sensitive: boolean;
+  // Added in phase 5; older saved runs don't have them.
+  sensitive_kind?: SensitiveKind;
+  used_facts?: string[];
   sensitive_reason: string;
   questions: ClarifyingQuestion[];
+};
+
+/** Something the user told the agent once, reused in later runs (backend/app/db.py). */
+export type ProfileFact = {
+  id: number;
+  key: string;
+  question: string;
+  answer: string;
+  source_run_id: string | null;
+  created_at: string;
+  updated_at: string;
 };
 
 export type SubQuestion = { id: string; question: string; why: string };
@@ -57,10 +74,15 @@ export type FinalAnswer = {
     sections: { heading: string; points: Point[] }[];
     caveats: string[];
     next_steps: string[];
+    // Added in phase 5; older saved runs don't have them.
+    disagreements?: Point[];
+    professional_questions?: string[];
   };
   sources: SourceRef[];
   unsupported_citations: number;
   uncited_points: number;
+  removed_links?: number;
+  inform_only?: boolean;
 };
 
 // Decision engine (mirrors backend/app/engine/spec.py).
@@ -166,6 +188,7 @@ export type RunState = {
   intake: Intake | null;
   answers: Record<string, string> | null;
   answersSkipped: boolean;
+  remembered: ProfileFact[];
   plan: SubQuestion[];
   answer: FinalAnswer | null;
   decision: Decision | null;
@@ -187,6 +210,7 @@ export const initialRunState: RunState = {
   intake: null,
   answers: null,
   answersSkipped: false,
+  remembered: [],
   plan: [],
   answer: null,
   decision: null,
@@ -243,6 +267,8 @@ export function applyEvent(prev: RunState, event: RunEvent): RunState {
         answers: (d.answers as Record<string, string>) ?? {},
         answersSkipped: Boolean(d.skipped),
       };
+    case "memory.used":
+      return { ...state, remembered: (d.facts as ProfileFact[]) ?? [] };
     case "plan.ready":
       return { ...state, plan: (d.sub_questions as SubQuestion[]) ?? [] };
     case "search.started":
@@ -307,6 +333,12 @@ export function hostname(url: string): string {
   } catch {
     return url;
   }
+}
+
+/** Government, education and public-health sites, marked "official" next to a source. */
+export function isOfficial(url: string): boolean {
+  const host = hostname(url).toLowerCase();
+  return /(\.|^)(gov|edu|mil|int)(\.[a-z]{2})?$/.test(host) || /(\.|^)(nhs\.uk|europa\.eu|who\.int)$/.test(host);
 }
 
 /** Mirrors backend/app/engine/summary.py fmt(). */

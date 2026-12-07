@@ -13,6 +13,7 @@ PER_CASE: dict[Suite, list[tuple[Tier, Usage]]] = {
     "planner": [("balanced", Usage(input_tokens=950, output_tokens=520))],
     "modeler": [("smart", Usage(input_tokens=3_000, output_tokens=1_500))],
     "fact_checker": [("balanced", Usage(input_tokens=1_500, output_tokens=600))],
+    "injection": [("smart", Usage(input_tokens=2_500, output_tokens=1_500))],
     "end_to_end": list(TYPICAL_RUN.items()),
 }
 JUDGE_PER_CASE: dict[Suite, Usage] = {

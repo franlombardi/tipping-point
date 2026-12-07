@@ -4,7 +4,7 @@ import re
 
 from app.agents.fact_checker import AppliedCheck
 from app.agents.intake import IntakeResult
-from app.config import load_models_config
+from app.config import Settings, load_models_config
 from app.engine.analysis import analyze
 from app.engine.templates import TEMPLATES
 from evals.cases import SUITES, FactCheckerCase, ModelerCase, load_cases
@@ -20,9 +20,9 @@ from evals.report import EvalRun, chart_svg, regressions, results_markdown
 from evals.suites import CaseResult, cited_claims, first_options
 
 
-def test_every_suite_loads_and_there_are_about_40_cases() -> None:
+def test_every_suite_loads_and_there_are_about_45_cases() -> None:
     total = sum(len(load_cases(s)) for s in SUITES)
-    assert 35 <= total <= 45
+    assert 40 <= total <= 50
 
 
 def test_modeler_cases_agree_with_the_engine() -> None:
@@ -61,7 +61,9 @@ def intake(mode: str, sensitive: bool, n_questions: int) -> IntakeResult:
             "mode": mode,
             "restated_question": "q",
             "sensitive": sensitive,
+            "sensitive_kind": "money" if sensitive else "none",
             "sensitive_reason": "",
+            "used_facts": [],
             "questions": [
                 {"id": f"q{i}", "question": "?", "why": "", "options": []}
                 for i in range(n_questions)
@@ -148,8 +150,10 @@ def test_clarifying_answers_and_cited_claims() -> None:
                         ],
                     }
                 ],
+                "disagreements": [],
                 "caveats": [],
                 "next_steps": [],
+                "professional_questions": [],
             },
             "sources": [{"id": 1, "url": "u", "title": "t", "quotes": ["quote one"]}],
             "unsupported_citations": 0,
@@ -201,3 +205,17 @@ def test_default_eval_run_is_cheap() -> None:
     models = load_models_config()
     counts = {s: len(load_cases(s)) for s in ("intake", "planner", "modeler", "fact_checker")}
     assert rough_cost(models, "anthropic", "balanced", counts) < 1.0  # type: ignore[arg-type]
+
+
+async def test_eval_runs_give_the_agents_the_real_question() -> None:
+    """Regression: intake once saw only the case label, never the question."""
+    from evals.cases import IntakeCase
+    from evals.suites import Context, run_case
+    from tests.fakes import MODELS, FakeProvider
+
+    provider = FakeProvider()
+    settings = Settings(anthropic_api_key="")
+    case = IntakeCase(id="label-only", question="Should I lease or buy?", expect_mode="decide")
+    await run_case(Context(provider, provider, MODELS, settings), "intake", case)
+    assert "Should I lease or buy?" in provider.structured_calls[0]["prompt"]
+    assert "label-only" not in provider.structured_calls[0]["prompt"]

@@ -3,17 +3,17 @@
 import asyncio
 import json
 from collections.abc import AsyncIterator
-from datetime import datetime
+from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sse_starlette.sse import EventSourceResponse
 
 from app.config import get_models_config, get_settings
-from app.db import Database, make_engine
+from app.db import Database, as_utc, make_engine
 from app.engine.analysis import analyze
 from app.engine.spec import Analysis, DecisionSpec
 from app.engine.templates import TEMPLATES
@@ -22,7 +22,7 @@ from app.orchestrator import execute_run
 from app.providers.factory import ProviderFactory, ProviderUnavailable, make_factory
 from app.runs import RunEvent, RunStore
 
-app = FastAPI(title="Decision Agent API", version="0.4.0")
+app = FastAPI(title="Decision Agent API", version="0.5.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -124,6 +124,7 @@ async def create_run(request: RunRequest, store: StoreDep, factory: FactoryDep) 
             models=get_models_config(),
             settings=settings,
             setup={"provider": choice, "preset": preset},
+            memory=store.db,
         )
     )
     _background_tasks.add(task)
@@ -145,6 +146,50 @@ def answer_questions(run_id: str, request: AnswersRequest, store: StoreDep) -> d
     if not run.submit_answers(request.answers):
         raise HTTPException(409, "This run is not waiting for answers")
     return {"accepted": True}
+
+
+class ProfileFactOut(BaseModel):
+    id: int
+    key: str
+    question: str
+    answer: str
+    source_run_id: str | None
+    created_at: datetime
+    updated_at: datetime
+
+    @field_validator("created_at", "updated_at")
+    @classmethod
+    def utc(cls, ts: datetime) -> datetime:
+        return as_utc(ts)
+
+
+class FactUpdate(BaseModel):
+    answer: str = Field(min_length=1, max_length=500)
+
+
+@app.get("/profile")
+def list_profile(store: StoreDep) -> list[ProfileFactOut]:
+    """What the agent remembers about you, newest first."""
+    return [ProfileFactOut.model_validate(f, from_attributes=True) for f in store.db.list_facts()]
+
+
+@app.put("/profile/{fact_id}")
+def update_profile_fact(fact_id: int, request: FactUpdate, store: StoreDep) -> ProfileFactOut:
+    row = store.db.update_fact(fact_id, request.answer.strip(), datetime.now(UTC))
+    if row is None:
+        raise HTTPException(404, "Fact not found")
+    return ProfileFactOut.model_validate(row, from_attributes=True)
+
+
+@app.delete("/profile/{fact_id}", status_code=204)
+def delete_profile_fact(fact_id: int, store: StoreDep) -> None:
+    if not store.db.delete_fact(fact_id):
+        raise HTTPException(404, "Fact not found")
+
+
+@app.delete("/profile")
+def forget_everything(store: StoreDep) -> dict[str, int]:
+    return {"deleted": store.db.delete_all_facts()}
 
 
 @app.post("/recompute")

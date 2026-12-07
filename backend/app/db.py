@@ -23,6 +23,24 @@ class RunRow(SQLModel, table=True):
     total_cost_usd: float = 0.0
 
 
+class ProfileFact(SQLModel, table=True):
+    """Something the user told us once, reused in later runs (see ADR 0006).
+
+    Saved from answers to clarifying questions, by code, at no model cost. The same
+    key (e.g. annual_miles) overwrites the old answer, so a fact is never stored twice.
+    """
+
+    __tablename__ = "profile_facts"  # pyright: ignore[reportAssignmentType]
+
+    id: int | None = Field(default=None, primary_key=True)
+    key: str = Field(index=True, unique=True)
+    question: str
+    answer: str
+    source_run_id: str | None = None
+    created_at: datetime
+    updated_at: datetime
+
+
 class EventRow(SQLModel, table=True):
     __tablename__ = "events"  # pyright: ignore[reportAssignmentType]
 
@@ -112,3 +130,65 @@ class Database:
         with Session(self.engine) as session:
             query = select(EventRow).where(EventRow.run_id == run_id).order_by(EventRow.seq)  # type: ignore[arg-type]
             return list(session.exec(query))
+
+    # Profile memory --------------------------------------------------------------
+
+    def list_facts(self, limit: int = 100) -> list[ProfileFact]:
+        with Session(self.engine) as session:
+            query = select(ProfileFact).order_by(ProfileFact.updated_at.desc()).limit(limit)  # type: ignore[attr-defined]
+            return list(session.exec(query))
+
+    def save_fact(
+        self, *, key: str, question: str, answer: str, run_id: str | None, now: datetime
+    ) -> ProfileFact:
+        """Insert a fact, or overwrite the answer if the key is already known."""
+        with Session(self.engine) as session:
+            row = session.exec(select(ProfileFact).where(ProfileFact.key == key)).first()
+            if row is None:
+                row = ProfileFact(
+                    key=key,
+                    question=question,
+                    answer=answer,
+                    source_run_id=run_id,
+                    created_at=now,
+                    updated_at=now,
+                )
+            else:
+                row.question, row.answer, row.source_run_id, row.updated_at = (
+                    question,
+                    answer,
+                    run_id,
+                    now,
+                )
+            session.add(row)
+            session.commit()
+            session.refresh(row)
+            return row
+
+    def update_fact(self, fact_id: int, answer: str, now: datetime) -> ProfileFact | None:
+        with Session(self.engine) as session:
+            row = session.get(ProfileFact, fact_id)
+            if row is None:
+                return None
+            row.answer, row.updated_at = answer, now
+            session.add(row)
+            session.commit()
+            session.refresh(row)
+            return row
+
+    def delete_fact(self, fact_id: int) -> bool:
+        with Session(self.engine) as session:
+            row = session.get(ProfileFact, fact_id)
+            if row is None:
+                return False
+            session.delete(row)
+            session.commit()
+            return True
+
+    def delete_all_facts(self) -> int:
+        with Session(self.engine) as session:
+            rows = list(session.exec(select(ProfileFact)))
+            for row in rows:
+                session.delete(row)
+            session.commit()
+            return len(rows)

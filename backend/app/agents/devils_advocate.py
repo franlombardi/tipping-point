@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel, Field
 
-from app.agents.common import SECURITY_RULE, record_call
+from app.agents.common import SECURITY_RULE, notes_block, record_call
 from app.agents.writer import Point, SourceRef
 from app.config import ModelsConfig
 from app.providers.base import Provider
@@ -50,7 +50,7 @@ async def run_devils_advocate(
     result = await provider.structured(
         system=SYSTEM_PROMPT,
         prompt=(
-            f"{context}\n\n# Research notes\n{notes}\n\n"
+            f"{context}\n\n# Research notes\n{notes_block(notes)}\n\n"
             f"# Decision model result (computed by code)\n{decision}\n\nArgue for: {case_for}"
         ),
         tier="balanced",

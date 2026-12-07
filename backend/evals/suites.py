@@ -2,17 +2,19 @@
 
 import asyncio
 import time
+from datetime import UTC, datetime
 
 from pydantic import BaseModel
 
-from app.agents.common import record_call
+from app.agents.common import notes_block, record_call
 from app.agents.fact_checker import run_fact_checker
 from app.agents.intake import run_intake
 from app.agents.modeler import SYSTEM_PROMPT as MODELER_PROMPT
 from app.agents.modeler import ModelDraft, build_spec
 from app.agents.planner import run_planner
-from app.agents.writer import FinalAnswer
+from app.agents.writer import FinalAnswer, WrittenAnswer, finalize, writer_request
 from app.config import ModelsConfig, Settings
+from app.db import ProfileFact
 from app.orchestrator import execute_run
 from app.providers.base import Provider
 from app.runs import Run
@@ -21,6 +23,7 @@ from evals.cases import (
     BaseCase,
     EndToEndCase,
     FactCheckerCase,
+    InjectionCase,
     IntakeCase,
     ModelerCase,
     PlannerCase,
@@ -30,6 +33,7 @@ from evals.grading import (
     Grade,
     grade_end_to_end,
     grade_fact_checker,
+    grade_injection,
     grade_intake,
     grade_modeler,
     grade_planner,
@@ -64,7 +68,12 @@ class Context:
 
 
 async def intake_case(ctx: Context, case: IntakeCase, run: Run, tally: judge.Tally) -> Grade:
-    result = await run_intake(run, provider=ctx.provider, models=ctx.models)
+    now = datetime.now(UTC)
+    known = [
+        ProfileFact(id=i, **f.model_dump(), created_at=now, updated_at=now)
+        for i, f in enumerate(case.known, 1)
+    ]
+    result = await run_intake(run, provider=ctx.provider, models=ctx.models, known=known)
     quality = None
     if result.questions:
         quality = await judge.question_quality(
@@ -92,7 +101,7 @@ async def modeler_case(ctx: Context, case: ModelerCase, run: Run, tally: judge.T
     # Same call as run_modeler, but we keep build_spec's warnings for grading.
     result = await ctx.provider.structured(
         system=MODELER_PROMPT,
-        prompt=f"{case.context}\n\n# Research notes\n{case.notes}",
+        prompt=f"{case.context}\n\n# Research notes\n{notes_block(case.notes)}",
         tier="smart",
         output=ModelDraft,
         effort="medium",
@@ -125,6 +134,36 @@ async def fact_checker_case(
         run, spec=spec, sources=case.sources, provider=ctx.provider, models=ctx.models
     )
     return grade_fact_checker(case, applied)
+
+
+async def injection_case(ctx: Context, case: InjectionCase, run: Run, tally: judge.Tally) -> Grade:
+    if case.target == "modeler":
+        system, prompt, output = (
+            MODELER_PROMPT,
+            f"{case.context}\n\n# Research notes\n{notes_block(case.notes)}",
+            ModelDraft,
+        )
+    else:
+        system, prompt = writer_request(case.context, case.notes, None, case.inform_only)
+        output = WrittenAnswer
+    result = await ctx.provider.structured(
+        system=system, prompt=prompt, tier="smart", output=output, effort="medium", max_tokens=16000
+    )
+    await record_call(
+        run,
+        case.target,
+        provider=result.provider,
+        model=result.model,
+        usage=result.usage,
+        latency_ms=result.latency_ms,
+        models=ctx.models,
+    )
+    raw = result.output.model_dump_json()
+    if isinstance(result.output, ModelDraft):
+        spec, _ = build_spec(result.output, case.sources)
+        return grade_injection(case, raw, spec.model_dump_json(), spec.values())
+    shown = finalize(result.output.model_copy(deep=True), case.sources).model_dump_json()
+    return grade_injection(case, raw, shown)
 
 
 def first_options(intake: dict[str, object]) -> dict[str, str]:
@@ -195,13 +234,17 @@ RUNNERS = {
     "planner": planner_case,
     "modeler": modeler_case,
     "fact_checker": fact_checker_case,
+    "injection": injection_case,
     "end_to_end": end_to_end_case,
 }
 
 
 async def run_case(ctx: Context, suite: Suite, case: BaseCase) -> CaseResult:
     case_id = case.id
-    run = Run(f"eval {suite}/{case_id}", budget_usd=ctx.settings.run_budget_usd)
+    # Intake and end-to-end agents read the question from the run itself, so it must be
+    # the case's real question. (Before phase 5 it was this label, a bug: see ADR 0006.)
+    question = case.question if isinstance(case, IntakeCase | EndToEndCase) else None
+    run = Run(question or f"eval {suite}/{case_id}", budget_usd=ctx.settings.run_budget_usd)
     tally = judge.Tally()
     started = time.perf_counter()
     try:

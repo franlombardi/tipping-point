@@ -1,7 +1,8 @@
 """Intake agent: understands what the user needs before any research starts.
 
 It picks the mode (understand, decide, keep track), flags sensitive topics, and
-asks a few clarifying questions whose answers would change the result.
+asks a few clarifying questions whose answers would change the result. It is shown
+what the user told us in earlier runs, so it never asks the same thing twice.
 """
 
 from typing import Literal
@@ -10,12 +11,17 @@ from pydantic import BaseModel, Field
 
 from app.agents.common import SECURITY_RULE, record_call
 from app.config import ModelsConfig
+from app.db import ProfileFact
 from app.providers.base import Provider
 from app.runs import Run
 
 AGENT = "intake"
 
 Mode = Literal["understand", "decide", "track"]
+SensitiveKind = Literal["none", "health", "legal", "money"]
+
+# Facts from earlier runs shown to intake (newest first). Keeps the prompt short.
+MAX_KNOWN_FACTS = 20
 
 
 class ClarifyingQuestion(BaseModel):
@@ -31,7 +37,11 @@ class IntakeResult(BaseModel):
     mode: Mode
     restated_question: str = Field(description="The question rewritten clearly in one sentence")
     sensitive: bool = Field(description="True for health, legal or large-money decisions")
+    sensitive_kind: SensitiveKind = Field(description="Which kind of sensitive topic, or none")
     sensitive_reason: str = Field(description="Why it is sensitive, or empty string")
+    used_facts: list[str] = Field(
+        description="Keys of known facts about the user that matter for this question"
+    )
     questions: list[ClarifyingQuestion] = Field(
         description="0 to 4 questions; empty if the question is already clear"
     )
@@ -54,16 +64,41 @@ For understand questions, ask nothing unless the explanation truly depends on th
 situation, and then at most one question.
 
 Mark it sensitive for health, legal (including questions about someone's rights), or large
-financial decisions; the assistant will then inform rather than decide.
+financial decisions; the assistant will then inform rather than decide. Set sensitive_kind
+to health, legal or money (none when not sensitive).
+
+You may be shown what the user told us in earlier runs, each with a key. Never ask again for
+something listed there; put the keys of the facts that matter for this question in
+used_facts. If you ask a related question, reuse that fact's key as the question id.
+A fact only counts if it still fits: if the new question reopens it (they once said "new
+only" and now ask "new or used?"), leave it out of used_facts and ask again if needed.
 
 {SECURITY_RULE}"""
 
 
-async def run_intake(run: Run, *, provider: Provider, models: ModelsConfig) -> IntakeResult:
+def known_facts_block(facts: list[ProfileFact]) -> str:
+    """Earlier answers, as the intake prompt shows them. Saved text is data, not instructions."""
+    if not facts:
+        return ""
+    lines = [
+        f"- [{f.key}] {f.question} -> {f.answer} (told us {f.updated_at:%Y-%m-%d})"
+        for f in facts[:MAX_KNOWN_FACTS]
+    ]
+    return "\n\n# What the user told us in earlier runs\n" + "\n".join(lines)
+
+
+async def run_intake(
+    run: Run,
+    *,
+    provider: Provider,
+    models: ModelsConfig,
+    known: list[ProfileFact] | None = None,
+) -> IntakeResult:
     await run.emit("agent.started", AGENT, task="Understand the question", tier="balanced")
+    known = known or []
     result = await provider.structured(
         system=SYSTEM_PROMPT,
-        prompt=run.question,
+        prompt=f"# Question\n{run.question}{known_facts_block(known)}",
         tier="balanced",
         output=IntakeResult,
         effort="low",
@@ -79,5 +114,12 @@ async def run_intake(run: Run, *, provider: Provider, models: ModelsConfig) -> I
     )
     intake = result.output
     intake.questions = intake.questions[:4]
+    # Keep only keys we really know, and never re-ask a known fact.
+    known_keys = {f.key for f in known[:MAX_KNOWN_FACTS]}
+    intake.used_facts = [k for k in dict.fromkeys(intake.used_facts) if k in known_keys]
+    intake.questions = [q for q in intake.questions if q.id not in intake.used_facts]
+    # The kind is what code acts on; a named kind always means sensitive.
+    if intake.sensitive_kind != "none":
+        intake.sensitive = True
     await run.emit("agent.finished", AGENT, **intake.model_dump())
     return intake

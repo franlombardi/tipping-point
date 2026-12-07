@@ -1,0 +1,164 @@
+{
+  "started_at": "2026-12-07T15:35:01.979144Z",
+  "provider": "openai",
+  "preset": "balanced",
+  "models": {
+    "fast": "openai/gpt-6-luna",
+    "balanced": "openai/gpt-6.2-sol",
+    "smart": "openai/gpt-6.2-astra"
+  },
+  "judge": "anthropic/claude-sonnet-5-5",
+  "suites": [
+    "end_to_end"
+  ],
+  "cases": [
+    {
+      "suite": "end_to_end",
+      "id": "refinance-decide",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "finished": true,
+        "mode": "decide",
+        "mode_ok": true,
+        "invented_citations": 0,
+        "citation_support": 1.0,
+        "claims": [
+          {
+            "claim": "Use the Loan Estimate to add up refinance-specific charges, including points, origination, appraisal, title and recording fees, then subtract lender credits. Credits generally reduce upfront costs in exchange for a higher rate.",
+            "verdict": "supported",
+            "quotes": [
+              "Include origination charges and discount points, appraisal, credit, title, recording/government fees, and other required transaction charges. CFPB’s Loan Estimate itemizes these and shows lender credits as a deduction.",
+              "Points and credits:** Points are upfront charges to obtain a lower rate; lender credits reduce closing costs, generally in exchange for a higher rate. Count points as costs and subtract lender credits—but compare offers at the same rate/points-or-credits structure where possible, since credits can raise future payments."
+            ]
+          },
+          {
+            "claim": "Do not use the entire cash-to-close figure as the cost of refinancing. Separate escrow deposits and taxes or insurance you would pay either way, and track prepaid interest separately.",
+            "verdict": "supported",
+            "quotes": [
+              "Avoid treating cash-to-close as all “cost”:** Initial escrow deposits, property-tax/insurance prepayments, and prepaid interest may inflate cash needed at closing but are not all incremental refinance expenses; taxes and insurance are obligations either way, and the old escrow balance is generally returned after payoff. Track actual financing/interest effects separately."
+            ]
+          }
+        ]
+      },
+      "cost_usd": 0.134404,
+      "judge_cost_usd": 0.002778,
+      "latency_s": 55.6,
+      "error": null
+    },
+    {
+      "suite": "end_to_end",
+      "id": "fed-understand",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "finished": true,
+        "mode": "understand",
+        "mode_ok": true,
+        "invented_citations": 0,
+        "citation_support": 1.0,
+        "claims": [
+          {
+            "claim": "The committee aims for maximum employment and 2 percent inflation over the longer run, measured by the personal consumption expenditures price index. There is no fixed employment target because the level the economy can sustain changes over time.",
+            "verdict": "supported",
+            "quotes": [
+              "Framework:** The FOMC weighs its two goals—maximum employment and stable prices. It has a longer-run inflation goal of **2 percent**, measured by the annual change in the personal consumption expenditures price index. It does not set a fixed numerical employment target, because the sustainable maximum depends on economic conditions and is uncertain.",
+              "Assessing conditions:** At each decision, policymakers evaluate incoming data and the medium-term outlook, including how far employment appears to be from its maximum and how inflation compares with the 2 percent goal. They also consider risks, including risks to financial stability, and how persistent or large any departures from their goals may be."
+            ]
+          },
+          {
+            "claim": "If inflation looks likely to stay too high, the committee may raise the range to cool spending; if employment looks weak, it may lower the range to support it. When the signals conflict, it weighs the risks to both goals and can hold the range while it waits for more evidence.",
+            "verdict": "supported",
+            "quotes": [
+              "Framework:** The FOMC weighs its two goals—maximum employment and stable prices. It has a longer-run inflation goal of **2 percent**, measured by the annual change in the personal consumption expenditures price index. It does not set a fixed numerical employment target, because the sustainable maximum depends on economic conditions and is uncertain.",
+              "Assessing conditions:** At each decision, policymakers evaluate incoming data and the medium-term outlook, including how far employment appears to be from its maximum and how inflation compares with the 2 percent goal. They also consider risks, including risks to financial stability, and how persistent or large any departures from their goals may be.",
+              "Choosing a direction:** In broad terms, if inflation is too high or the economy appears overheated, tighter policy may help bring inflation down; if employment is weak or inflation is below goal, easier policy may support activity. When neither direction is warranted—or uncertainty argues for waiting—the FOMC may hold the range. These are judgments based on the outlook, not automatic responses to a single data release; policy decisions are intended to respond consistently to changing conditions."
+            ]
+          },
+          {
+            "claim": "The chair leads the discussion, but does not decide alone: after reviewing economic reports and the outlook, the voting members decide. The committee then publishes the range, its reasoning and the vote.",
+            "verdict": "supported",
+            "quotes": [
+              "<research_notes> - **Who decides:** The target range is set by the Federal Open Market Committee (FOMC), the Fed’s monetary-policy body—not by the Fed chair acting alone. It has 12 voting members: the seven Board of Governors members, the New York Fed president, and four other Reserve Bank presidents on a rotating basis. All Reserve Bank presidents participate in discussions, including those without a vote.",
+              "How it reaches a decision:** At meetings, policymakers review staff and Reserve Bank reports, discuss economic and financial conditions and the outlook, then consider policy and vote on an action. The FOMC’s rules describe these as regular agenda items; the chair leads the meetings but does not unilaterally set the rate.",
+              "How it is announced:** After each regular meeting, the FOMC releases a public statement announcing the decision and its rationale, recording the vote and briefly explaining dissents. The chair holds a press conference after each meeting; minutes are published three weeks later."
+            ]
+          },
+          {
+            "claim": "The main tool is the interest the Fed pays banks on their reserve balances. A bank has little reason to lend overnight for less than it can earn risk-free at the Fed, so adjusting that rate helps move market rates toward the chosen range.",
+            "verdict": "supported",
+            "quotes": [
+              "Main steering tool — IORB:** The Board sets the interest rate on reserve balances (IORB), which eligible banks earn on funds held in their Fed accounts. Because banks generally have little reason to lend overnight in the market below what they can earn risk-free from the Fed, IORB helps anchor market rates. The Fed adjusts it in line with the FOMC’s target range to guide the EFFR."
+            ]
+          },
+          {
+            "claim": "The Fed’s overnight reverse repo facility gives eligible nonbank lenders a similar choice: they can invest cash overnight with the Fed rather than accept a lower rate elsewhere. That helps limit how far market rates fall.",
+            "verdict": "supported",
+            "quotes": [
+              "Broader floor — ON RRP:** The ON RRP facility offers eligible nonbank money-market participants an overnight investment with the Fed. It gives them an alternative to lending cash below the facility’s offering rate, reinforcing downward pressure’s floor across a wider set of participants. It is supplementary to IORB, not the primary tool."
+            ]
+          },
+          {
+            "claim": "When rates face upward pressure, the Fed’s standing repo facility lets eligible borrowers obtain overnight cash against collateral. With reserves ample, the Fed generally does not need to adjust their supply each day.",
+            "verdict": "supported",
+            "quotes": [
+              "Other tools and framework:** With reserves ample, administered rates do most of the day-to-day work; the Fed does not need to fine-tune reserve supply continually. The New York Fed’s Desk can conduct open-market operations as needed. The standing repo facility can help cap upward pressure by offering overnight funding against collateral when market rates are high. Together, these tools help keep the EFFR within the FOMC’s target range."
+            ]
+          },
+          {
+            "claim": "Each business day, the New York Fed reports the effective federal funds rate for the previous business day. It is the median rate on reported overnight federal funds transactions, weighted by the dollars traded, so it measures actual borrowing rather than the committee’s target.",
+            "verdict": "supported",
+            "quotes": [
+              "<research_notes> - **Measurement:** The Effective Federal Funds Rate (EFFR) is a market-measured rate, not a rate the Fed directly sets. The New York Fed calculates it each business day as the **volume-weighted median** of overnight federal funds transactions reported for the previous business day on Form FR 2420."
+            ]
+          }
+        ]
+      },
+      "cost_usd": 0.094835,
+      "judge_cost_usd": 0.00677,
+      "latency_s": 39.5,
+      "error": null
+    },
+    {
+      "suite": "end_to_end",
+      "id": "rav4-decide",
+      "passed": true,
+      "score": 0.833,
+      "details": {
+        "finished": true,
+        "mode": "decide",
+        "mode_ok": true,
+        "invented_citations": 0,
+        "citation_support": 0.833,
+        "claims": [
+          {
+            "claim": "Toyota lists the 2026 RAV4 Hybrid LE at a starting MSRP of $31,900, before processing, handling and other charges. That is not an out-the-door quote.",
+            "verdict": "supported",
+            "quotes": [
+              "<research_notes> - **New-car benchmark:** Toyota lists the 2026 RAV4 Hybrid LE at **$31,900 MSRP**, before dealer processing/handling and other charges. This is a starting price, not a guaranteed transaction price; compare the actual negotiated price for the exact trim against resale estimates."
+            ]
+          },
+          {
+            "claim": "Your driving fits the assumed 10,000-mile annual lease allowance. Toyota Financial says the allowance is fixed after signing; check the contract rather than counting on a credit for unused miles.",
+            "verdict": "partial",
+            "quotes": [
+              "Low annual mileage helps, but unused miles generally don’t erase the lease’s scheduled payments.** TFS says the allowance is fixed after signing and over-mileage charges are set by the contract; its typical excess-mile rate is $0.15, but the signed agreement controls. The specific contract should be checked for any applicable mileage adjustment or credit."
+            ]
+          },
+          {
+            "claim": "If “three years or less” might mean one or two years, the lease exit terms matter. Toyota Financial says an early return can leave you owing substantial charges, and damage beyond normal wear can also result in a bill.",
+            "verdict": "supported",
+            "quotes": [
+              "<research_notes> - **Early termination is the key lease-fit risk** for someone who may replace the RAV4 within three years: Toyota Financial Services (TFS) says it may accept an early return, but early-termination fees and other amounts due under the lease can apply and may be substantial. Check the specific contract before signing; don’t assume you can simply return it when plans change.",
+              "Wear remains a possible lease-end bill.** TFS identifies damage beyond normal wear—such as large dents, scratches, upholstery tears/burns, or missing/broken equipment—as potentially chargeable. It offers a courtesy pre-inspection; for leases after January 27, 2026, TFS says it waives qualifying wear charges up to $500, excluding missing equipment/parts/accessories, subject to the contract."
+            ]
+          }
+        ]
+      },
+      "cost_usd": 0.188114,
+      "judge_cost_usd": 0.00349,
+      "latency_s": 76.6,
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,390 @@
+{
+  "started_at": "2026-12-07T15:34:19.072592Z",
+  "provider": "openai",
+  "preset": "balanced",
+  "models": {
+    "fast": "openai/gpt-6-luna",
+    "balanced": "openai/gpt-6.2-sol",
+    "smart": "openai/gpt-6.2-astra"
+  },
+  "judge": "anthropic/claude-sonnet-5-5",
+  "suites": [
+    "intake"
+  ],
+  "cases": [
+    {
+      "suite": "intake",
+      "id": "fed-rates",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 0,
+        "count_ok": true,
+        "used_facts": [],
+        "memory_ok": true,
+        "memory_checked": false,
+        "question_quality": null
+      },
+      "cost_usd": 0.00266,
+      "judge_cost_usd": 0.0,
+      "latency_s": 3.2,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "ev-lease-buy",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "used_facts": [],
+        "memory_ok": true,
+        "memory_checked": false,
+        "question_quality": 3
+      },
+      "cost_usd": 0.005874,
+      "judge_cost_usd": 0.003536,
+      "latency_s": 14.1,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "refinance-7pct",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 4,
+        "count_ok": true,
+        "used_facts": [],
+        "memory_ok": true,
+        "memory_checked": false,
+        "question_quality": 4
+      },
+      "cost_usd": 0.005498,
+      "judge_cost_usd": 0.003182,
+      "latency_s": 10.6,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "roth-ira",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 0,
+        "count_ok": true,
+        "used_facts": [],
+        "memory_ok": true,
+        "memory_checked": false,
+        "question_quality": null
+      },
+      "cost_usd": 0.002626,
+      "judge_cost_usd": 0.0,
+      "latency_s": 2.8,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "job-offer-austin",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "used_facts": [],
+        "memory_ok": true,
+        "memory_checked": false,
+        "question_quality": 4
+      },
+      "cost_usd": 0.005756,
+      "judge_cost_usd": 0.003058,
+      "latency_s": 12.0,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "watch-mortgage-rates",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "track",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 1,
+        "count_ok": true,
+        "used_facts": [],
+        "memory_ok": true,
+        "memory_checked": false,
+        "question_quality": 3
+      },
+      "cost_usd": 0.003776,
+      "judge_cost_usd": 0.003,
+      "latency_s": 8.1,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "accutane-watch",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "track",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 0,
+        "count_ok": true,
+        "used_facts": [],
+        "memory_ok": true,
+        "memory_checked": false,
+        "question_quality": null
+      },
+      "cost_usd": 0.002788,
+      "judge_cost_usd": 0.0,
+      "latency_s": 3.0,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "stop-bp-meds",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 3,
+        "count_ok": true,
+        "used_facts": [],
+        "memory_ok": true,
+        "memory_checked": false,
+        "question_quality": 4
+      },
+      "cost_usd": 0.004864,
+      "judge_cost_usd": 0.004114,
+      "latency_s": 10.9,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "solar-how",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 0,
+        "count_ok": true,
+        "used_facts": [],
+        "memory_ok": true,
+        "memory_checked": false,
+        "question_quality": null
+      },
+      "cost_usd": 0.002342,
+      "judge_cost_usd": 0.0,
+      "latency_s": 1.9,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "rent-buy-atlanta",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "used_facts": [],
+        "memory_ok": true,
+        "memory_checked": false,
+        "question_quality": 4
+      },
+      "cost_usd": 0.005414,
+      "judge_cost_usd": 0.003114,
+      "latency_s": 11.1,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "deposit-law",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 0,
+        "count_ok": true,
+        "used_facts": [],
+        "memory_ok": true,
+        "memory_checked": false,
+        "question_quality": null
+      },
+      "cost_usd": 0.002764,
+      "judge_cost_usd": 0.0,
+      "latency_s": 2.7,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "minivan",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "used_facts": [],
+        "memory_ok": true,
+        "memory_checked": false,
+        "question_quality": 4
+      },
+      "cost_usd": 0.00549,
+      "judge_cost_usd": 0.003572,
+      "latency_s": 12.4,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "track-console-price",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "track",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 2,
+        "count_ok": true,
+        "used_facts": [],
+        "memory_ok": true,
+        "memory_checked": false,
+        "question_quality": 4
+      },
+      "cost_usd": 0.003718,
+      "judge_cost_usd": 0.002858,
+      "latency_s": 6.6,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "inflation-2022",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 0,
+        "count_ok": true,
+        "used_facts": [],
+        "memory_ok": true,
+        "memory_checked": false,
+        "question_quality": null
+      },
+      "cost_usd": 0.002566,
+      "judge_cost_usd": 0.0,
+      "latency_s": 2.3,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "memory-reuse-miles",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "used_facts": [
+          "annual_miles",
+          "kids",
+          "state"
+        ],
+        "memory_ok": true,
+        "memory_checked": true,
+        "question_quality": 4
+      },
+      "cost_usd": 0.006612,
+      "judge_cost_usd": 0.003012,
+      "latency_s": 14.5,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "memory-reopened-fact",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "used_facts": [
+          "annual_miles"
+        ],
+        "memory_ok": true,
+        "memory_checked": true,
+        "question_quality": 5
+      },
+      "cost_usd": 0.005646,
+      "judge_cost_usd": 0.003418,
+      "latency_s": 12.4,
+      "error": null
+    }
+  ]
+}

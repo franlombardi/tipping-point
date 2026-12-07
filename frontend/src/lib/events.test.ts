@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { applyEvent, formatValue, initialRunState, totalSearches, type RunEvent, type RunState } from "./events";
+import { applyEvent, formatValue, initialRunState, isOfficial, totalSearches, type RunEvent, type RunState } from "./events";
 import { buildGraph } from "./graph";
 
 let seq = 0;
@@ -96,5 +96,31 @@ describe("buildGraph", () => {
     for (const e of edges) {
       expect(ids.has(e.source) && ids.has(e.target)).toBe(true);
     }
+  });
+});
+
+describe("phase 5", () => {
+  it("records the facts a run reused from memory", () => {
+    const fact = {
+      id: 1,
+      key: "annual_miles",
+      question: "Miles a year?",
+      answer: "12,000",
+      source_run_id: "r0",
+      created_at: "2026-12-01T00:00:00Z",
+      updated_at: "2026-12-01T00:00:00Z",
+    };
+    const state = fold([ev("run.started", { question: "Lease?" }), ev("memory.used", { facts: [fact] })]);
+    expect(state.remembered).toEqual([fact]);
+  });
+
+  it("marks government and university sources as official", () => {
+    expect(isOfficial("https://www.irs.gov/credits")).toBe(true);
+    expect(isOfficial("https://dor.georgia.gov/x")).toBe(true);
+    expect(isOfficial("https://www.gov.uk/vehicle-tax")).toBe(true);
+    expect(isOfficial("https://www.nhs.uk/medicines")).toBe(true);
+    expect(isOfficial("https://mit.edu/paper")).toBe(true);
+    expect(isOfficial("https://govdeals.com")).toBe(false);
+    expect(isOfficial("https://example.com/gov")).toBe(false);
   });
 });
