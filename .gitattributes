@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.ico binary
 share/fixtures.json linguist-generated=true
+*.bat text eol=crlf
+*.sh text eol=lf

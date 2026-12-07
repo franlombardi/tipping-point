@@ -35,7 +35,19 @@ docs/       Plain-language guide (how-it-works.md) and design decisions (adr/)
 
 ## Running locally
 
-You need Python 3.13 with [uv](https://docs.astral.sh/uv/), Node.js 24, and an Anthropic API key. An OpenAI key is optional (it enables the OpenAI and mixed choices).
+You need two free tools, [uv](https://docs.astral.sh/uv/) (runs the Python backend) and [Node.js](https://nodejs.org) LTS (runs the website), plus your own [Anthropic API key](https://console.anthropic.com). An OpenAI key is optional (it enables the OpenAI and mixed choices).
+
+Then start it with one command. The first run checks the tools, asks for your key, and installs everything; after that it just starts the app and opens http://localhost:3000.
+
+| System | How to start |
+|---|---|
+| Windows | Double-click `start.bat`. Close its two windows to stop. |
+| macOS or Linux | Run `./start.sh` in a terminal. Press Ctrl+C to stop. |
+
+Your key stays in `backend/.env`, which is gitignored and never leaves your machine. Each research run costs about $0.20 and each decision about $0.30 of API credit, with a hard cap per run (`RUN_BUDGET_USD`).
+
+<details>
+<summary>Manual setup (what the start files do)</summary>
 
 ```bash
 # 1. Backend (terminal 1)
@@ -46,9 +58,11 @@ uv run uvicorn app.main:app --port 8000
 
 # 2. Frontend (terminal 2)
 cd frontend
-npm install
+npm ci
 npm run dev                 # open http://localhost:3000
 ```
+
+</details>
 
 Tests (free, no API calls): `cd backend && uv run pytest` and `cd frontend && npm test`
 

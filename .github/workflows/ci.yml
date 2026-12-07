@@ -35,3 +35,25 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  start-script:
+    # Runs ./start.sh the way a new user would on Linux and checks both parts come up.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Placeholder key (the app starts but makes no model calls)
+        run: cp backend/.env.example backend/.env && sed -i 's/^ANTHROPIC_API_KEY=$/ANTHROPIC_API_KEY=placeholder/' backend/.env
+      - name: Start the app and wait for both parts
+        run: |
+          ./start.sh > start.log 2>&1 &
+          for i in $(seq 1 120); do
+            if curl -sf http://localhost:8000/health >/dev/null && curl -sf http://localhost:3000 >/dev/null; then
+              echo "Both parts are up"; exit 0
+            fi
+            sleep 2
+          done
+          cat start.log; exit 1
