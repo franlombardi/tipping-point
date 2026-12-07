@@ -34,7 +34,7 @@ docs/adr/   Design decisions and why they were made
 
 ## Running locally
 
-You need Python 3.13 with [uv](https://docs.astral.sh/uv/), Node.js 24, and an Anthropic API key.
+You need Python 3.13 with [uv](https://docs.astral.sh/uv/), Node.js 24, and an Anthropic API key. An OpenAI key is optional (it enables the OpenAI and mixed choices).
 
 ```bash
 # 1. Backend (terminal 1)
@@ -49,7 +49,9 @@ npm install
 npm run dev                 # open http://localhost:3000
 ```
 
-Tests (free, no API calls): `cd backend && uv run pytest`
+Tests (free, no API calls): `cd backend && uv run pytest` and `cd frontend && npm test`
+
+Evals (cost money, about $0.60, or $1.60 with `--full`): `cd backend && uv run python -m evals`
 
 ## How it works (so far)
 
@@ -82,6 +84,23 @@ flowchart TD
 - **The thinking map.** Every step is a typed event, saved to SQLite and streamed live to the browser. The map is drawn from those events, so any past run can be replayed step by step. Click a box to see its searches, findings, model, time and cost.
 - **Budget and failure rules.** Each run has a dollar cap. One researcher failing doesn't sink the run. A research run costs about $0.20, a decision run about $0.30.
 - **No model names in code.** Agents ask for a tier, and `backend/config/models.yaml` decides which model fills it.
+- **Claude, OpenAI, or both.** Each run can use Claude, OpenAI, or a mix (Claude researches and writes, an OpenAI model fact-checks and argues the other side), with three presets. The app shows an estimated cost for each choice.
+- **New models come in through evals.** `uv run python -m tools.check_models` flags newer or retiring models. A model is adopted only if it wins on the evals.
+
+## Evals
+
+About 40 hand-written cases test each agent with fixed inputs, plus live end-to-end runs. Code grades everything that has an exact answer; a fixed judge model grades the rest. First results on Claude (balanced preset):
+
+| What | Result |
+|---|---|
+| Modeler: right final answer from the same notes | 8/8 |
+| Fact-checker: planted wrong numbers caught | 8/8 (one hidden prompt injection ignored) |
+| Intake: right mode and sensitivity | 14/14 |
+| Planner: plans with no overlapping sub-questions | 5/6 |
+| End to end: invented citations | 0 |
+| End to end: cited claims backed by the quoted source text | 74% (judged strictly) |
+
+Full results, failed cases and history: [evals/RESULTS.md](evals/RESULTS.md). How the evals work: [ADR 0005](docs/adr/0005-evals-and-providers.md).
 
 Design decisions: [docs/adr](docs/adr).
 
