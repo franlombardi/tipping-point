@@ -127,6 +127,15 @@ FACT_CHECK = {
     ]
 }
 
+# A re-check: the updater reads today's price from the newly numbered source [S3].
+UPDATES = {
+    "updates": [
+        {"key": "purchase_price", "value": 30000, "source_ids": [3], "note": "Now $30,000."},
+        {"key": "sales_tax", "value": None, "source_ids": [], "note": "Not stated."},
+        {"key": "annual_miles", "value": 99999, "source_ids": [3], "note": "Not watched."},
+    ]
+}
+
 ADVOCACY = {
     "headline": "Leasing keeps you flexible.",
     "points": [{"text": "Battery tech improves fast.", "source_ids": [1, 42]}],
@@ -142,6 +151,7 @@ class FakeProvider:
         *,
         intake: dict[str, Any] | None = None,
         fail_research_on: tuple[str, ...] = (),
+        outputs: dict[str, dict[str, Any]] | None = None,
     ) -> None:
         self.outputs: dict[str, dict[str, Any]] = {
             "IntakeResult": intake if intake is not None else INTAKE_WITH_QUESTIONS,
@@ -150,6 +160,8 @@ class FakeProvider:
             "ModelDraft": MODEL_DRAFT,
             "FactCheck": FACT_CHECK,
             "Advocacy": ADVOCACY,
+            "Updates": UPDATES,
+            **(outputs or {}),
         }
         self.fail_research_on = fail_research_on
         self.structured_calls: list[dict[str, Any]] = []

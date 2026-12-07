@@ -32,6 +32,11 @@ class Settings(BaseSettings):
     # How long a run waits for answers to clarifying questions before going on.
     answer_timeout_s: float = 900
     database_path: Path = BACKEND_DIR / "data" / "decision_agent.db"
+    # Keep track: how often the scheduler looks for due re-checks, and a daily spending cap.
+    scheduler_enabled: bool = True
+    scheduler_poll_s: float = 300
+    recheck_daily_budget_usd: float = 0.50
+    recheck_max_searches: int = 2
 
 
 class Price(BaseModel):

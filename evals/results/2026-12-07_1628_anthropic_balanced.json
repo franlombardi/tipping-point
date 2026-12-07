@@ -1,0 +1,279 @@
+{
+  "started_at": "2026-12-07T16:28:43.533578Z",
+  "provider": "anthropic",
+  "preset": "balanced",
+  "models": {
+    "fast": "anthropic/claude-haiku-5-5",
+    "balanced": "anthropic/claude-sonnet-5-5",
+    "smart": "anthropic/claude-opus-5-5"
+  },
+  "judge": "anthropic/claude-sonnet-5-5",
+  "suites": [
+    "planner",
+    "modeler"
+  ],
+  "cases": [
+    {
+      "suite": "planner",
+      "id": "ev-georgia",
+      "passed": false,
+      "score": 0.5,
+      "details": {
+        "coverage": 1.0,
+        "overlap": true,
+        "sub_questions": 4,
+        "count_ok": true,
+        "judge_reason": "All three required topics are clearly covered. Lease terms are in sub-question 3, buying costs (loan costs, depreciation, resale) are also in 3, and incentives, taxes and fees are in 1 and 2. There is some overlap: sub-questions 1 and 2 both address Georgia taxes and sales tax treatment, including TAVT on buy versus lease, so two researchers would search for similar facts. Sub-question 4 also repeats depreciation and battery or warranty issues that sub-question 3 touches on, though from a risk angle."
+      },
+      "cost_usd": 0.007186,
+      "judge_cost_usd": 0.003986,
+      "latency_s": 7.6,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "refinance",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "coverage": 1.0,
+        "overlap": false,
+        "sub_questions": 4,
+        "count_ok": true,
+        "judge_reason": "Topic 1 is covered by sub-question 1 (current rates plus outlook). Topic 2 is covered by sub-question 2 (closing costs for a $310,000 refinance and no-closing-cost options). Topic 3 is covered by sub-question 3 (break-even calculation) and also touched by sub-question 4 (moving before break-even). Some minor overlap exists: sub-question 4 mentions resetting the loan term, which sub-question 3 also examines, but the angle differs (calculation vs. risk assessment), so two researchers would not mainly search for the same facts."
+      },
+      "cost_usd": 0.006634,
+      "judge_cost_usd": 0.003984,
+      "latency_s": 6.5,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "fed",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "coverage": 1.0,
+        "overlap": false,
+        "sub_questions": 4,
+        "count_ok": true,
+        "judge_reason": "Sub-question 1 covers the FOMC, its voting, and the federal funds target, as well as the dual mandate and the data the Fed watches. Sub-question 2 covers the implementation tools, including interest on reserves, the reverse repo rate, and the discount rate. It does not mention open market operations by name, but it clearly covers the tools topic. Sub-question 1 and sub-question 4 both touch on the FOMC, but 1 is about structure, process, and goals while 4 is about current rate levels, meeting dates, and projections. Sub-question 3 is about transmission to the economy. Each sub-question targets distinct facts, so there is no significant overlap."
+      },
+      "cost_usd": 0.005996,
+      "judge_cost_usd": 0.004234,
+      "latency_s": 6.2,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "job-offer",
+      "passed": false,
+      "score": 0.5,
+      "details": {
+        "coverage": 1.0,
+        "overlap": true,
+        "sub_questions": 3,
+        "count_ok": true,
+        "judge_reason": "Sub-question 1 covers cost of living and housing costs for both cities. Sub-question 2 covers state income tax differences, with Texas having none and Colorado a flat rate, plus take-home pay. Sub-question 3 covers risks such as layoffs, job market outlook, and career risks. There is some overlap between sub-questions 1 and 2, since both would research property taxes and housing costs for homeowners, and a researcher would look up home-ownership costs in both. Sub-question 3 also folds in moving costs and quality of life, which is broad but distinct. The overlap is moderate, not total, but it is enough that two researchers would partly search for the same facts."
+      },
+      "cost_usd": 0.006092,
+      "judge_cost_usd": 0.00422,
+      "latency_s": 7.3,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "solar",
+      "passed": false,
+      "score": 0.5,
+      "details": {
+        "coverage": 1.0,
+        "overlap": true,
+        "sub_questions": 3,
+        "count_ok": true,
+        "judge_reason": "Topic 1 (installation cost) is clearly covered by sub-question 1. Topic 2 (incentives, tax credits, net metering) is covered by sub-question 1 (federal credits, state incentives) and sub-question 2 (APS/SRP export compensation rules). Topic 3 (savings or payback) is covered by sub-question 2, which asks about typical annual savings; payback is only implied, not stated, but savings is clearly addressed. There is moderate overlap: sub-questions 1 and 2 both touch incentives and net metering/compensation, and sub-question 3 repeats leased-system financing details from sub-question 1 (lease/PPA), so researchers could look up the same facts."
+      },
+      "cost_usd": 0.005218,
+      "judge_cost_usd": 0.004202,
+      "latency_s": 7.7,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "inflation",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "coverage": 1.0,
+        "overlap": false,
+        "sub_questions": 3,
+        "count_ok": true,
+        "judge_reason": "Sub-question 2 clearly covers supply chain disruptions and energy shocks, and sub-question 1 clearly covers demand-side causes including stimulus, savings, and low interest rates. The sub-questions are distinct in scope: the first looks at demand drivers, the second at supply drivers, and the third at comparative estimates, monetary policy, and expectations. The third touches on demand versus supply, but it focuses on economists' relative-importance estimates and policy responses rather than re-researching the underlying causes, so the overlap is minor."
+      },
+      "cost_usd": 0.004942,
+      "judge_cost_usd": 0.00361,
+      "latency_s": 5.8,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "corolla-lease-buy",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "lease_vs_buy",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 1,
+        "winner_ok": true,
+        "winner_checked": true,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.034144,
+      "judge_cost_usd": 0.0,
+      "latency_s": 7.6,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "ev-short-lease",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "lease_vs_buy",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 0,
+        "winner_ok": true,
+        "winner_checked": true,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.032588,
+      "judge_cost_usd": 0.0,
+      "latency_s": 7.5,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "rent-buy-atlanta",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "rent_vs_buy",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 0,
+        "winner_ok": true,
+        "winner_checked": true,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.0345,
+      "judge_cost_usd": 0.0,
+      "latency_s": 7.0,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "refinance-long-stay",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "refinance",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 1,
+        "winner_ok": true,
+        "winner_checked": true,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.02408,
+      "judge_cost_usd": 0.0,
+      "latency_s": 4.4,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "refinance-short-stay",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "refinance",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 0,
+        "winner_ok": true,
+        "winner_checked": true,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.023952,
+      "judge_cost_usd": 0.0,
+      "latency_s": 3.3,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "job-offer-col",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "job_offer",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 0,
+        "winner_ok": true,
+        "winner_checked": true,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.031604,
+      "judge_cost_usd": 0.0,
+      "latency_s": 7.5,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "job-offer-equity",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "job_offer",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 0,
+        "winner_ok": true,
+        "winner_checked": true,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.030828,
+      "judge_cost_usd": 0.0,
+      "latency_s": 6.5,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "neighborhood-weighted",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "weighted",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 0,
+        "winner_ok": true,
+        "winner_checked": false,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.020992,
+      "judge_cost_usd": 0.0,
+      "latency_s": 3.7,
+      "error": null
+    }
+  ]
+}

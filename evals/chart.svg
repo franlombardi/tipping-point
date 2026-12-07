@@ -8,7 +8,7 @@
 <rect x="87.2" y="40.0" width="24.2" height="200.0" rx="2" fill="#d97706"><title>openai / balanced: 100%</title></rect>
 <rect x="114.4" y="54.3" width="24.2" height="185.7" rx="2" fill="#059669"><title>mixed / balanced: 93%</title></rect>
 <text x="100.8" y="258" text-anchor="middle" fill="#374151">Intake</text>
-<rect x="161.7" y="73.3" width="24.2" height="166.7" rx="2" fill="#2563eb"><title>anthropic / balanced: 83%</title></rect>
+<rect x="161.7" y="140.0" width="24.2" height="100.0" rx="2" fill="#2563eb"><title>anthropic / balanced: 50%</title></rect>
 <rect x="188.9" y="73.3" width="24.2" height="166.7" rx="2" fill="#d97706"><title>openai / balanced: 83%</title></rect>
 <rect x="216.1" y="73.3" width="24.2" height="166.7" rx="2" fill="#059669"><title>mixed / balanced: 83%</title></rect>
 <text x="202.5" y="258" text-anchor="middle" fill="#374151">Planner</text>

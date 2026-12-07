@@ -11,8 +11,17 @@ import NodeDetails from "@/components/NodeDetails";
 import ProfilePanel from "@/components/ProfilePanel";
 import RecentRuns, { type RunSummary } from "@/components/RecentRuns";
 import ThinkingMap from "@/components/ThinkingMap";
+import TrackPanel, { AlertBanner, KeepTrackButton } from "@/components/TrackPanel";
 import UnderstandView from "@/components/UnderstandView";
-import { EVENT_TYPES, applyEvent, initialRunState, totalSearches, type RunEvent, type RunState } from "@/lib/events";
+import {
+  EVENT_TYPES,
+  applyEvent,
+  initialRunState,
+  totalSearches,
+  type Alert,
+  type RunEvent,
+  type RunState,
+} from "@/lib/events";
 import { buildGraph } from "@/lib/graph";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -61,6 +70,8 @@ export default function Home() {
   const [selected, setSelected] = useState<string | null>(null);
   const [runs, setRuns] = useState<RunSummary[]>([]);
   const [setup, setSetup] = useState<Setup | null>(null);
+  const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [trackVersion, setTrackVersion] = useState(0);
   const sourceRef = useRef<EventSource | null>(null);
   const elapsed = useElapsed(state);
   // A replay never blocks starting a new run.
@@ -127,6 +138,21 @@ export default function Home() {
         message: err instanceof Error ? err.message : "Backend not reachable. Is it running on port 8000?",
       });
     }
+  }
+
+  /** Show a run on the map: live if it is still running, else replayed step by step. */
+  function openRun(runId: string, question: string, live: boolean) {
+    sourceRef.current?.close();
+    setSelected(null);
+    dispatch({ kind: "reset", question, replay: !live, runId });
+    openStream(runId, !live);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function markAlertsSeen() {
+    await fetch(`${API_URL}/alerts/seen`, { method: "POST" }).catch(() => null);
+    setAlerts([]);
+    setTrackVersion((v) => v + 1);
   }
 
   function replay(run: RunSummary) {
@@ -208,6 +234,8 @@ export default function Home() {
         </div>
       </form>
 
+      <AlertBanner alerts={alerts} onSeen={() => void markAlertsSeen()} />
+
       {state.status !== "idle" && (
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Metric label="Time" value={`${elapsed.toFixed(0)}s`} />
@@ -267,7 +295,38 @@ export default function Home() {
         </aside>
       </div>
 
+      {state.recheck && (
+        <section
+          className={`rounded-xl border p-4 text-sm ${
+            state.recheck.alert
+              ? "border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/50"
+              : "border-zinc-200 dark:border-zinc-800"
+          }`}
+        >
+          <h2 className="mb-1 font-medium">{state.recheck.alert ? "Alert: re-check result" : "Re-check result"}</h2>
+          <p>{state.recheck.message}</p>
+        </section>
+      )}
+      {state.watchCreated && (
+        <p className="rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+          {state.watchCreated.watch_id
+            ? `Saved to Keep track. First re-check on ${new Date(state.watchCreated.next_check_at ?? "").toLocaleDateString("en-US", { month: "short", day: "numeric" })}.`
+            : `Not saved to Keep track: ${state.watchCreated.reason}`}
+        </p>
+      )}
       {state.decision && <DecisionView key={state.runId} decision={state.decision} checks={state.checks} />}
+      {state.decision &&
+        state.status === "finished" &&
+        state.runId &&
+        state.recheckOf === null &&
+        !state.watchCreated && (
+          <KeepTrackButton
+            key={state.runId}
+            apiUrl={API_URL}
+            runId={state.runId}
+            onSaved={() => setTrackVersion((v) => v + 1)}
+          />
+        )}
       {state.advocate && state.decision && <AdvocateCard advocate={state.advocate} sources={state.decision.sources} />}
       {state.answer &&
         (state.intake?.mode === "understand" ? (
@@ -275,6 +334,15 @@ export default function Home() {
         ) : (
           <AnswerView final={state.answer} kind={sensitiveKind} />
         ))}
+
+      <TrackPanel
+        apiUrl={API_URL}
+        refreshKey={`${finished}-${trackVersion}`}
+        busy={busy}
+        onCheckStarted={(runId, q) => openRun(runId, q, true)}
+        onOpenRun={(runId) => openRun(runId, "", false)}
+        onAlerts={setAlerts}
+      />
     </main>
   );
 }

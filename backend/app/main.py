@@ -1,9 +1,11 @@
-"""FastAPI entry point: start runs, answer clarifying questions, stream and replay events."""
+"""FastAPI entry point: runs, clarifying answers, live and replayed events, profile memory,
+and Keep track (saved decisions, re-checks and alerts)."""
 
 import asyncio
 import json
 from collections.abc import AsyncIterator
-from datetime import UTC, datetime
+from contextlib import asynccontextmanager
+from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from typing import Annotated
 
@@ -12,8 +14,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 from sse_starlette.sse import EventSourceResponse
 
+from app.agents.writer import SourceRef
 from app.config import get_models_config, get_settings
-from app.db import Database, as_utc, make_engine
+from app.db import CheckRow, Database, WatchRow, as_utc, make_engine
 from app.engine.analysis import analyze
 from app.engine.spec import Analysis, DecisionSpec
 from app.engine.templates import TEMPLATES
@@ -21,8 +24,29 @@ from app.estimate import ProviderOption, options
 from app.orchestrator import execute_run
 from app.providers.factory import ProviderFactory, ProviderUnavailable, make_factory
 from app.runs import RunEvent, RunStore
+from app.scheduler import AlreadyChecking, Tracker
+from app.tracking import (
+    SCHEDULES,
+    NotWatchable,
+    default_threshold,
+    is_money,
+    new_watch,
+    winner_name,
+)
 
-app = FastAPI(title="Decision Agent API", version="0.5.0")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Start the Keep track scheduler with the server, stop it with the server."""
+    task = None
+    if get_settings().scheduler_enabled:
+        task = asyncio.create_task(get_tracker().loop())
+    yield
+    if task is not None:
+        task.cancel()
+
+
+app = FastAPI(title="Decision Agent API", version="0.6.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -51,8 +75,14 @@ def get_provider() -> ProviderFactory:
     return make_factory(get_settings(), get_models_config())
 
 
+@lru_cache
+def get_tracker() -> Tracker:
+    return Tracker(get_run_store(), get_provider(), get_models_config(), get_settings())
+
+
 StoreDep = Annotated[RunStore, Depends(get_run_store)]
 FactoryDep = Annotated[ProviderFactory, Depends(get_provider)]
+TrackerDep = Annotated[Tracker, Depends(get_tracker)]
 
 
 class RunRequest(BaseModel):
@@ -241,3 +271,228 @@ async def stream_run_events(
             yield sse(event)
 
     return EventSourceResponse(stored_events())
+
+
+# Keep track ------------------------------------------------------------------------
+
+
+class CheckOut(BaseModel):
+    id: int
+    watch_id: int
+    run_id: str | None
+    checked_at: datetime
+    changes: list[dict[str, object]]
+    winner: str | None
+    margin: float
+    flipped: bool
+    alert: bool
+    message: str
+    seen: bool
+    cost_usd: float
+    error: str | None
+
+    @classmethod
+    def of(cls, row: CheckRow) -> "CheckOut":
+        data = row.model_dump()
+        data["changes"] = json.loads(row.changes)
+        data["checked_at"] = as_utc(row.checked_at)
+        return cls.model_validate(data)
+
+
+class WatchOut(BaseModel):
+    id: int
+    run_id: str
+    question: str
+    title: str
+    winner: str | None
+    margin: float
+    money: bool
+    threshold: float
+    every_days: int
+    active: bool
+    created_at: datetime
+    next_check_at: datetime
+    last_checked_at: datetime | None
+    watched: list[dict[str, object]]  # the inputs each re-check researches, with values
+    spec: DecisionSpec
+    sources: list[SourceRef]
+    checks: list[CheckOut]
+
+    @classmethod
+    def of(cls, row: WatchRow, checks: list[CheckRow]) -> "WatchOut":
+        spec = DecisionSpec.model_validate_json(row.spec)
+        keys = json.loads(row.keys)
+        watched = [
+            {"key": v.key, "label": v.label, "unit": v.unit, "value": v.value}
+            for v in spec.variables
+            if v.key in keys
+        ]
+        return cls(
+            id=row.id or 0,
+            run_id=row.run_id,
+            question=row.question,
+            title=row.title,
+            winner=row.winner,
+            margin=row.margin,
+            money=row.money,
+            threshold=row.threshold,
+            every_days=row.every_days,
+            active=row.active,
+            created_at=as_utc(row.created_at),
+            next_check_at=as_utc(row.next_check_at),
+            last_checked_at=as_utc(row.last_checked_at) if row.last_checked_at else None,
+            watched=watched,
+            spec=spec,
+            sources=[SourceRef.model_validate(x) for x in json.loads(row.sources)],
+            checks=[CheckOut.of(c) for c in checks],
+        )
+
+
+class WatchRequest(BaseModel):
+    run_id: str = Field(max_length=40)
+    # The decision as it stands on screen (after moving sliders). Default: as the run built it.
+    spec: DecisionSpec | None = None
+    every_days: int = 7
+
+
+class WatchUpdate(BaseModel):
+    every_days: int | None = None
+    active: bool | None = None
+    threshold: float | None = Field(default=None, ge=0)
+
+
+class ValuesUpdate(BaseModel):
+    values: dict[str, float] = Field(max_length=30)
+
+
+def _watch_out(store: RunStore, row: WatchRow) -> WatchOut:
+    return WatchOut.of(row, store.db.list_checks(row.id or 0, limit=10))
+
+
+def _get_watch(store: RunStore, watch_id: int) -> WatchRow:
+    row = store.db.get_watch(watch_id)
+    if row is None:
+        raise HTTPException(404, "Saved decision not found")
+    return row
+
+
+def _check_schedule(every_days: int) -> None:
+    if every_days not in SCHEDULES:
+        raise HTTPException(422, f"every_days must be one of {list(SCHEDULES)}")
+
+
+@app.get("/watches")
+def list_watches(store: StoreDep) -> list[WatchOut]:
+    return [_watch_out(store, w) for w in store.db.list_watches()]
+
+
+@app.post("/watches", status_code=201)
+def watch_decision(request: WatchRequest, store: StoreDep) -> WatchOut:
+    """Keep track of a finished decision run."""
+    _check_schedule(request.every_days)
+    events = store.stored_events(request.run_id)
+    if events is None:
+        raise HTTPException(404, "Run not found")
+    if store.db.watch_for_run(request.run_id) is not None:
+        raise HTTPException(409, "You are already keeping track of this decision")
+    decision = next((e for e in reversed(events) if e.type == "decision.ready"), None)
+    if decision is None:
+        raise HTTPException(422, "Only decisions with a model can be kept track of")
+    started = next(e for e in events if e.type == "run.started")
+    spec = request.spec or DecisionSpec.model_validate(decision.data["spec"])
+    original = DecisionSpec.model_validate(decision.data["spec"])
+    if spec.template != original.template or {v.key for v in spec.variables} != {
+        v.key for v in original.variables
+    }:
+        raise HTTPException(422, "The decision model doesn't match this run")
+    try:
+        row = new_watch(
+            run_id=request.run_id,
+            question=str(started.data.get("question", "")),
+            spec=spec,
+            sources=[SourceRef.model_validate(x) for x in decision.data.get("sources", [])],
+            setup={
+                "provider": str(started.data.get("provider", "")),
+                "preset": str(started.data.get("preset", "")),
+            },
+            now=datetime.now(UTC),
+            every_days=request.every_days,
+        )
+    except NotWatchable as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return _watch_out(store, store.db.add_watch(row))
+
+
+@app.patch("/watches/{watch_id}")
+def update_watch(watch_id: int, request: WatchUpdate, store: StoreDep) -> WatchOut:
+    row = _get_watch(store, watch_id)
+    if request.every_days is not None:
+        _check_schedule(request.every_days)
+        row.every_days = request.every_days
+        row.next_check_at = (row.last_checked_at or row.created_at) + timedelta(
+            days=request.every_days
+        )
+    if request.active is not None:
+        row.active = request.active
+    if request.threshold is not None:
+        row.threshold = request.threshold
+    return _watch_out(store, store.db.save_watch(row))
+
+
+@app.put("/watches/{watch_id}/values")
+def set_watch_values(watch_id: int, request: ValuesUpdate, store: StoreDep) -> WatchOut:
+    """Correct the saved figures by hand. The saved answer is recomputed by the engine,
+    so the next re-check compares against what you entered."""
+    row = _get_watch(store, watch_id)
+    spec = DecisionSpec.model_validate_json(row.spec)
+    by_key = {v.key: v for v in spec.variables}
+    unknown = set(request.values) - set(by_key)
+    if unknown:
+        raise HTTPException(422, f"Unknown inputs: {sorted(unknown)}")
+    for key, value in request.values.items():
+        var = by_key[key]
+        var.value = value
+        var.min, var.max = min(var.min, value), max(var.max, value)
+        var.confidence = "user"  # the note stays: it says what the number covers
+    ev = analyze(spec).evaluation
+    row.spec = spec.model_dump_json()
+    row.winner, row.margin = winner_name(spec, ev), ev.margin
+    row.threshold = default_threshold(ev.margin, is_money(spec))
+    return _watch_out(store, store.db.save_watch(row))
+
+
+@app.delete("/watches/{watch_id}", status_code=204)
+def stop_watching(watch_id: int, store: StoreDep) -> None:
+    if not store.db.delete_watch(watch_id):
+        raise HTTPException(404, "Saved decision not found")
+
+
+@app.post("/watches/{watch_id}/check", status_code=202)
+async def check_now(watch_id: int, store: StoreDep, tracker: TrackerDep) -> RunCreated:
+    """Re-check now. Returns the run id, so the re-check can be watched on the map."""
+    row = _get_watch(store, watch_id)
+    try:
+        run = tracker.start_check(row)
+    except AlreadyChecking as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except ProviderUnavailable as exc:
+        raise HTTPException(503, str(exc)) from exc
+    return RunCreated(run_id=run.id)
+
+
+class AlertOut(CheckOut):
+    title: str
+
+
+@app.get("/alerts")
+def unseen_alerts(store: StoreDep) -> list[AlertOut]:
+    titles = {w.id: w.title for w in store.db.list_watches()}
+    return [
+        AlertOut(**CheckOut.of(c).model_dump(), title=titles.get(c.watch_id, ""))
+        for c in store.db.unseen_alerts()
+    ]
+
+
+@app.post("/alerts/seen")
+def mark_alerts_seen(store: StoreDep) -> dict[str, int]:
+    return {"seen": store.db.mark_alerts_seen()}

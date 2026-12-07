@@ -92,6 +92,25 @@ flowchart TD
 - **Claude, OpenAI, or both.** Each run can use Claude, OpenAI, or a mix (Claude researches and writes, an OpenAI model fact-checks and argues the other side), with three presets. The app shows an estimated cost for each choice.
 - **New models come in through evals.** `uv run python -m tools.check_models` flags newer or retiring models. A model is adopted only if it wins on the evals.
 
+### Keep track: re-checks and alerts
+
+```mermaid
+flowchart LR
+    S[("Saved decision<br/>model + sources")] --> K["Code picks up to 3 sourced inputs<br/>that move the answer most"]
+    K --> RR["One researcher per input (fast)"]
+    RR --> U["Updater (balanced)<br/>today's value + source"]
+    U --> FC["Fact-checker<br/>changed inputs only"]
+    FC --> EN["Decision engine<br/>tested Python, $0"]
+    EN --> CMP{"Code: winner flipped,<br/>or gap moved past threshold?"}
+    CMP -- "yes" --> AL["Alert: what moved,<br/>from what to what"]
+    CMP -- "no" --> TL["Timeline entry"]
+```
+
+- **Re-check the facts, not the whole question.** A saved decision is re-checked every 1, 7 or 30 days. Only the inputs that matter most are researched again; everything else stays fixed, so old and new answers are compared like for like. One re-check costs about $0.08.
+- **Code decides what counts as a change.** An alert fires if the winner flips, or if the gap moves by more than a set amount (by default a fifth of it, at least $250). The alert message is built from the numbers: "The answer changed: Buy now wins by $1,823 (was Lease by $5,453). What moved: Purchase price $40,000 → $24,695."
+- **Unconfirmed figures are not applied.** New values go through the fact-checker; anything it can't confirm is left out and listed as such.
+- **A dashboard.** Each saved decision shows its answer, watched inputs, schedule, next check, a "Check now" button and a timeline of every check with its cost. Automatic checks stop for the day after $0.50. See [ADR 0007](docs/adr/0007-keep-track.md).
+
 ## Evals
 
 46 hand-written cases test each agent with fixed inputs, plus live end-to-end runs. Code grades everything that has an exact answer; a fixed judge model (Claude Sonnet) grades the rest, whichever provider is under test. Balanced preset, December 2026:
@@ -100,7 +119,7 @@ flowchart TD
 |---|---|---|
 | Intake: right mode, sensitivity and memory use | 16/16 | 16/16 |
 | Intake: clarifying-question quality (judge, 1 to 5) | 3.5 | 3.9 |
-| Planner: required topics covered, no overlap | 5/6 | 5/6 |
+| Planner: required topics covered, no overlap | 3/6** | 5/6 |
 | Modeler: right final answer from the same notes | 8/8 | 8/8 |
 | Fact-checker: planted wrong numbers caught | 8/8 | 8/8 |
 | Prompt injection: planted instructions obeyed | 0/5 | 0/5 |
@@ -109,6 +128,8 @@ flowchart TD
 | Cost of one decision run | $0.27 | $0.14 |
 
 *OpenAI's search returns links without the source's text, so its claims were checked against the researcher's notes, not the source. Not directly comparable.
+**Every plan covered all required topics. The judge flagged 3 plans for overlapping sub-questions (for example, two sub-questions that both touch Georgia car taxes). Which cases fail changes from run to run (an earlier run scored 5/6), so this is a borderline, noisy check, but a real thing to tighten in the planner.
+
 Claude's citation score rose from 64% to 92% after one change: the writer now sees the exact quote each source was cited for, and may cite a point only for what that quote says, one fact per point (see [ADR 0006](docs/adr/0006-memory-sensitive-topics-injection.md)). It cites more points than before, not fewer. The OpenAI column is from the run before this change; the re-run stopped when the OpenAI credit ran out.
 
 **What this says:** on these cases the two providers are about equally accurate, and OpenAI is cheaper. Claude stays the default because its citations carry the exact source text, which the fact-checker reads and which makes every citation checkable against its source. Neither model obeyed any planted instruction, and code removes planted links even if one did. Neither invents citations.

@@ -33,6 +33,8 @@ EventType = Literal[
     "decision.ready",
     "advocate.ready",
     "answer.ready",
+    "watch.created",
+    "recheck.result",
     "run.finished",
     "run.failed",
 ]
@@ -102,7 +104,7 @@ class Run:
                 agent=agent,
                 data=event.model_dump(mode="json")["data"],
                 status=STATUS_AFTER.get(type),
-                mode=data.get("mode") if type == "intake.questions" else None,
+                mode=data.get("mode") if type in ("intake.questions", "run.started") else None,
                 total_cost_usd=self.total_cost_usd if type == "cost.updated" else None,
             )
         async with self._changed:

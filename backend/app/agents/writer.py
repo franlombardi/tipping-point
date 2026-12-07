@@ -68,8 +68,12 @@ class FinalAnswer(BaseModel):
     inform_only: bool = False
 
 
-def build_notes(findings: list[tuple[str, ResearchResult]]) -> tuple[str, list[SourceRef]]:
-    """Number every cited source across researchers and tag the notes with [S#]."""
+def build_notes(
+    findings: list[tuple[str, ResearchResult]], first_id: int = 1
+) -> tuple[str, list[SourceRef]]:
+    """Number every cited source across researchers and tag the notes with [S#].
+
+    first_id lets a re-check number new sources after the ones a saved decision already uses."""
     registry: dict[str, SourceRef] = {}
     sections: list[str] = []
     for sub_question, result in findings:
@@ -81,7 +85,7 @@ def build_notes(findings: list[tuple[str, ResearchResult]]) -> tuple[str, list[S
                 ref = registry.get(c.url)
                 if ref is None:
                     ref = SourceRef(
-                        id=len(registry) + 1,
+                        id=first_id + len(registry),
                         url=c.url,
                         title=c.title,
                         page_age=page_age.get(c.url),

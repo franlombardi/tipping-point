@@ -4,14 +4,16 @@
     -> researchers in parallel -> ...
         understand mode:            writer
         decide, health or legal:    writer in "inform, don't decide" mode
-        decide mode:                modeler -> fact-checker -> decision engine (code)
+        decide or track mode:       modeler -> fact-checker -> decision engine (code)
                                     -> devil's advocate and writer in parallel
+        track mode:                 ...then the decision is saved as a watch (app/tracking.py)
 
 The model decides what to search and what to write. This code decides the order,
 the parallelism, the budget checks and what happens on failure.
 """
 
 import asyncio
+import json
 import logging
 from datetime import UTC, datetime
 
@@ -25,9 +27,11 @@ from app.agents.writer import SourceRef, build_notes, run_writer
 from app.config import ModelsConfig, Settings
 from app.db import Database, ProfileFact
 from app.engine.analysis import analyze
+from app.engine.spec import DecisionSpec
 from app.engine.summary import describe
 from app.providers.base import Provider, ResearchResult
 from app.runs import Run
+from app.tracking import NotWatchable, new_watch
 
 logger = logging.getLogger("decision_agent")
 
@@ -146,8 +150,9 @@ async def execute_run(
 
         notes, sources = build_notes(findings)
         run.check_budget()
-        if intake.mode == "decide" and not inform_only(intake):
-            await decide(
+        # Keep track questions build the same decision model, then save it as a watch.
+        if intake.mode in ("decide", "track") and not inform_only(intake):
+            spec = await decide(
                 run,
                 context=context,
                 notes=notes,
@@ -156,6 +161,8 @@ async def execute_run(
                 models=models,
                 sensitive=intake.sensitive,
             )
+            if intake.mode == "track" and memory is not None:
+                await start_watching(run, memory, spec, sources, setup or {})
         else:
             await run_writer(
                 run,
@@ -192,7 +199,7 @@ async def decide(
     provider: Provider,
     models: ModelsConfig,
     sensitive: bool = False,
-) -> None:
+) -> DecisionSpec:
     """Build the decision model, check its numbers, compute it, then argue and explain."""
     spec = await run_modeler(
         run, context=context, notes=notes, sources=sources, provider=provider, models=models
@@ -253,3 +260,31 @@ async def decide(
         )
     if isinstance(writer, BaseException):
         raise writer
+    return spec
+
+
+async def start_watching(
+    run: Run, db: Database, spec: DecisionSpec, sources: list[SourceRef], setup: dict[str, str]
+) -> None:
+    """Save the decision as a watch. If nothing in it can be re-checked, say so and go on."""
+    try:
+        watch = db.add_watch(
+            new_watch(
+                run_id=run.id,
+                question=run.question,
+                spec=spec,
+                sources=sources,
+                setup=setup,
+                now=datetime.now(UTC),
+            )
+        )
+    except NotWatchable as exc:
+        await run.emit("watch.created", watch_id=None, reason=str(exc))
+        return
+    await run.emit(
+        "watch.created",
+        watch_id=watch.id,
+        every_days=watch.every_days,
+        next_check_at=watch.next_check_at.isoformat(),
+        keys=json.loads(watch.keys),
+    )

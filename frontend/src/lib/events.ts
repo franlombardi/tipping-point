@@ -21,6 +21,8 @@ export const EVENT_TYPES = [
   "decision.ready",
   "advocate.ready",
   "answer.ready",
+  "watch.created",
+  "recheck.result",
   "run.finished",
   "run.failed",
 ] as const;
@@ -85,6 +87,53 @@ export type FinalAnswer = {
   unquoted_figures?: number;
   inform_only?: boolean;
 };
+
+// Keep track (mirrors backend/app/main.py WatchOut, CheckOut and app/tracking.py Outcome).
+export type Change = { key: string; label: string; unit: Unit; before: number; after: number };
+export type Check = {
+  id: number;
+  watch_id: number;
+  run_id: string | null;
+  checked_at: string;
+  changes: Change[];
+  winner: string | null;
+  margin: number;
+  flipped: boolean;
+  alert: boolean;
+  message: string;
+  seen: boolean;
+  cost_usd: number;
+  error: string | null;
+};
+export type Alert = Check & { title: string };
+export type Watch = {
+  id: number;
+  run_id: string;
+  question: string;
+  title: string;
+  winner: string | null;
+  margin: number;
+  money: boolean;
+  threshold: number;
+  every_days: number;
+  active: boolean;
+  created_at: string;
+  next_check_at: string;
+  last_checked_at: string | null;
+  watched: { key: string; label: string; unit: Unit; value: number }[];
+  checks: Check[];
+};
+export type RecheckResult = {
+  watch_id: number;
+  changes: Change[];
+  unconfirmed: string[];
+  old_winner: string | null;
+  new_winner: string | null;
+  flipped: boolean;
+  alert: boolean;
+  message: string;
+};
+export type WatchCreated = { watch_id: number | null; next_check_at?: string; reason?: string };
 
 // Decision engine (mirrors backend/app/engine/spec.py).
 export type Unit =
@@ -190,6 +239,9 @@ export type RunState = {
   answers: Record<string, string> | null;
   answersSkipped: boolean;
   remembered: ProfileFact[];
+  recheckOf: number | null; // set when this run re-checks a saved decision
+  recheck: RecheckResult | null;
+  watchCreated: WatchCreated | null;
   plan: SubQuestion[];
   answer: FinalAnswer | null;
   decision: Decision | null;
@@ -212,6 +264,9 @@ export const initialRunState: RunState = {
   answers: null,
   answersSkipped: false,
   remembered: [],
+  recheckOf: null,
+  recheck: null,
+  watchCreated: null,
   plan: [],
   answer: null,
   decision: null,
@@ -236,7 +291,13 @@ export function applyEvent(prev: RunState, event: RunEvent): RunState {
 
   switch (event.type) {
     case "run.started":
-      return { ...state, status: "running", startedAt: ts, question: String(d.question ?? state.question) };
+      return {
+        ...state,
+        status: "running",
+        startedAt: ts,
+        question: String(d.question ?? state.question),
+        recheckOf: d.mode === "recheck" ? Number(d.watch_id) : null,
+      };
     case "agent.started":
       return {
         ...state,
@@ -315,6 +376,10 @@ export function applyEvent(prev: RunState, event: RunEvent): RunState {
       return { ...state, advocate: d as unknown as Advocate };
     case "answer.ready":
       return { ...state, answer: d as unknown as FinalAnswer };
+    case "watch.created":
+      return { ...state, watchCreated: d as unknown as WatchCreated };
+    case "recheck.result":
+      return { ...state, recheck: d as unknown as RecheckResult };
     case "run.finished":
       return { ...state, status: "finished", finishedAt: ts, costUsd: Number(d.total_cost_usd ?? state.costUsd) };
     case "run.failed":

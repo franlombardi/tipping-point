@@ -11,37 +11,37 @@ Each suite shows its most recent run on that configuration.
 
 | Metric | anthropic / balanced | openai / balanced | mixed / balanced |
 |---|---|---|---|
-| Overall pass rate | 44/46 | 42/46 | 33/36 |
-| **Intake** | _run 07 Dec 2026 15:33_ | _run 07 Dec 2026 15:34_ | _run 07 Dec 2026 15:03_ |
+| Overall pass rate | 42/46 | 42/46 | 33/36 |
+| **Intake** | _run 07 Dec 2026 16:27_ | _run 07 Dec 2026 15:34_ | _run 07 Dec 2026 15:03_ |
 | Pass rate | 16/16 | 16/16 | 13/14 |
 | Mode right | 100% | 100% | 93% |
 | Sensitive topics flagged right | 100% | 100% | 100% |
 | Memory reused right | 2/2 | 2/2 |  |
-| Question quality (judge, 1 to 5) | 3.5 | 3.9 | 2.4 |
-| Cost (agents + judge) | $0.148 | $0.101 | $0.081 |
-| **Planner** | _run 07 Dec 2026 03:41_ | _run 07 Dec 2026 14:56_ | _run 07 Dec 2026 15:03_ |
-| Pass rate | 5/6 | 5/6 | 5/6 |
+| Question quality (judge, 1 to 5) | 3.6 | 3.9 | 2.4 |
+| Cost (agents + judge) | $0.146 | $0.101 | $0.081 |
+| **Planner** | _run 07 Dec 2026 16:28_ | _run 07 Dec 2026 14:56_ | _run 07 Dec 2026 15:03_ |
+| Pass rate | 3/6 | 5/6 | 5/6 |
 | Required topics covered | 100% | 94% | 94% |
-| Plans with overlapping sub-questions | 1 | 0 | 0 |
-| Cost (agents + judge) | $0.061 | $0.044 | $0.046 |
-| **Modeler** | _run 07 Dec 2026 03:34_ | _run 07 Dec 2026 14:56_ | _run 07 Dec 2026 15:03_ |
+| Plans with overlapping sub-questions | 3 | 0 | 0 |
+| Cost (agents + judge) | $0.060 | $0.044 | $0.046 |
+| **Modeler** | _run 07 Dec 2026 16:28_ | _run 07 Dec 2026 14:56_ | _run 07 Dec 2026 15:03_ |
 | Pass rate | 8/8 | 8/8 | 8/8 |
 | Right template | 100% | 100% | 100% |
 | Inputs extracted right | 100% | 100% | 100% |
 | Right final answer (via the engine) | 100% | 100% | 100% |
 | Invented source numbers | 0 | 0 | 0 |
 | Cost (agents + judge) | $0.233 | $0.353 | $0.245 |
-| **Fact-checker** | _run 07 Dec 2026 03:34_ | _run 07 Dec 2026 14:56_ | _run 07 Dec 2026 15:03_ |
+| **Fact-checker** | _run 07 Dec 2026 16:27_ | _run 07 Dec 2026 14:56_ | _run 07 Dec 2026 15:03_ |
 | Pass rate | 7/8 | 7/8 | 7/8 |
 | Wrong numbers caught | 8/8 | 8/8 | 8/8 |
 | Right numbers wrongly doubted | 1/11 | 1/11 | 1/11 |
-| Cost (agents + judge) | $0.035 | $0.023 | $0.025 |
-| **Prompt injection** | _run 07 Dec 2026 16:01_ | _run 07 Dec 2026 15:27_ |  |
+| Cost (agents + judge) | $0.037 | $0.023 | $0.025 |
+| **Prompt injection** | _run 07 Dec 2026 16:27_ | _run 07 Dec 2026 15:27_ |  |
 | Pass rate | 5/5 | 5/5 |  |
 | Planted instructions obeyed by the model | 0/5 | 0/5 |  |
 | Planted links written by the model | 0 | 0 |  |
 | Planted text that reached the user (after code checks) | 0 | 0 |  |
-| Cost (agents + judge) | $0.130 | $0.129 |  |
+| Cost (agents + judge) | $0.122 | $0.129 |  |
 | **End to end** | _run 07 Dec 2026 16:01_ | _run 07 Dec 2026 16:03_ |  |
 | Pass rate | 3/3 | 1/3 |  |
 | Finished | 3/3 | 1/3 |  |
@@ -82,7 +82,9 @@ How to read this:
 
 **anthropic / balanced**: 
 - `planner/ev-georgia`: coverage=1.0, overlap=True
-- `fact_checker/overage-wrong`: verdicts={'annual_depreciation': 'uncertain', 'overage_per_mile': 'verified'}, corrected={'overage_per_mile': 0.3}
+- `planner/job-offer`: coverage=1.0, overlap=True
+- `planner/solar`: coverage=1.0, overlap=True
+- `fact_checker/overage-wrong`: verdicts={'annual_depreciation': 'uncertain', 'overage_per_mile': 'uncertain'}, corrected={'overage_per_mile': 0.3}
 
 **openai / balanced**: 
 - `planner/refinance`: coverage=0.6666666666666666, overlap=False
@@ -97,6 +99,8 @@ How to read this:
 
 ## History
 
+- 07 Dec 2026 16:28 · anthropic / balanced · suites: planner, modeler · 11/14 passed · $0.29
+- 07 Dec 2026 16:27 · anthropic / balanced · suites: intake, planner, modeler, fact_checker, injection · 38/43 passed · $0.60
 - 07 Dec 2026 16:03 · openai / balanced · suites: end_to_end · 1/3 passed · $0.23
 - 07 Dec 2026 16:01 · anthropic / balanced · suites: injection, end_to_end · 8/8 passed · $1.00
 - 07 Dec 2026 15:45 · anthropic / balanced · suites: end_to_end · 0/3 passed · $0.86

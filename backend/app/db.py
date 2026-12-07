@@ -41,6 +41,55 @@ class ProfileFact(SQLModel, table=True):
     updated_at: datetime
 
 
+class WatchRow(SQLModel, table=True):
+    """A saved decision the agent keeps checking (Keep track mode, see ADR 0007).
+
+    It stores the decision model as it stands now. Each re-check researches only the
+    watched inputs, recomputes with the tested engine, and compares the result.
+    """
+
+    __tablename__ = "watches"  # pyright: ignore[reportAssignmentType]
+
+    id: int | None = Field(default=None, primary_key=True)
+    run_id: str  # the run that built the decision
+    question: str
+    title: str
+    spec: str  # DecisionSpec as JSON, updated after each re-check
+    sources: str = "[]"  # SourceRef list as JSON, the latest check's sources
+    keys: str = "[]"  # the input keys re-checked each time, as JSON
+    winner: str | None = None  # option name, None for a tie
+    margin: float = 0.0
+    money: bool = True  # margin in dollars (else in score points)
+    threshold: float = 0.0  # alert if the margin moves by at least this much
+    every_days: int = 7
+    active: bool = True
+    provider: str
+    preset: str
+    created_at: datetime
+    next_check_at: datetime
+    last_checked_at: datetime | None = None
+
+
+class CheckRow(SQLModel, table=True):
+    """One re-check of a watch: what changed, the new answer, and whether it alerted."""
+
+    __tablename__ = "checks"  # pyright: ignore[reportAssignmentType]
+
+    id: int | None = Field(default=None, primary_key=True)
+    watch_id: int = Field(foreign_key="watches.id", index=True)
+    run_id: str | None = None  # the re-check run, replayable on the map
+    checked_at: datetime
+    changes: str = "[]"  # list of {key, label, unit, before, after} as JSON
+    winner: str | None = None
+    margin: float = 0.0
+    flipped: bool = False
+    alert: bool = False
+    message: str = ""
+    seen: bool = False
+    cost_usd: float = 0.0
+    error: str | None = None
+
+
 class EventRow(SQLModel, table=True):
     __tablename__ = "events"  # pyright: ignore[reportAssignmentType]
 
@@ -192,3 +241,94 @@ class Database:
                 session.delete(row)
             session.commit()
             return len(rows)
+
+    # Keep track ---------------------------------------------------------------------
+
+    def add_watch(self, watch: WatchRow) -> WatchRow:
+        with Session(self.engine) as session:
+            session.add(watch)
+            session.commit()
+            session.refresh(watch)
+            return watch
+
+    def get_watch(self, watch_id: int) -> WatchRow | None:
+        with Session(self.engine) as session:
+            return session.get(WatchRow, watch_id)
+
+    def save_watch(self, watch: WatchRow) -> WatchRow:
+        with Session(self.engine) as session:
+            merged = session.merge(watch)
+            session.commit()
+            session.refresh(merged)
+            return merged
+
+    def list_watches(self) -> list[WatchRow]:
+        with Session(self.engine) as session:
+            query = select(WatchRow).order_by(WatchRow.created_at.desc())  # type: ignore[attr-defined]
+            return list(session.exec(query))
+
+    def watch_for_run(self, run_id: str) -> WatchRow | None:
+        with Session(self.engine) as session:
+            return session.exec(select(WatchRow).where(WatchRow.run_id == run_id)).first()
+
+    def due_watches(self, now: datetime) -> list[WatchRow]:
+        with Session(self.engine) as session:
+            query = (
+                select(WatchRow)
+                .where(WatchRow.active == True)  # noqa: E712
+                .where(WatchRow.next_check_at <= now)
+                .order_by(WatchRow.next_check_at)  # type: ignore[arg-type]
+            )
+            return list(session.exec(query))
+
+    def delete_watch(self, watch_id: int) -> bool:
+        with Session(self.engine) as session:
+            row = session.get(WatchRow, watch_id)
+            if row is None:
+                return False
+            for check in session.exec(select(CheckRow).where(CheckRow.watch_id == watch_id)):
+                session.delete(check)
+            session.delete(row)
+            session.commit()
+            return True
+
+    def add_check(self, check: CheckRow) -> CheckRow:
+        with Session(self.engine) as session:
+            session.add(check)
+            session.commit()
+            session.refresh(check)
+            return check
+
+    def list_checks(self, watch_id: int, limit: int = 20) -> list[CheckRow]:
+        with Session(self.engine) as session:
+            query = (
+                select(CheckRow)
+                .where(CheckRow.watch_id == watch_id)
+                .order_by(CheckRow.checked_at.desc())  # type: ignore[attr-defined]
+                .limit(limit)
+            )
+            return list(session.exec(query))
+
+    def unseen_alerts(self) -> list[CheckRow]:
+        with Session(self.engine) as session:
+            query = (
+                select(CheckRow)
+                .where(CheckRow.alert == True)  # noqa: E712
+                .where(CheckRow.seen == False)  # noqa: E712
+                .order_by(CheckRow.checked_at.desc())  # type: ignore[attr-defined]
+            )
+            return list(session.exec(query))
+
+    def mark_alerts_seen(self) -> int:
+        rows = self.unseen_alerts()
+        with Session(self.engine) as session:
+            for row in rows:
+                row.seen = True
+                session.add(row)
+            session.commit()
+        return len(rows)
+
+    def spent_on_checks_since(self, since: datetime) -> float:
+        with Session(self.engine) as session:
+            query = select(CheckRow.cost_usd).where(CheckRow.checked_at >= since)
+            return round(sum(session.exec(query)), 6)

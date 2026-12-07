@@ -124,3 +124,32 @@ describe("phase 5", () => {
     expect(isOfficial("https://example.com/gov")).toBe(false);
   });
 });
+
+describe("phase 6: keep track", () => {
+  it("marks a re-check run and stores its result", () => {
+    const state = fold([
+      ev("run.started", { question: "Re-check: Civic", mode: "recheck", watch_id: 4 }),
+      ev("agent.started", { task: "Reads today's figures", tier: "balanced" }, "updater"),
+      ev("agent.finished", {}, "updater"),
+      ev("recheck.result", { watch_id: 4, alert: true, flipped: true, message: "The answer changed." }),
+      ev("run.finished", { total_cost_usd: 0.05 }),
+    ]);
+    expect(state.recheckOf).toBe(4);
+    expect(state.recheck?.alert).toBe(true);
+    expect(state.recheck?.message).toBe("The answer changed.");
+
+    const { nodes } = buildGraph(state, null);
+    expect(nodes[0].data.title).toBe("Re-check");
+    expect(nodes.some((n) => n.data.title === "Updater")).toBe(true);
+  });
+
+  it("a normal run is not a re-check, and records the watch it created", () => {
+    const state = fold([
+      ev("run.started", { question: "Lease or buy?" }),
+      ev("watch.created", { watch_id: 7, every_days: 7, next_check_at: "2026-12-14T12:00:00", keys: ["apr"] }),
+    ]);
+    expect(state.recheckOf).toBeNull();
+    expect(state.watchCreated?.watch_id).toBe(7);
+    expect(buildGraph(state, null).nodes[0].data.title).toBe("Your question");
+  });
+});

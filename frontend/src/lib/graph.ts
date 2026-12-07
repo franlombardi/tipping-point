@@ -29,6 +29,7 @@ const ROLE_LABEL: Record<string, string> = {
   writer: "Writer",
   modeler: "Modeler",
   "fact-checker": "Fact-checker",
+  updater: "Updater",
   engine: "Decision engine",
   "devils-advocate": "Devil's advocate",
 };
@@ -65,7 +66,8 @@ export function buildGraph(state: RunState, selectedId: string | null): { nodes:
   if (state.status === "idle") return { nodes, edges };
 
   let y = 0;
-  nodes.push(node("question", 0, y, { kind: "question", title: "Your question", subtitle: state.question, status: "done" }, selectedId));
+  const title = state.recheckOf !== null ? "Re-check" : "Your question";
+  nodes.push(node("question", 0, y, { kind: "question", title, subtitle: state.question, status: "done" }, selectedId));
   let previous = "question";
 
   const addAgent = (id: string, subtitle: string) => {
@@ -176,6 +178,7 @@ export function buildGraph(state: RunState, selectedId: string | null): { nodes:
   let feeders = researchEnds.length ? researchEnds : [previous];
   const chain: [string, string][] = [
     ["modeler", state.decision ? state.decision.spec.title : "Building the decision model"],
+    ["updater", "Reads today's figures"],
     ["fact-checker", checksSummary(state)],
     ["engine", engineSummary(state)],
   ];
@@ -249,5 +252,7 @@ function checksSummary(state: RunState): string {
 function engineSummary(state: RunState): string {
   const ev = state.decision?.analysis.evaluation;
   if (!ev) return "Computing";
-  return ev.winner < 0 ? "A tie" : `${ev.options[ev.winner].name} wins`;
+  const result = ev.winner < 0 ? "A tie" : `${ev.options[ev.winner].name} wins`;
+  if (!state.recheck) return result;
+  return `${result} · ${state.recheck.flipped ? "answer changed" : "same answer"}`;
 }
