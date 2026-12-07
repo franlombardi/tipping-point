@@ -3,22 +3,26 @@
 Uses the official `anthropic` SDK, server-side web search, and citations.
 """
 
+import time
 from collections.abc import AsyncIterator
 from typing import Any
 
 from anthropic import AsyncAnthropic
 from anthropic.types import Message
+from pydantic import BaseModel
 
 from app.config import ModelsConfig, Tier
 from app.providers.base import (
     AnswerSegment,
     Citation,
+    Effort,
     ProviderEvent,
     ResearchDone,
     ResearchResult,
     SearchResults,
     SearchStarted,
     Source,
+    StructuredResult,
     TextDelta,
     Usage,
 )
@@ -41,6 +45,10 @@ def web_search_tool(max_searches: int) -> dict[str, Any]:
         "max_uses": max_searches,
         "allowed_callers": ["direct"],
     }
+
+
+def elapsed_ms(started: float) -> int:
+    return round((time.perf_counter() - started) * 1000)
 
 
 def usage_from_message(message: Message) -> Usage:
@@ -104,6 +112,7 @@ class AnthropicProvider:
         max_tokens: int = 4096,
     ) -> AsyncIterator[ProviderEvent]:
         model = self._models.model_for(tier, self.name, self._preset)
+        started = time.perf_counter()
         messages: list[dict[str, Any]] = [{"role": "user", "content": prompt}]
         tools: list[Any] = [web_search_tool(max_searches)]
         usage = Usage()
@@ -160,5 +169,43 @@ class AnthropicProvider:
                 sources=dedupe_sources(sources),
                 usage=usage,
                 stop_reason=stop_reason,
+                latency_ms=elapsed_ms(started),
             )
+        )
+
+    async def structured[T: BaseModel](
+        self,
+        *,
+        system: str,
+        prompt: str,
+        tier: Tier,
+        output: type[T],
+        effort: Effort = "medium",
+        max_tokens: int = 8000,
+    ) -> StructuredResult[T]:
+        """One call whose answer is constrained to a JSON schema (structured outputs).
+
+        The SDK turns the Pydantic model into a JSON schema, the API guarantees the
+        reply matches it, and the SDK validates it back into the model.
+        """
+        model = self._models.model_for(tier, self.name, self._preset)
+        started = time.perf_counter()
+        message = await self._client.messages.parse(
+            model=model,
+            max_tokens=max_tokens,
+            system=system,
+            messages=[{"role": "user", "content": prompt}],
+            output_format=output,
+            output_config={"effort": effort},
+        )
+        if message.stop_reason == "refusal":
+            raise RuntimeError(f"{model} declined this request")
+        if message.stop_reason == "max_tokens" or message.parsed_output is None:
+            raise RuntimeError(f"{model} did not return a complete structured answer")
+        return StructuredResult[T](
+            provider=self.name,
+            model=model,
+            output=message.parsed_output,
+            usage=usage_from_message(message),
+            latency_ms=elapsed_ms(started),
         )

@@ -1,153 +1,229 @@
-// Mirrors backend/app/runs.py and backend/app/providers/base.py.
+// Mirrors backend/app/runs.py and the agents' output schemas.
 
 export type Source = { url: string; title: string; page_age?: string | null };
 export type Citation = { url: string; title: string; cited_text: string };
 export type AnswerSegment = { text: string; citations: Citation[] };
 
+export const EVENT_TYPES = [
+  "run.started",
+  "agent.started",
+  "intake.questions",
+  "run.waiting",
+  "intake.answered",
+  "plan.ready",
+  "search.started",
+  "search.results",
+  "cost.updated",
+  "agent.finished",
+  "agent.failed",
+  "answer.ready",
+  "run.finished",
+  "run.failed",
+] as const;
+
+export type EventType = (typeof EVENT_TYPES)[number];
+
 export type RunEvent = {
   run_id: string;
   seq: number;
   ts: string;
-  type:
-    | "run.started"
-    | "agent.started"
-    | "search.started"
-    | "search.results"
-    | "answer.delta"
-    | "cost.updated"
-    | "agent.finished"
-    | "run.finished"
-    | "run.failed";
+  type: EventType;
   agent: string | null;
   data: Record<string, unknown>;
 };
 
-export const EVENT_TYPES: RunEvent["type"][] = [
-  "run.started",
-  "agent.started",
-  "search.started",
-  "search.results",
-  "answer.delta",
-  "cost.updated",
-  "agent.finished",
-  "run.finished",
-  "run.failed",
-];
+export type Mode = "understand" | "decide" | "track";
 
-export type Step = {
+export type ClarifyingQuestion = { id: string; question: string; why: string; options: string[] };
+
+export type Intake = {
+  mode: Mode;
+  restated_question: string;
+  sensitive: boolean;
+  sensitive_reason: string;
+  questions: ClarifyingQuestion[];
+};
+
+export type SubQuestion = { id: string; question: string; why: string };
+
+export type SourceRef = Source & { id: number; quotes: string[] };
+export type Point = { text: string; source_ids: number[] };
+export type FinalAnswer = {
+  answer: {
+    headline: string;
+    sections: { heading: string; points: Point[] }[];
+    caveats: string[];
+    next_steps: string[];
+  };
+  sources: SourceRef[];
+  unsupported_citations: number;
+  uncited_points: number;
+};
+
+export type SearchStep = {
   query: string;
   status: "searching" | "done" | "error";
   results: Source[];
   error?: string | null;
 };
 
+export type AgentStatus = "active" | "done" | "failed";
+
+export type AgentState = {
+  id: string;
+  task: string;
+  tier: string | null;
+  status: AgentStatus;
+  model: string | null;
+  costUsd: number;
+  latencyMs: number | null;
+  searches: SearchStep[];
+  segments: AnswerSegment[];
+  sources: Source[];
+  error: string | null;
+};
+
+export type RunStatus = "idle" | "starting" | "running" | "waiting" | "finished" | "failed";
+
 export type RunState = {
-  status: "idle" | "starting" | "running" | "finished" | "failed";
+  runId: string | null;
+  replay: boolean;
+  status: RunStatus;
   question: string;
   startedAt: number | null;
+  lastEventAt: number | null;
   finishedAt: number | null;
-  steps: Step[];
-  liveText: string;
-  segments: AnswerSegment[] | null;
-  sources: Source[];
+  agents: Record<string, AgentState>;
+  intake: Intake | null;
+  answers: Record<string, string> | null;
+  answersSkipped: boolean;
+  plan: SubQuestion[];
+  answer: FinalAnswer | null;
   costUsd: number;
-  searches: number;
-  model: string | null;
   error: string | null;
 };
 
 export const initialRunState: RunState = {
+  runId: null,
+  replay: false,
   status: "idle",
   question: "",
   startedAt: null,
+  lastEventAt: null,
   finishedAt: null,
-  steps: [],
-  liveText: "",
-  segments: null,
-  sources: [],
+  agents: {},
+  intake: null,
+  answers: null,
+  answersSkipped: false,
+  plan: [],
+  answer: null,
   costUsd: 0,
-  searches: 0,
-  model: null,
   error: null,
 };
 
-/** Pure reducer: folds one event into the run state. Easy to test and to replay. */
-export function applyEvent(state: RunState, event: RunEvent): RunState {
+function updateAgent(state: RunState, id: string, patch: (a: AgentState) => Partial<AgentState>): RunState {
+  const current = state.agents[id];
+  if (!current) return state;
+  return { ...state, agents: { ...state.agents, [id]: { ...current, ...patch(current) } } };
+}
+
+/** Pure reducer: folds one event into the run state. The same code drives live runs and replays. */
+export function applyEvent(prev: RunState, event: RunEvent): RunState {
   const d = event.data;
+  const ts = Date.parse(event.ts);
+  const state = { ...prev, lastEventAt: ts };
+  const agent = event.agent ?? "";
+
   switch (event.type) {
     case "run.started":
-      return { ...state, status: "running", startedAt: Date.parse(event.ts) };
+      return { ...state, status: "running", startedAt: ts, question: String(d.question ?? state.question) };
+    case "agent.started":
+      return {
+        ...state,
+        agents: {
+          ...state.agents,
+          [agent]: {
+            id: agent,
+            task: String(d.task ?? ""),
+            tier: (d.tier as string | undefined) ?? null,
+            status: "active",
+            model: null,
+            costUsd: 0,
+            latencyMs: null,
+            searches: [],
+            segments: [],
+            sources: [],
+            error: null,
+          },
+        },
+      };
+    case "intake.questions":
+      return { ...state, intake: d as unknown as Intake };
+    case "run.waiting":
+      return { ...state, status: "waiting" };
+    case "intake.answered":
+      return {
+        ...state,
+        status: "running",
+        answers: (d.answers as Record<string, string>) ?? {},
+        answersSkipped: Boolean(d.skipped),
+      };
+    case "plan.ready":
+      return { ...state, plan: (d.sub_questions as SubQuestion[]) ?? [] };
     case "search.started":
+      return updateAgent(state, agent, (a) => ({
+        searches: [...a.searches, { query: String(d.query ?? ""), status: "searching", results: [] }],
+      }));
+    case "search.results":
+      return updateAgent(state, agent, (a) => {
+        const searches = [...a.searches];
+        const i = searches.findLastIndex((s) => s.query === d.query && s.status === "searching");
+        const step: SearchStep = {
+          query: String(d.query ?? ""),
+          status: d.error ? "error" : "done",
+          results: (d.results as Source[]) ?? [],
+          error: (d.error as string | null) ?? null,
+        };
+        if (i >= 0) searches[i] = step;
+        else searches.push(step);
+        return { searches };
+      });
+    case "cost.updated":
       return {
-        ...state,
-        steps: [...state.steps, { query: String(d.query ?? ""), status: "searching", results: [] }],
+        ...updateAgent(state, agent, (a) => ({
+          model: String(d.model ?? a.model),
+          costUsd: a.costUsd + Number(d.cost_usd ?? 0),
+          latencyMs: Number(d.latency_ms ?? 0),
+        })),
+        costUsd: Number(d.run_total_usd ?? state.costUsd),
       };
-    case "search.results": {
-      const steps = [...state.steps];
-      const i = steps.findLastIndex((s) => s.query === d.query && s.status === "searching");
-      const update: Step = {
-        query: String(d.query ?? ""),
-        status: d.error ? "error" : "done",
-        results: (d.results as Source[]) ?? [],
-        error: (d.error as string | null) ?? null,
-      };
-      if (i >= 0) steps[i] = update;
-      else steps.push(update);
-      return { ...state, steps };
-    }
-    case "answer.delta":
-      return { ...state, liveText: state.liveText + String(d.text ?? "") };
-    case "cost.updated": {
-      const usage = d.usage as { web_searches?: number } | undefined;
-      return {
-        ...state,
-        costUsd: state.costUsd + Number(d.cost_usd ?? 0),
-        searches: state.searches + (usage?.web_searches ?? 0),
-        model: String(d.model ?? state.model),
-      };
-    }
     case "agent.finished":
-      return {
-        ...state,
-        segments: (d.segments as AnswerSegment[]) ?? [],
-        sources: (d.sources as Source[]) ?? [],
-      };
+      return updateAgent(state, agent, () => ({
+        status: "done",
+        segments: (d.segments as AnswerSegment[] | undefined) ?? [],
+        sources: (d.sources as Source[] | undefined) ?? [],
+      }));
+    case "agent.failed":
+      return updateAgent(state, agent, () => ({ status: "failed", error: String(d.error ?? "Failed") }));
+    case "answer.ready":
+      return { ...state, answer: d as unknown as FinalAnswer };
     case "run.finished":
-      return { ...state, status: "finished", finishedAt: Date.parse(event.ts) };
+      return { ...state, status: "finished", finishedAt: ts, costUsd: Number(d.total_cost_usd ?? state.costUsd) };
     case "run.failed":
-      return {
-        ...state,
-        status: "failed",
-        finishedAt: Date.parse(event.ts),
-        error: String(d.error ?? "Unknown error"),
-      };
+      return { ...state, status: "failed", finishedAt: ts, error: String(d.error ?? "Unknown error") };
     default:
       return state;
   }
 }
 
-/** Builds markdown with numbered citation links, numbering sources by first use. */
-export function answerMarkdown(segments: AnswerSegment[]): {
-  markdown: string;
-  cited: Citation[];
-} {
-  const cited: Citation[] = [];
-  const indexOf = (url: string) => cited.findIndex((c) => c.url === url);
-  const markdown = segments
-    .map((seg) => {
-      const markers = seg.citations
-        .map((c) => {
-          let i = indexOf(c.url);
-          if (i < 0) {
-            cited.push(c);
-            i = cited.length - 1;
-          }
-          return `[[${i + 1}]](${c.url})`;
-        })
-        .filter((m, i, all) => all.indexOf(m) === i)
-        .join("");
-      return seg.text + markers;
-    })
-    .join("");
-  return { markdown, cited };
+export function totalSearches(state: RunState): number {
+  return Object.values(state.agents).reduce((n, a) => n + a.searches.length, 0);
+}
+
+export function hostname(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
 }

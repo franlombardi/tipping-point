@@ -54,17 +54,26 @@ Tests (free, no API calls): `cd backend && uv run pytest`
 ## How it works (so far)
 
 ```mermaid
-flowchart LR
-    UI["Web app (Next.js)"] -- "POST /runs" --> API["FastAPI"]
-    API --> R["Researcher agent"]
-    R -- "provider adapter" --> C["Claude + web search"]
-    R -- "typed events" --> S["Run event log"]
-    S -- "Server-Sent Events (live + replay)" --> UI
+flowchart TD
+    Q["Your question"] --> I["Intake (balanced tier)<br/>mode, sensitivity, clarifying questions"]
+    I --> Y["You answer or skip"]
+    Y --> P["Planner (balanced)<br/>2 to 4 sub-questions"]
+    P --> R1["Researcher 1 (fast)"]
+    P --> R2["Researcher 2 (fast)"]
+    P --> R3["Researcher 3 (fast)"]
+    R1 & R2 & R3 -- "cited notes" --> W["Writer (smart)<br/>structured, cited answer"]
+    W --> C{"Code checks every citation"}
+    C --> A["Answer"]
 ```
 
-- Every step (search started, results, answer text, cost) is a typed event, streamed live and kept so a run can be replayed.
-- Agents ask for a model tier, never a model name; `backend/config/models.yaml` decides which model that is.
-- Citations come from Claude's server-side web search. Real API responses are recorded as fixtures so parsing is tested for free.
+- **A team, not one chatbot.** Researchers work in parallel on separate sub-questions, using Claude's web search with citations. Each one is told what its teammates cover, so they don't overlap.
+- **Typed handoffs.** Agents pass work to each other as JSON that must match a schema (structured outputs), never as free text.
+- **Citations that code checks.** Every cited source gets a number, and the writer may only use those numbers. Code removes any it invents, so a made-up source can't reach you.
+- **The thinking map.** Every step is a typed event, saved to SQLite and streamed live to the browser. The map is drawn from those events, so any past run can be replayed step by step. Click a box to see its searches, findings, model, time and cost.
+- **Budget and failure rules.** Each run has a dollar cap. One researcher failing doesn't sink the run. A typical run costs about $0.20.
+- **No model names in code.** Agents ask for a tier, and `backend/config/models.yaml` decides which model fills it.
+
+Design decisions: [docs/adr](docs/adr).
 
 ## License
 

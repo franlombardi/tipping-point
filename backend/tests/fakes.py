@@ -1,30 +1,106 @@
 """A scripted provider for free, repeatable tests (no API calls)."""
 
 from collections.abc import AsyncIterator
+from typing import Any
 
-from app.config import Tier
+from pydantic import BaseModel
+
+from app.config import Tier, load_models_config
 from app.providers.base import (
     AnswerSegment,
     Citation,
+    Effort,
     ProviderEvent,
     ResearchDone,
     ResearchResult,
     SearchResults,
     SearchStarted,
     Source,
-    TextDelta,
+    StructuredResult,
     Usage,
 )
 
 IRS = Source(url="https://www.irs.gov/credits", title="IRS clean vehicle credits")
+DOR = Source(url="https://dor.georgia.gov/ev-fee", title="Georgia EV registration fee")
+
+MODELS = load_models_config()
+
+INTAKE_WITH_QUESTIONS = {
+    "mode": "decide",
+    "restated_question": "Should I lease or buy an electric car in Georgia?",
+    "sensitive": False,
+    "sensitive_reason": "",
+    "questions": [
+        {
+            "id": "annual_miles",
+            "question": "About how many miles do you drive a year?",
+            "why": "Leases charge for extra miles.",
+            "options": ["Under 10,000", "10,000 to 15,000", "Over 15,000"],
+        }
+    ],
+}
+
+PLAN = {
+    "sub_questions": [
+        {"id": "a", "question": "What EV tax credit applies?", "why": "Changes the price."},
+        {"id": "b", "question": "What does Georgia charge EV owners?", "why": "Yearly cost."},
+        {"id": "c", "question": "What are typical lease terms?", "why": "Lease cost."},
+    ]
+}
+
+ANSWER = {
+    "headline": "Buying is likely cheaper for you.",
+    "sections": [
+        {
+            "heading": "Costs",
+            "points": [
+                {"text": "The federal credit ended.", "source_ids": [1, 99]},
+                {"text": "Georgia charges a yearly EV fee.", "source_ids": [2]},
+                {"text": "Your mileage matters most.", "source_ids": []},
+            ],
+        }
+    ],
+    "caveats": ["Rates change often."],
+    "next_steps": ["Get a lease quote."],
+}
 
 
 class FakeProvider:
     name = "anthropic"
 
-    def __init__(self, fail: bool = False) -> None:
-        self.fail = fail
-        self.calls: list[dict[str, object]] = []
+    def __init__(
+        self,
+        *,
+        intake: dict[str, Any] | None = None,
+        fail_research_on: tuple[str, ...] = (),
+    ) -> None:
+        self.outputs: dict[str, dict[str, Any]] = {
+            "IntakeResult": intake if intake is not None else INTAKE_WITH_QUESTIONS,
+            "Plan": PLAN,
+            "WrittenAnswer": ANSWER,
+        }
+        self.fail_research_on = fail_research_on
+        self.structured_calls: list[dict[str, Any]] = []
+        self.research_calls: list[dict[str, Any]] = []
+
+    async def structured[T: BaseModel](
+        self,
+        *,
+        system: str,
+        prompt: str,
+        tier: Tier,
+        output: type[T],
+        effort: Effort = "medium",
+        max_tokens: int = 8000,
+    ) -> StructuredResult[T]:
+        self.structured_calls.append({"output": output.__name__, "tier": tier, "prompt": prompt})
+        return StructuredResult[T](
+            provider=self.name,
+            model=MODELS.model_for(tier, self.name, "balanced"),
+            output=output.model_validate(self.outputs[output.__name__]),
+            usage=Usage(input_tokens=1_000, output_tokens=200),
+            latency_ms=5,
+        )
 
     async def research(
         self,
@@ -35,26 +111,28 @@ class FakeProvider:
         max_searches: int,
         max_tokens: int = 4096,
     ) -> AsyncIterator[ProviderEvent]:
-        self.calls.append({"prompt": prompt, "tier": tier, "max_searches": max_searches})
-        yield SearchStarted(query="EV tax credit 2026")
-        yield SearchResults(query="EV tax credit 2026", results=[IRS])
-        if self.fail:
+        self.research_calls.append({"prompt": prompt, "tier": tier, "max_searches": max_searches})
+        source = IRS if "credit" in prompt.split("Your sub-question:")[-1] else DOR
+        yield SearchStarted(query="search for " + source.title)
+        if any(word in prompt.split("Your sub-question:")[-1] for word in self.fail_research_on):
             raise RuntimeError("search backend exploded")
-        yield TextDelta(text="Leasing ")
-        yield TextDelta(text="can be cheaper.")
+        yield SearchResults(query="search for " + source.title, results=[source])
         yield ResearchDone(
             result=ResearchResult(
-                provider="anthropic",
-                model="claude-haiku-5-5",
+                provider=self.name,
+                model=MODELS.model_for(tier, self.name, "balanced"),
                 segments=[
-                    AnswerSegment(text="Leasing "),
+                    AnswerSegment(text="Finding: "),
                     AnswerSegment(
-                        text="can be cheaper.",
-                        citations=[Citation(url=IRS.url, title=IRS.title, cited_text="...")],
+                        text="a cited fact.",
+                        citations=[
+                            Citation(url=source.url, title=source.title, cited_text="quote")
+                        ],
                     ),
                 ],
-                sources=[IRS],
+                sources=[source],
                 usage=Usage(input_tokens=10_000, output_tokens=1_000, web_searches=2),
                 stop_reason="end_turn",
+                latency_ms=7,
             )
         )

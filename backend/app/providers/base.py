@@ -55,6 +55,7 @@ class ResearchResult(BaseModel):
     sources: list[Source]
     usage: Usage
     stop_reason: str | None = None
+    latency_ms: int = 0
 
 
 # Events a provider emits while it works. The agent turns these into run events.
@@ -84,9 +85,34 @@ class ResearchDone(BaseModel):
 
 ProviderEvent = SearchStarted | SearchResults | TextDelta | ResearchDone
 
+Effort = Literal["low", "medium", "high"]
+
+
+class StructuredResult[T: BaseModel](BaseModel):
+    """A schema-validated answer from a model, plus what it cost."""
+
+    provider: str
+    model: str
+    output: T
+    usage: Usage
+    latency_ms: int
+
 
 class Provider(Protocol):
     name: str
+
+    async def structured[T: BaseModel](
+        self,
+        *,
+        system: str,
+        prompt: str,
+        tier: Tier,
+        output: type[T],
+        effort: Effort = "medium",
+        max_tokens: int = 8000,
+    ) -> StructuredResult[T]:
+        """Ask for an answer that must match the `output` schema exactly."""
+        ...
 
     def research(
         self,

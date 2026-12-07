@@ -1,17 +1,14 @@
 "use client";
 
-import { useEffect, useReducer, useRef, useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 
-import {
-  EVENT_TYPES,
-  answerMarkdown,
-  applyEvent,
-  initialRunState,
-  type RunEvent,
-  type RunState,
-} from "@/lib/events";
+import AnswerView from "@/components/AnswerView";
+import ClarifyingQuestions from "@/components/ClarifyingQuestions";
+import NodeDetails from "@/components/NodeDetails";
+import RecentRuns, { type RunSummary } from "@/components/RecentRuns";
+import ThinkingMap from "@/components/ThinkingMap";
+import { EVENT_TYPES, applyEvent, initialRunState, totalSearches, type RunEvent, type RunState } from "@/lib/events";
+import { buildGraph } from "@/lib/graph";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -21,35 +18,83 @@ const EXAMPLES = [
   "Is it worth refinancing a 7% mortgage right now?",
 ];
 
-type Action = { kind: "reset"; question: string } | { kind: "event"; event: RunEvent } | { kind: "error"; message: string };
+type Action =
+  | { kind: "reset"; question: string; replay: boolean; runId: string | null }
+  | { kind: "event"; event: RunEvent }
+  | { kind: "error"; message: string };
 
 function reducer(state: RunState, action: Action): RunState {
-  if (action.kind === "reset") return { ...initialRunState, status: "starting", question: action.question };
+  if (action.kind === "reset")
+    return { ...initialRunState, status: "starting", question: action.question, replay: action.replay, runId: action.runId };
   if (action.kind === "error") return { ...state, status: "failed", error: action.message };
-  return applyEvent(state, action.event);
+  return applyEvent({ ...state, runId: action.event.run_id }, action.event);
 }
 
 function useElapsed(state: RunState): number {
-  // Starts at 0 and is only updated from a timer, so the clock is never read during render.
+  // The clock is only read inside a timer, never during render.
   const [now, setNow] = useState(0);
+  const live = !state.replay && (state.status === "running" || state.status === "waiting");
   useEffect(() => {
-    if (state.status !== "running") return;
+    if (!live) return;
     const id = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(id);
-  }, [state.status]);
+  }, [live]);
   if (!state.startedAt) return 0;
-  return Math.max(0, ((state.finishedAt ?? now) - state.startedAt) / 1000);
+  const end = state.finishedAt ?? (state.replay ? state.lastEventAt : now) ?? state.startedAt;
+  return Math.max(0, (end - state.startedAt) / 1000);
+}
+
+async function errorMessage(res: Response): Promise<string> {
+  const body = await res.json().catch(() => ({}));
+  return typeof body.detail === "string" ? body.detail : `Request failed (${res.status})`;
 }
 
 export default function Home() {
   const [question, setQuestion] = useState("");
   const [inputError, setInputError] = useState<string | null>(null);
   const [state, dispatch] = useReducer(reducer, initialRunState);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [runs, setRuns] = useState<RunSummary[]>([]);
   const sourceRef = useRef<EventSource | null>(null);
   const elapsed = useElapsed(state);
-  const busy = state.status === "starting" || state.status === "running";
+  // A replay never blocks starting a new run.
+  const busy =
+    !state.replay && (state.status === "starting" || state.status === "running" || state.status === "waiting");
 
   useEffect(() => () => sourceRef.current?.close(), []);
+
+  // Refresh the saved runs on load and whenever a run ends.
+  const finished = state.status === "finished" || state.status === "failed";
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${API_URL}/runs`)
+      .then((res) => (res.ok ? (res.json() as Promise<RunSummary[]>) : null))
+      .then((data) => {
+        if (!cancelled && data) setRuns(data);
+      })
+      .catch(() => {
+        // The backend is down; the start button reports that.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [finished]);
+
+  const openStream = useCallback((runId: string, replay: boolean) => {
+    const source = new EventSource(`${API_URL}/runs/${runId}/events${replay ? "?replay=true" : ""}`);
+    sourceRef.current = source;
+    for (const type of EVENT_TYPES) {
+      source.addEventListener(type, (e) => {
+        dispatch({ kind: "event", event: JSON.parse((e as MessageEvent).data) as RunEvent });
+        if (type === "run.finished" || type === "run.failed") source.close();
+      });
+    }
+    source.onerror = () => {
+      if (source.readyState === EventSource.CLOSED) return;
+      source.close();
+      dispatch({ kind: "error", message: "Lost connection to the backend." });
+    };
+  }, []);
 
   async function start(q: string) {
     const trimmed = q.trim();
@@ -58,33 +103,18 @@ export default function Home() {
       return;
     }
     setInputError(null);
+    setSelected(null);
     sourceRef.current?.close();
-    dispatch({ kind: "reset", question: trimmed });
+    dispatch({ kind: "reset", question: trimmed, replay: false, runId: null });
     try {
       const res = await fetch(`${API_URL}/runs`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question: trimmed }),
       });
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(typeof body.detail === "string" ? body.detail : `Request failed (${res.status})`);
-      }
+      if (!res.ok) throw new Error(await errorMessage(res));
       const { run_id } = (await res.json()) as { run_id: string };
-      const source = new EventSource(`${API_URL}/runs/${run_id}/events`);
-      sourceRef.current = source;
-      for (const type of EVENT_TYPES) {
-        source.addEventListener(type, (e) => {
-          const event = JSON.parse((e as MessageEvent).data) as RunEvent;
-          dispatch({ kind: "event", event });
-          if (type === "run.finished" || type === "run.failed") source.close();
-        });
-      }
-      source.onerror = () => {
-        if (source.readyState === EventSource.CLOSED) return;
-        source.close();
-        dispatch({ kind: "error", message: "Lost connection to the backend." });
-      };
+      openStream(run_id, false);
     } catch (err) {
       dispatch({
         kind: "error",
@@ -93,14 +123,34 @@ export default function Home() {
     }
   }
 
-  const answer = state.segments ? answerMarkdown(state.segments) : null;
+  function replay(run: RunSummary) {
+    sourceRef.current?.close();
+    setSelected(null);
+    setQuestion(run.question);
+    dispatch({ kind: "reset", question: run.question, replay: true, runId: run.id });
+    openStream(run.id, true);
+  }
+
+  async function submitAnswers(answers: Record<string, string>) {
+    if (!state.runId) return;
+    const res = await fetch(`${API_URL}/runs/${state.runId}/answers`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ answers }),
+    });
+    if (!res.ok) dispatch({ kind: "error", message: await errorMessage(res) });
+  }
+
+  const graph = useMemo(() => buildGraph(state, selected), [state, selected]);
+  const showQuestions = state.status === "waiting" && !state.replay && state.intake;
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-6 sm:p-10">
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-6 sm:p-8">
       <header>
         <h1 className="text-2xl font-medium">Decision Agent</h1>
         <p className="text-zinc-600 dark:text-zinc-400">
-          Ask a question. A researcher agent searches the web and answers with sources. You see every step live.
+          Ask a question. A team of AI agents asks about your situation, splits the question, researches the parts in
+          parallel and writes a cited answer. Watch every step on the map.
         </p>
       </header>
 
@@ -128,7 +178,7 @@ export default function Home() {
             disabled={busy}
             className="h-11 rounded-lg bg-zinc-900 px-5 text-white disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900"
           >
-            {busy ? "Researching…" : "Research"}
+            {busy ? "Working…" : "Research"}
           </button>
         </div>
         {inputError && <p className="text-sm text-red-600">{inputError}</p>}
@@ -151,95 +201,54 @@ export default function Home() {
       </form>
 
       {state.status !== "idle" && (
-        <>
-          <section className="grid grid-cols-3 gap-3">
-            <Metric label="Time" value={`${elapsed.toFixed(0)}s`} />
-            <Metric label="Searches" value={String(state.steps.length || state.searches)} />
-            <Metric label="Cost" value={`$${state.costUsd.toFixed(3)}`} />
-          </section>
-
-          <section className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
-            <h2 className="mb-3 font-medium">What the agent is doing</h2>
-            <ol className="flex flex-col gap-2 text-sm">
-              <StepRow done={state.status !== "starting"} label="Question received" />
-              {state.steps.map((step, i) => (
-                <li key={i} className="flex flex-col gap-1">
-                  <div className="flex items-center gap-2">
-                    <Dot status={step.status === "searching" ? "active" : step.status === "error" ? "error" : "done"} />
-                    <span>
-                      Searching <span className="font-medium">“{step.query}”</span>
-                    </span>
-                  </div>
-                  {step.status === "done" && (
-                    <p className="ml-5 text-zinc-500">
-                      {step.results.length} results
-                      {step.results.length > 0 && `: ${step.results.slice(0, 3).map((r) => hostname(r.url)).join(", ")}${step.results.length > 3 ? "…" : ""}`}
-                    </p>
-                  )}
-                  {step.status === "error" && <p className="ml-5 text-red-600">Search failed: {step.error}</p>}
-                </li>
-              ))}
-              {state.status === "running" && state.liveText && !state.segments && (
-                <StepRow done={false} label="Writing the answer" />
-              )}
-              {state.segments && <StepRow done label="Answer ready, with sources" />}
-            </ol>
-          </section>
-
-          {state.error && (
-            <section className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
-              {state.error}
-            </section>
-          )}
-
-          {(answer || state.liveText) && (
-            <section className="rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
-              <h2 className="mb-3 font-medium">Answer</h2>
-              <div className="prose-answer text-[15px] leading-7">
-                <ReactMarkdown
-                  remarkPlugins={[remarkGfm]}
-                  components={{
-                    a: ({ href, children }) => (
-                      <a href={href} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline dark:text-blue-400">
-                        {children}
-                      </a>
-                    ),
-                  }}
-                >
-                  {answer ? answer.markdown : state.liveText}
-                </ReactMarkdown>
-              </div>
-              {answer && answer.cited.length > 0 && (
-                <div className="mt-5 border-t border-zinc-200 pt-3 text-sm dark:border-zinc-800">
-                  <h3 className="mb-2 font-medium">Sources</h3>
-                  <ol className="flex flex-col gap-1">
-                    {answer.cited.map((c, i) => (
-                      <li key={c.url}>
-                        <span className="text-zinc-500">[{i + 1}]</span>{" "}
-                        <a href={c.url} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline dark:text-blue-400">
-                          {c.title}
-                        </a>{" "}
-                        <span className="text-zinc-500">({hostname(c.url)})</span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              )}
-              {state.model && <p className="mt-3 text-xs text-zinc-500">Model: {state.model}</p>}
-            </section>
-          )}
-        </>
+        <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <Metric label="Time" value={`${elapsed.toFixed(0)}s`} />
+          <Metric label="Agents" value={String(Object.keys(state.agents).length)} />
+          <Metric label="Searches" value={String(totalSearches(state))} />
+          <Metric label="Cost" value={`$${state.costUsd.toFixed(3)}`} />
+        </section>
       )}
+
+      {state.error && (
+        <section className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
+          {state.error}
+        </section>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+        <section className="h-[620px] overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
+          {state.status === "idle" ? (
+            <div className="flex h-full items-center justify-center p-8 text-center text-sm text-zinc-500">
+              The thinking map appears here. Each box is an agent or a web search. Click one to see what it did.
+            </div>
+          ) : (
+            <ThinkingMap nodes={graph.nodes} edges={graph.edges} onSelect={setSelected} />
+          )}
+        </section>
+
+        <aside className="flex flex-col gap-4">
+          {state.replay && state.status !== "idle" && (
+            <p className="rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
+              Replaying a saved run{state.status === "finished" || state.status === "failed" ? " (done)" : "…"}
+            </p>
+          )}
+          {showQuestions && state.intake && <ClarifyingQuestions intake={state.intake} onSubmit={submitAnswers} />}
+          {selected ? (
+            <NodeDetails state={state} nodeId={selected} />
+          ) : (
+            state.status !== "idle" &&
+            !showQuestions && <p className="text-sm text-zinc-500">Click any box on the map to see its details.</p>
+          )}
+          <RecentRuns runs={runs} activeId={state.runId} disabled={busy} onReplay={(id) => {
+            const run = runs.find((r) => r.id === id);
+            if (run) replay(run);
+          }} />
+        </aside>
+      </div>
+
+      {state.answer && <AnswerView final={state.answer} />}
     </main>
   );
-}
-
-function hostname(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
@@ -248,20 +257,5 @@ function Metric({ label, value }: { label: string; value: string }) {
       <div className="text-xs text-zinc-500">{label}</div>
       <div className="text-xl font-medium tabular-nums">{value}</div>
     </div>
-  );
-}
-
-function Dot({ status }: { status: "active" | "done" | "error" }) {
-  const color =
-    status === "active" ? "bg-amber-500 animate-pulse" : status === "error" ? "bg-red-500" : "bg-emerald-500";
-  return <span aria-hidden className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full ${color}`} />;
-}
-
-function StepRow({ done, label }: { done: boolean; label: string }) {
-  return (
-    <li className="flex items-center gap-2">
-      <Dot status={done ? "done" : "active"} />
-      <span>{label}</span>
-    </li>
   );
 }

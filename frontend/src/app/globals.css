@@ -32,4 +32,4 @@ body {
 .prose-answer li { margin: 0.25rem 0; }
 .prose-answer h1, .prose-answer h2, .prose-answer h3 { font-weight: 500; margin: 1rem 0 0.5rem; }
 .prose-answer strong { font-weight: 600; }
-.prose-answer a { font-size: 0.8em; vertical-align: super; }
+.prose-answer a { text-decoration: underline; }

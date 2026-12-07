@@ -26,7 +26,12 @@ class Settings(BaseSettings):
     model_provider: str = "anthropic"
     model_preset: str = "balanced"
     run_budget_usd: float = 1.00
-    research_max_searches: int = 5
+    # Per researcher. A run has up to max_researchers researchers.
+    research_max_searches: int = 3
+    max_researchers: int = 4
+    # How long a run waits for answers to clarifying questions before going on.
+    answer_timeout_s: float = 900
+    database_path: Path = BACKEND_DIR / "data" / "decision_agent.db"
 
 
 class Price(BaseModel):

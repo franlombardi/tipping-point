@@ -1,9 +1,9 @@
-"""FastAPI entry point: start research runs and stream their events."""
+"""FastAPI entry point: start runs, answer clarifying questions, stream and replay events."""
 
 import asyncio
 import json
-import logging
 from collections.abc import AsyncIterator
+from datetime import datetime
 from functools import lru_cache
 from typing import Annotated
 
@@ -13,15 +13,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
 
-from app.agents.researcher import run_researcher
 from app.config import get_models_config, get_settings
+from app.db import Database, make_engine
+from app.orchestrator import execute_run
 from app.providers.anthropic_provider import AnthropicProvider
 from app.providers.base import Provider
-from app.runs import Run, RunStore
+from app.runs import RunEvent, RunStore
 
-logger = logging.getLogger("decision_agent")
-
-app = FastAPI(title="Decision Agent API", version="0.2.0")
+app = FastAPI(title="Decision Agent API", version="0.3.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -30,9 +29,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-run_store = RunStore()
 # Keep references to running tasks so they aren't garbage-collected mid-run.
 _background_tasks: set[asyncio.Task[None]] = set()
+
+# Replays play back at this multiple of real speed, with long pauses capped.
+REPLAY_SPEEDUP = 3.0
+REPLAY_MAX_GAP_S = 1.0
+
+
+@lru_cache
+def get_run_store() -> RunStore:
+    settings = get_settings()
+    return RunStore(Database(make_engine(settings.database_path)), settings.run_budget_usd)
 
 
 @lru_cache
@@ -47,12 +55,29 @@ def get_provider() -> Provider:
     )
 
 
+StoreDep = Annotated[RunStore, Depends(get_run_store)]
+ProviderDep = Annotated[Provider, Depends(get_provider)]
+
+
 class RunRequest(BaseModel):
     question: str = Field(min_length=3, max_length=500)
 
 
 class RunCreated(BaseModel):
     run_id: str
+
+
+class AnswersRequest(BaseModel):
+    answers: dict[str, Annotated[str, Field(max_length=500)]] = Field(max_length=10)
+
+
+class RunSummary(BaseModel):
+    id: str
+    question: str
+    created_at: datetime
+    status: str
+    mode: str | None
+    total_cost_usd: float
 
 
 @app.get("/health")
@@ -69,42 +94,66 @@ def health() -> dict[str, object]:
     }
 
 
-async def execute_run(run: Run, provider: Provider) -> None:
-    settings = get_settings()
-    await run.emit("run.started", question=run.question)
-    try:
-        await run_researcher(
-            run,
-            question=run.question,
-            provider=provider,
-            models=get_models_config(),
-            max_searches=settings.research_max_searches,
-        )
-        await run.emit("run.finished")
-    except Exception as exc:
-        logger.exception("Run %s failed", run.id)
-        await run.emit("run.failed", error=f"{type(exc).__name__}: {exc}")
-
-
 @app.post("/runs", status_code=201)
-async def create_run(
-    request: RunRequest, provider: Annotated[Provider, Depends(get_provider)]
-) -> RunCreated:
-    run = run_store.create(request.question.strip())
-    task = asyncio.create_task(execute_run(run, provider))
+async def create_run(request: RunRequest, store: StoreDep, provider: ProviderDep) -> RunCreated:
+    run = store.create(request.question.strip())
+    task = asyncio.create_task(
+        execute_run(run, provider=provider, models=get_models_config(), settings=get_settings())
+    )
     _background_tasks.add(task)
     task.add_done_callback(_background_tasks.discard)
+    task.add_done_callback(lambda _: store.finish(run.id))
     return RunCreated(run_id=run.id)
 
 
-@app.get("/runs/{run_id}/events")
-async def stream_run_events(run_id: str) -> EventSourceResponse:
-    run = run_store.get(run_id)
+@app.get("/runs")
+def list_runs(store: StoreDep) -> list[RunSummary]:
+    return [RunSummary.model_validate(row, from_attributes=True) for row in store.db.list_runs()]
+
+
+@app.post("/runs/{run_id}/answers", status_code=202)
+def answer_questions(run_id: str, request: AnswersRequest, store: StoreDep) -> dict[str, bool]:
+    run = store.get_live(run_id)
     if run is None:
+        raise HTTPException(404, "Run not found or already finished")
+    if not run.submit_answers(request.answers):
+        raise HTTPException(409, "This run is not waiting for answers")
+    return {"accepted": True}
+
+
+def sse(event: RunEvent) -> dict[str, str]:
+    return {"event": event.type, "data": json.dumps(event.model_dump(mode="json"))}
+
+
+@app.get("/runs/{run_id}/events")
+async def stream_run_events(
+    run_id: str, store: StoreDep, replay: bool = False
+) -> EventSourceResponse:
+    """Live runs stream as they happen. Finished runs come from SQLite.
+
+    With replay=true a finished run plays back with its original rhythm (sped up),
+    so the thinking map rebuilds itself step by step.
+    """
+    live = store.get_live(run_id)
+    if live is not None:
+
+        async def live_events() -> AsyncIterator[dict[str, str]]:
+            async for event in live.subscribe():
+                yield sse(event)
+
+        return EventSourceResponse(live_events())
+
+    stored = store.stored_events(run_id)
+    if stored is None:
         raise HTTPException(404, "Run not found")
 
-    async def events() -> AsyncIterator[dict[str, str]]:
-        async for event in run.subscribe():
-            yield {"event": event.type, "data": json.dumps(event.model_dump(mode="json"))}
+    async def stored_events() -> AsyncIterator[dict[str, str]]:
+        previous = stored[0].ts if stored else None
+        for event in stored:
+            if replay and previous is not None:
+                gap = (event.ts - previous).total_seconds() / REPLAY_SPEEDUP
+                await asyncio.sleep(min(max(gap, 0.0), REPLAY_MAX_GAP_S))
+            previous = event.ts
+            yield sse(event)
 
-    return EventSourceResponse(events())
+    return EventSourceResponse(stored_events())
