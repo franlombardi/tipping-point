@@ -1,0 +1,75 @@
+"""App settings and the model tier configuration.
+
+Settings come from environment variables (or backend/.env).
+Model choices come from config/models.yaml, so no model name lives in the code.
+"""
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from pydantic import BaseModel
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+MODELS_FILE = BACKEND_DIR / "config" / "models.yaml"
+
+Tier = Literal["fast", "balanced", "smart"]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
+
+    anthropic_api_key: str = ""
+    openai_api_key: str = ""
+    model_provider: str = "anthropic"
+    model_preset: str = "balanced"
+    run_budget_usd: float = 1.00
+
+
+class Price(BaseModel):
+    input: float
+    output: float
+
+
+class ProviderConfig(BaseModel):
+    presets: dict[str, dict[Tier, str]]
+    prices: dict[str, Price]
+    tool_prices: dict[str, float]
+
+
+class ModelsConfig(BaseModel):
+    default_provider: str
+    default_preset: str
+    providers: dict[str, ProviderConfig]
+
+    def model_for(self, tier: Tier, provider: str, preset: str) -> str:
+        """Return the pinned model ID that fills a tier for a provider and preset."""
+        try:
+            return self.providers[provider].presets[preset][tier]
+        except KeyError as exc:
+            raise ValueError(
+                f"No model configured for tier={tier!r}, provider={provider!r}, preset={preset!r}"
+            ) from exc
+
+    def price_for(self, provider: str, model: str) -> Price:
+        try:
+            return self.providers[provider].prices[model]
+        except KeyError as exc:
+            raise ValueError(f"No price configured for {provider}/{model}") from exc
+
+
+def load_models_config(path: Path = MODELS_FILE) -> ModelsConfig:
+    with path.open(encoding="utf-8") as f:
+        return ModelsConfig.model_validate(yaml.safe_load(f))
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+@lru_cache
+def get_models_config() -> ModelsConfig:
+    return load_models_config()

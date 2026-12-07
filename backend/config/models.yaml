@@ -1,0 +1,38 @@
+# Which real model fills each tier, per provider and preset.
+# Agents never name a model in code: they ask for a tier.
+# To adopt a new model: add it here under a candidate preset, run the evals,
+# and switch the preset only if it wins on accuracy, cost or speed.
+# Prices are USD per million tokens (source: provider pricing pages, checked 6 Dec 2026).
+
+default_provider: anthropic
+default_preset: balanced
+
+providers:
+  anthropic:
+    presets:
+      balanced:
+        fast: claude-haiku-5-5
+        balanced: claude-sonnet-5-5
+        smart: claude-opus-5-5
+      best_quality:
+        fast: claude-sonnet-5-5
+        balanced: claude-opus-5-5
+        smart: claude-fable-5-2
+      lowest_cost:
+        fast: claude-haiku-5-5
+        balanced: claude-haiku-5-5
+        smart: claude-sonnet-5-5
+    prices:
+      claude-fable-5-2: {input: 8.00, output: 40.00}
+      claude-opus-5-5: {input: 4.00, output: 20.00}
+      claude-sonnet-5-5: {input: 2.00, output: 10.00}
+      # Haiku 5.5 costs more above 100K prompt tokens (0.50 / 2.50); handled in the cost meter.
+      claude-haiku-5-5: {input: 0.10, output: 0.50}
+    tool_prices:
+      web_search_per_1000: 10.00
+
+  # Filled in during phase 4 with OpenAI's current models and prices.
+  openai:
+    presets: {}
+    prices: {}
+    tool_prices: {}
