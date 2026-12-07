@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Should I lease or buy an EV in Georgia? · Decision Agent</title>
+<title>Should I lease or buy an EV in Georgia? · Tipping Point</title>
 <style>
 :root {
   --bg: #fff;
@@ -90,7 +90,7 @@ footer { font-size: 12px; color: var(--muted); text-align: center; }
 <div id="results"></div>
 <div id="sliders"></div>
 <div id="extra"></div>
-<footer>Made with Decision Agent. A team of AI agents researched this; the math is plain,
+<footer>Made with Tipping Point. A team of AI agents researched this; the math is plain,
 tested code that runs in this page. The page makes no network requests: source links open
 only when you click them.</footer>
 <noscript>This page needs JavaScript for the sliders.</noscript>
@@ -612,7 +612,7 @@ function renderSliders() {
 function renderStatic() {
   const header = /** @type {HTMLElement} */ (document.getElementById("header"));
   header.append(
-    h("p", { class: "eyebrow" }, "Decision Agent · shared decision"),
+    h("p", { class: "eyebrow" }, "Tipping Point · shared decision"),
     h("h1", null, DATA.question || spec.title),
     h("p", { class: "muted small" }, `Researched ${DATA.run_date || ""} · exported ${DATA.exported_at || ""}. Everything here runs in your browser. The page makes no network requests.`),
   );

@@ -1,12 +1,12 @@
-# Decision Agent (working name)
+# Tipping Point
 
-A team of AI agents that researches your question, shows its work live, and gives you a decision you can play with, trust and keep.
+**AI agents research your decision and show you what would change it.** A team of agents researches your question, shows its work live, and gives you a decision model you can play with, trust and keep.
 
 > Status: all three modes work end to end, with sharing. New here? Read the plain-language guide, [docs/how-it-works.md](docs/how-it-works.md), or open the [example shared decision](share/examples/ev-lease-or-buy-georgia.html) (download it and open it in a browser; the sliders work offline).
 
 ## Why not just ask a chatbot?
 
-| | A chat assistant | Decision Agent |
+| | A chat assistant | Tipping Point |
 |---|---|---|
 | Asks about your situation first, and remembers it | Sometimes | Always |
 | Result | Text | A live decision model with sliders and tipping points |

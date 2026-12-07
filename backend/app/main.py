@@ -47,7 +47,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         task.cancel()
 
 
-app = FastAPI(title="Decision Agent API", version="0.7.0", lifespan=lifespan)
+app = FastAPI(title="Tipping Point API", version="0.7.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

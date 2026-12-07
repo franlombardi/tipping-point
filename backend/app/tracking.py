@@ -29,7 +29,7 @@ from app.engine.templates import TEMPLATES
 from app.providers.base import Provider, ResearchResult
 from app.runs import Run
 
-logger = logging.getLogger("decision_agent")
+logger = logging.getLogger("tipping_point")
 
 # Inputs worth re-researching: ones that came from research, not from you or a default.
 RESEARCHED = frozenset({"verified", "likely", "uncertain"})

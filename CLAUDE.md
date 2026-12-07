@@ -1,4 +1,4 @@
-# CLAUDE.md: Decision Agent
+# CLAUDE.md: Tipping Point
 
 Francesco's portfolio flagship: a personal decision and research agent. A team of AI agents researches a question, shows its work live on a "thinking map", and returns an interactive, verified decision model. Goal: clearly more useful than asking Claude directly, and fully explainable in Solutions Engineer and Agent Engineer interviews.
 

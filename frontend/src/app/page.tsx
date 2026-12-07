@@ -180,7 +180,7 @@ export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-6 sm:p-8">
       <header>
-        <h1 className="text-2xl font-medium">Decision Agent</h1>
+        <h1 className="text-2xl font-medium">Tipping Point</h1>
         <p className="text-zinc-600 dark:text-zinc-400">
           Ask a question. A team of AI agents asks about your situation, splits the question, researches the parts in
           parallel and writes a cited answer. Watch every step on the map.

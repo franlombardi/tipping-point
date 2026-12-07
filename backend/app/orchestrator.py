@@ -33,7 +33,7 @@ from app.providers.base import Provider, ResearchResult
 from app.runs import Run
 from app.tracking import NotWatchable, new_watch
 
-logger = logging.getLogger("decision_agent")
+logger = logging.getLogger("tipping_point")
 
 
 # Sensitive kinds where no decision model is built: the answer informs, it never picks.

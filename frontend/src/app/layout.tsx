@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Decision Agent",
-  description: "A team of AI agents that researches your question and gives you a decision you can trust.",
+  title: "Tipping Point",
+  description: "AI agents research your decision and show you what would change it.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -80,7 +80,7 @@ def render_share_page(payload: dict[str, Any]) -> str:
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>{html.escape(title)} · Decision Agent</title>
+<title>{html.escape(title)} · Tipping Point</title>
 <style>
 {_asset("page.css")}
 </style>
@@ -91,7 +91,7 @@ def render_share_page(payload: dict[str, Any]) -> str:
 <div id="results"></div>
 <div id="sliders"></div>
 <div id="extra"></div>
-<footer>Made with Decision Agent. A team of AI agents researched this; the math is plain,
+<footer>Made with Tipping Point. A team of AI agents researched this; the math is plain,
 tested code that runs in this page. The page makes no network requests: source links open
 only when you click them.</footer>
 <noscript>This page needs JavaScript for the sliders.</noscript>

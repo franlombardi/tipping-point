@@ -17,7 +17,7 @@ from app.providers.factory import ProviderFactory
 from app.runs import Run, RunStore
 from app.tracking import execute_recheck, recheck_question
 
-logger = logging.getLogger("decision_agent")
+logger = logging.getLogger("tipping_point")
 
 
 class AlreadyChecking(RuntimeError):

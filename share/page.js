@@ -194,7 +194,7 @@ function renderSliders() {
 function renderStatic() {
   const header = /** @type {HTMLElement} */ (document.getElementById("header"));
   header.append(
-    h("p", { class: "eyebrow" }, "Decision Agent · shared decision"),
+    h("p", { class: "eyebrow" }, "Tipping Point · shared decision"),
     h("h1", null, DATA.question || spec.title),
     h("p", { class: "muted small" }, `Researched ${DATA.run_date || ""} · exported ${DATA.exported_at || ""}. Everything here runs in your browser. The page makes no network requests.`),
   );

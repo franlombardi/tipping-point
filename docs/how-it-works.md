@@ -1,4 +1,4 @@
-# How Decision Agent works, in plain language
+# How Tipping Point works, in plain language
 
 This is a walkthrough of every part of the project: what it does, why it is built that way, and what it costs. The last section lists questions an interviewer is likely to ask, with short answers.
 

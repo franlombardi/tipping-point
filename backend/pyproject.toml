@@ -1,7 +1,7 @@
 [project]
-name = "decision-agent-backend"
+name = "tipping-point-backend"
 version = "0.1.0"
-description = "Backend for Decision Agent: agents, orchestration and the decision engine"
+description = "Backend for Tipping Point: agents, orchestration and the decision engine"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
