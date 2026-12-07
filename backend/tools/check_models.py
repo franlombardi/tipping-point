@@ -19,7 +19,7 @@ from app.config import ModelsConfig, get_models_config, get_settings
 
 # OpenAI lists every kind of model (images, audio, embeddings). Text models start with these.
 OPENAI_TEXT_PREFIXES = ("gpt-", "o")
-OPENAI_SKIP = ("audio", "realtime", "image", "transcribe", "tts", "search", "embedding")
+OPENAI_SKIP = ("audio", "realtime", "live", "image", "transcribe", "tts", "search", "embedding")
 
 
 class Listed(BaseModel):

@@ -35,4 +35,5 @@ def test_without_families_compares_with_our_newest_model() -> None:
 def test_openai_filter_keeps_text_models_only() -> None:
     assert is_openai_text_model("gpt-6.2-sol")
     assert not is_openai_text_model("gpt-6-realtime")
+    assert not is_openai_text_model("gpt-live-1.1")
     assert not is_openai_text_model("text-embedding-4")
