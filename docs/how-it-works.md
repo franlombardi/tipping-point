@@ -70,7 +70,7 @@ One re-check costs about $0.06 to $0.08. See [ADR 0007](adr/0007-keep-track.md).
 
 The app runs on your PC, so sharing means sending a file. "Share as a web page" downloads **one HTML file** with the decision model, sliders, sources, fact-checks, devil's advocate and written answer. It opens in any browser without the app.
 
-For the sliders to work in that file, the engine runs in the page: `share/engine.js` is a line-by-line JavaScript port of the Python engine. To make sure the two never drift apart, Python generates 114 test cases with their answers (`share/fixtures.json`); a backend test fails if those go stale, and a frontend test fails if the JavaScript disagrees with any of them. The page also blocks every network request (Content-Security-Policy) and puts web text on screen as text only. See [ADR 0008](adr/0008-share-export.md) and the [example page](../share/examples/ev-lease-or-buy-georgia.html).
+For the sliders to work in that file, the engine runs in the page: `share/engine.js` is a line-by-line JavaScript port of the Python engine. To make sure the two never drift apart, Python generates 114 test cases with their answers (`share/fixtures.json`); a backend test fails if those go stale, and a frontend test fails if the JavaScript disagrees with any of them. The page also blocks every network request (Content-Security-Policy) and puts web text on screen as text only. See [ADR 0008](adr/0008-share-export.md) and the [example page](https://franlombardi.github.io/tipping-point/ev-lease-or-buy-georgia.html).
 
 ## Using it from an AI assistant (MCP)
 

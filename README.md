@@ -2,9 +2,13 @@
 
 **AI agents research your decision and show you what would change it.** A team of agents researches your question, shows its work live, and gives you a decision model you can play with, trust and keep.
 
+Ask "Should I lease or buy an EV in Georgia?" It asks about your situation, researches current prices, rates and incentives, and answers: **"Leasing wins by $10,238 over 3 years. But if the purchase price drops below $26,360, buying wins."** That number where the answer flips is the tipping point.
+
 ![Agents research "Should I lease or buy an EV in Georgia?" on a live map, then dragging the purchase price slider flips the answer from lease to buy](docs/demo/demo.gif)
 
-> Status: all three modes work end to end, with sharing. New here? Read the plain-language guide, [docs/how-it-works.md](docs/how-it-works.md), or open the [example shared decision](share/examples/ev-lease-or-buy-georgia.html) (download it and open it in a browser; the sliders work offline).
+**[Try a real decision in your browser](https://franlombardi.github.io/tipping-point/ev-lease-or-buy-georgia.html)**: move the sliders and watch the answer change. No install, no account.
+
+**Use it yourself:** it runs on your computer with your own Anthropic API key, about $0.30 per decision, and starts with one double-click on Windows or one command on macOS and Linux ([setup](#running-locally)). New here? The plain-language guide is [docs/how-it-works.md](docs/how-it-works.md).
 
 ## TL;DR for engineers
 
@@ -175,7 +179,7 @@ flowchart LR
 
 ### Share a decision
 
-- **One file, working sliders, no app needed.** "Share as a web page" downloads a single HTML file (about 50 KB) with the decision model, sliders, sources, fact-checks, devil's advocate and written answer. It opens in any browser, offline. Try the [example](share/examples/ev-lease-or-buy-georgia.html).
+- **One file, working sliders, no app needed.** "Share as a web page" downloads a single HTML file (about 50 KB) with the decision model, sliders, sources, fact-checks, devil's advocate and written answer. It opens in any browser, offline. Try the [example](https://franlombardi.github.io/tipping-point/ev-lease-or-buy-georgia.html) (the same file, served by GitHub Pages).
 - **Same math, proven.** The page runs a JavaScript port of the decision engine. Python stays the source of truth: it generates 114 test cases with answers, and CI fails if the JavaScript disagrees with any of them or the cases go stale.
 - **Safe to open.** Web text is shown as text only, and the page blocks every network request. See [ADR 0008](docs/adr/0008-share-export.md).
 
