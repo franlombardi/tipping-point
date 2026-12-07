@@ -61,16 +61,26 @@ flowchart TD
     P --> R1["Researcher 1 (fast)"]
     P --> R2["Researcher 2 (fast)"]
     P --> R3["Researcher 3 (fast)"]
-    R1 & R2 & R3 -- "cited notes" --> W["Writer (smart)<br/>structured, cited answer"]
+    R1 & R2 & R3 -- "cited notes" --> M{"Decide mode?"}
+    M -- "no" --> W["Writer (smart)"]
+    M -- "yes" --> MO["Modeler (smart)<br/>fills a typed template"]
+    MO --> F["Fact-checker (balanced)<br/>confidence labels"]
+    F --> E["Decision engine<br/>tested Python, $0"]
+    E --> D["Devil's advocate (balanced)"]
+    E --> W
     W --> C{"Code checks every citation"}
-    C --> A["Answer"]
+    D --> A["Answer + decision model<br/>with sliders"]
+    C --> A
 ```
 
 - **A team, not one chatbot.** Researchers work in parallel on separate sub-questions, using Claude's web search with citations. Each one is told what its teammates cover, so they don't overlap.
+- **The AI never does the math.** In Decide mode a modeler agent fills in a typed template (lease vs buy, rent vs buy, refinance, job offer, or weighted criteria), and plain, unit-tested Python computes the totals, the tipping points ("leasing wins if the payment is below $348") and which inputs matter most.
+- **Sliders you can trust.** Every input is a slider with its source and a confidence label (you said, verified, likely, uncertain, assumed). Moving one asks the same tested engine to recompute, so the page never does its own math.
+- **A fact-checker and a devil's advocate.** One agent re-checks each sourced number against its source. Another makes the strongest honest case for the option that lost.
 - **Typed handoffs.** Agents pass work to each other as JSON that must match a schema (structured outputs), never as free text.
-- **Citations that code checks.** Every cited source gets a number, and the writer may only use those numbers. Code removes any it invents, so a made-up source can't reach you.
+- **Citations that code checks.** Every cited source gets one number, used the same way on sliders, in the advocate's case and in the answer. Code removes any number an agent invents, so a made-up source can't reach you.
 - **The thinking map.** Every step is a typed event, saved to SQLite and streamed live to the browser. The map is drawn from those events, so any past run can be replayed step by step. Click a box to see its searches, findings, model, time and cost.
-- **Budget and failure rules.** Each run has a dollar cap. One researcher failing doesn't sink the run. A typical run costs about $0.20.
+- **Budget and failure rules.** Each run has a dollar cap. One researcher failing doesn't sink the run. A research run costs about $0.20, a decision run about $0.30.
 - **No model names in code.** Agents ask for a tier, and `backend/config/models.yaml` decides which model fills it.
 
 Design decisions: [docs/adr](docs/adr).

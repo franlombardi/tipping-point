@@ -5,7 +5,7 @@ import type { Edge, Node } from "@xyflow/react";
 import { hostname, type AgentState, type RunState } from "./events";
 
 export type NodeStatus = "active" | "done" | "failed" | "waiting";
-export type NodeKind = "question" | "agent" | "you" | "search" | "answer";
+export type NodeKind = "question" | "agent" | "you" | "search" | "code" | "answer";
 
 export type MapNodeData = {
   kind: NodeKind;
@@ -27,6 +27,10 @@ const ROLE_LABEL: Record<string, string> = {
   intake: "Intake",
   planner: "Planner",
   writer: "Writer",
+  modeler: "Modeler",
+  "fact-checker": "Fact-checker",
+  engine: "Decision engine",
+  "devils-advocate": "Devil's advocate",
 };
 
 export function agentLabel(id: string): string {
@@ -164,19 +168,55 @@ export function buildGraph(state: RunState, selectedId: string | null): { nodes:
     y = bottom;
   }
 
-  const writer = state.agents.writer;
-  if (writer) {
+  // Decide mode: modeler -> fact-checker -> engine (code), then advocate and writer side by side.
+  const researchEnds = researchers.map((id) => {
+    const last = state.agents[id].searches.length - 1;
+    return last >= 0 ? `${id}:s${last}` : id;
+  });
+  let feeders = researchEnds.length ? researchEnds : [previous];
+  const chain: [string, string][] = [
+    ["modeler", state.decision ? state.decision.spec.title : "Building the decision model"],
+    ["fact-checker", checksSummary(state)],
+    ["engine", engineSummary(state)],
+  ];
+  for (const [id, subtitle] of chain) {
+    const a = state.agents[id];
+    if (!a) continue;
     y += ROW;
     nodes.push(
-      node("writer", 0, y, { kind: "agent", title: "Writer", subtitle: "Combining the findings", meta: agentMeta(writer), status: writer.status }, selectedId),
+      node(
+        id,
+        0,
+        y,
+        {
+          kind: id === "engine" ? "code" : "agent",
+          title: agentLabel(id),
+          subtitle,
+          meta: id === "engine" ? "Tested Python · $0" : agentMeta(a),
+          status: a.status,
+        },
+        selectedId,
+      ),
     );
-    for (const id of researchers) {
-      const last = state.agents[id].searches.length - 1;
-      edges.push(edge(last >= 0 ? `${id}:s${last}` : id, "writer", writer.status === "active"));
-    }
-    previous = "writer";
+    for (const f of feeders) edges.push(edge(f, id, a.status === "active"));
+    feeders = [id];
+    previous = id;
   }
 
+  const finals = [
+    ["devils-advocate", state.advocate ? `For: ${state.advocate.case_for}` : "Arguing the other side"],
+    ["writer", "Combining the findings"],
+  ].filter(([id]) => state.agents[id]);
+  if (finals.length) {
+    y += ROW;
+    finals.forEach(([id, subtitle], i) => {
+      const a = state.agents[id];
+      const x = (i - (finals.length - 1) / 2) * COLUMN;
+      nodes.push(node(id, x, y, { kind: "agent", title: agentLabel(id), subtitle, meta: agentMeta(a), status: a.status }, selectedId));
+      for (const f of feeders) edges.push(edge(f, id, a.status === "active"));
+    });
+    feeders = finals.map(([id]) => id);
+  }
   if (state.answer) {
     y += ROW;
     nodes.push(
@@ -194,8 +234,20 @@ export function buildGraph(state: RunState, selectedId: string | null): { nodes:
         selectedId,
       ),
     );
-    edges.push(edge(previous, "answer"));
+    for (const f of feeders) edges.push(edge(f, "answer"));
   }
 
   return { nodes, edges };
+}
+
+function checksSummary(state: RunState): string {
+  if (!state.checks) return "Checking every sourced number";
+  const count = (v: string) => state.checks!.filter((c) => c.verdict === v).length;
+  return `${count("verified")} verified · ${count("likely")} likely · ${count("uncertain")} uncertain`;
+}
+
+function engineSummary(state: RunState): string {
+  const ev = state.decision?.analysis.evaluation;
+  if (!ev) return "Computing";
+  return ev.winner < 0 ? "A tie" : `${ev.options[ev.winner].name} wins`;
 }

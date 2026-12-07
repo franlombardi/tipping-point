@@ -1,6 +1,9 @@
 """Runs the research team, step by step, in plain Python (see ADR 0001 and 0003).
 
-    intake -> (user answers) -> planner -> researchers in parallel -> writer
+    intake -> (user answers) -> planner -> researchers in parallel -> ...
+        understand mode: writer
+        decide mode:     modeler -> fact-checker -> decision engine (code)
+                         -> devil's advocate and writer in parallel
 
 The model decides what to search and what to write. This code decides the order,
 the parallelism, the budget checks and what happens on failure.
@@ -9,11 +12,16 @@ the parallelism, the budget checks and what happens on failure.
 import asyncio
 import logging
 
+from app.agents.devils_advocate import run_devils_advocate
+from app.agents.fact_checker import run_fact_checker
 from app.agents.intake import IntakeResult, run_intake
+from app.agents.modeler import run_modeler
 from app.agents.planner import run_planner
 from app.agents.researcher import run_researcher
-from app.agents.writer import run_writer
+from app.agents.writer import SourceRef, build_notes, run_writer
 from app.config import ModelsConfig, Settings
+from app.engine.analysis import analyze
+from app.engine.summary import describe
 from app.providers.base import Provider, ResearchResult
 from app.runs import Run
 
@@ -98,9 +106,87 @@ async def execute_run(
         if not findings:
             raise RuntimeError("Every researcher failed")
 
+        notes, sources = build_notes(findings)
         run.check_budget()
-        await run_writer(run, context=context, findings=findings, provider=provider, models=models)
+        if intake.mode == "decide":
+            await decide(
+                run, context=context, notes=notes, sources=sources, provider=provider, models=models
+            )
+        else:
+            await run_writer(
+                run, context=context, notes=notes, sources=sources, provider=provider, models=models
+            )
         await run.emit("run.finished", total_cost_usd=run.total_cost_usd)
     except Exception as exc:
         logger.exception("Run %s failed", run.id)
         await run.emit("run.failed", error=f"{type(exc).__name__}: {exc}")
+
+
+async def decide(
+    run: Run,
+    *,
+    context: str,
+    notes: str,
+    sources: list[SourceRef],
+    provider: Provider,
+    models: ModelsConfig,
+) -> None:
+    """Build the decision model, check its numbers, compute it, then argue and explain."""
+    spec = await run_modeler(
+        run, context=context, notes=notes, sources=sources, provider=provider, models=models
+    )
+    run.check_budget()
+    await run_fact_checker(run, spec=spec, sources=sources, provider=provider, models=models)
+
+    # The decision engine is plain code; it appears on the map like an agent, at zero cost.
+    await run.emit("agent.started", "engine", task="Compute the result", tier=None)
+    analysis = analyze(spec)
+    await run.emit(
+        "decision.ready",
+        "engine",
+        spec=spec.model_dump(),
+        analysis=analysis.model_dump(),
+        sources=[s.model_dump() for s in sources],
+    )
+    ev = analysis.evaluation
+    await run.emit(
+        "agent.finished",
+        "engine",
+        winner=ev.options[ev.winner].name if ev.winner >= 0 else None,
+        margin=ev.margin,
+        tipping_points=len(analysis.tipping_points),
+    )
+
+    run.check_budget()
+    summary = describe(spec, analysis)
+    loser = spec.options[1] if ev.winner == 0 else spec.options[0]
+    advocate, writer = await asyncio.gather(
+        run_devils_advocate(
+            run,
+            context=context,
+            notes=notes,
+            decision=summary,
+            case_for=loser,
+            sources=sources,
+            provider=provider,
+            models=models,
+        ),
+        run_writer(
+            run,
+            context=context,
+            notes=notes,
+            sources=sources,
+            provider=provider,
+            models=models,
+            decision=summary,
+        ),
+        return_exceptions=True,
+    )
+    # The devil's advocate is a bonus; only the writer is required.
+    if isinstance(advocate, BaseException):
+        logger.warning("Devil's advocate failed: %s", advocate)
+        await run.emit(
+            "agent.failed", "devils-advocate", error=f"{type(advocate).__name__}: {advocate}"
+        )
+    if isinstance(writer, BaseException):
+        raise writer

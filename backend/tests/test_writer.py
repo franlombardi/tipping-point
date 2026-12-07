@@ -44,7 +44,7 @@ def test_uncited_search_results_are_not_offered_to_the_writer() -> None:
     assert sources == []
 
 
-def test_finalize_drops_invented_ids_and_renumbers_in_reading_order() -> None:
+def test_finalize_drops_invented_ids_and_keeps_shared_numbers() -> None:
     _, sources = build_notes(
         [("Q", result(AnswerSegment(text="x", citations=[cite(A), cite(B)]), sources=[A, B]))]
     )
@@ -65,7 +65,8 @@ def test_finalize_drops_invented_ids_and_renumbers_in_reading_order() -> None:
     )
     final = finalize(answer, sources)
     points = final.answer.sections[0].points
-    assert [p.source_ids for p in points] == [[1], [2, 1], []]
-    assert [(s.id, s.url) for s in final.sources] == [(1, B.url), (2, A.url)]
+    # Numbers stay as in the notes, so every agent and the UI share one source list.
+    assert [p.source_ids for p in points] == [[2], [1, 2], []]
+    assert [(s.id, s.url) for s in final.sources] == [(1, A.url), (2, B.url)]
     assert final.unsupported_citations == 1
     assert final.uncited_points == 1

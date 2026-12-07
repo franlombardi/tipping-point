@@ -16,6 +16,9 @@ export const EVENT_TYPES = [
   "cost.updated",
   "agent.finished",
   "agent.failed",
+  "facts.checked",
+  "decision.ready",
+  "advocate.ready",
   "answer.ready",
   "run.finished",
   "run.failed",
@@ -60,6 +63,72 @@ export type FinalAnswer = {
   uncited_points: number;
 };
 
+// Decision engine (mirrors backend/app/engine/spec.py).
+export type Unit =
+  | "usd"
+  | "usd_per_month"
+  | "usd_per_year"
+  | "usd_per_mile"
+  | "percent"
+  | "years"
+  | "miles_per_year"
+  | "index"
+  | "score";
+export type Confidence = "verified" | "likely" | "uncertain" | "user" | "assumed";
+export type Variable = {
+  key: string;
+  label: string;
+  unit: Unit;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  help: string;
+  source_ids: number[];
+  confidence: Confidence;
+  note: string;
+};
+export type DecisionSpec = { template: string; title: string; options: string[]; variables: Variable[] };
+export type LineItem = { label: string; amount: number };
+export type Evaluation = {
+  metric: string;
+  better: "lower" | "higher";
+  options: { name: string; total: number; breakdown: LineItem[] }[];
+  winner: number;
+  margin: number;
+};
+export type TippingPoint = {
+  key: string;
+  label: string;
+  unit: Unit;
+  value: number;
+  current: number;
+  winner_below: string;
+  winner_above: string;
+};
+export type Sensitivity = {
+  key: string;
+  label: string;
+  unit: Unit;
+  advantage_at_min: number;
+  advantage_at_max: number;
+  swing: number;
+};
+export type Analysis = { evaluation: Evaluation; tipping_points: TippingPoint[]; sensitivity: Sensitivity[] };
+export type Decision = { spec: DecisionSpec; analysis: Analysis; sources: SourceRef[] };
+export type AppliedCheck = {
+  key: string;
+  label: string;
+  verdict: "verified" | "likely" | "uncertain";
+  reason: string;
+  before: number;
+  after: number;
+};
+export type Advocate = {
+  case_for: string;
+  advocacy: { headline: string; points: Point[]; what_would_change_it: string[] };
+};
+
 export type SearchStep = {
   query: string;
   status: "searching" | "done" | "error";
@@ -99,6 +168,9 @@ export type RunState = {
   answersSkipped: boolean;
   plan: SubQuestion[];
   answer: FinalAnswer | null;
+  decision: Decision | null;
+  checks: AppliedCheck[] | null;
+  advocate: Advocate | null;
   costUsd: number;
   error: string | null;
 };
@@ -117,6 +189,9 @@ export const initialRunState: RunState = {
   answersSkipped: false,
   plan: [],
   answer: null,
+  decision: null,
+  checks: null,
+  advocate: null,
   costUsd: 0,
   error: null,
 };
@@ -205,6 +280,12 @@ export function applyEvent(prev: RunState, event: RunEvent): RunState {
       }));
     case "agent.failed":
       return updateAgent(state, agent, () => ({ status: "failed", error: String(d.error ?? "Failed") }));
+    case "facts.checked":
+      return { ...state, checks: (d.checks as AppliedCheck[]) ?? [] };
+    case "decision.ready":
+      return { ...state, decision: d as unknown as Decision };
+    case "advocate.ready":
+      return { ...state, advocate: d as unknown as Advocate };
     case "answer.ready":
       return { ...state, answer: d as unknown as FinalAnswer };
     case "run.finished":
@@ -225,5 +306,32 @@ export function hostname(url: string): string {
     return new URL(url).hostname.replace(/^www\./, "");
   } catch {
     return url;
+  }
+}
+
+/** Mirrors backend/app/engine/summary.py fmt(). */
+export function formatValue(value: number, unit: Unit): string {
+  const n = (digits: number) => value.toLocaleString("en-US", { maximumFractionDigits: digits });
+  // Money puts the minus sign before the dollar sign: -$16,265, not $-16,265.
+  const sign = value < 0 ? "-" : "";
+  const money = (digits: number) =>
+    `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+  switch (unit) {
+    case "usd":
+      return money(0);
+    case "usd_per_month":
+      return `${money(0)}/mo`;
+    case "usd_per_year":
+      return `${money(0)}/yr`;
+    case "usd_per_mile":
+      return `${money(2)}/mi`;
+    case "percent":
+      return `${n(2)}%`;
+    case "years":
+      return `${n(1)} yr`;
+    case "miles_per_year":
+      return `${n(0)} mi/yr`;
+    default:
+      return n(1);
   }
 }

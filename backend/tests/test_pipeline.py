@@ -46,11 +46,8 @@ async def test_team_runs_in_order_and_pauses_for_answers(store: RunStore) -> Non
     ]
     assert t.index("intake.answered") < t.index("plan.ready") < t.index("answer.ready")
     assert t[-1] == "run.finished"
-    researchers = {e.agent for e in run.events if e.type == "agent.started"} - {
-        "intake",
-        "planner",
-        "writer",
-    }
+    started = [e.agent for e in run.events if e.type == "agent.started"]
+    researchers = {a for a in started if a and a.startswith("researcher-")}
     assert researchers == {"researcher-1", "researcher-2", "researcher-3"}
     # The user's answer reaches every later agent.
     assert all("Over 15,000" in c["prompt"] for c in provider.research_calls)
@@ -61,16 +58,23 @@ async def test_team_runs_in_order_and_pauses_for_answers(store: RunStore) -> Non
     assert "What does Georgia charge EV owners?" in teammates
     assert "What EV tax credit applies?" in own and "What EV tax credit applies?" not in teammates
     tiers = {c["output"]: c["tier"] for c in provider.structured_calls}
-    assert tiers == {"IntakeResult": "balanced", "Plan": "balanced", "WrittenAnswer": "smart"}
+    assert tiers == {
+        "IntakeResult": "balanced",
+        "Plan": "balanced",
+        "ModelDraft": "smart",
+        "FactCheck": "balanced",
+        "Advocacy": "balanced",
+        "WrittenAnswer": "smart",
+    }
 
 
 async def test_run_cost_adds_up_every_call(store: RunStore) -> None:
     run = store.create("Lease or buy an EV in Georgia?")
     await run_answering(run, FakeProvider(), {})
-    # intake + planner on Sonnet: 1k in * $2/M + 200 out * $10/M = $0.004 each
-    # 3 researchers on Haiku: $0.001 + $0.0005 + 2 searches * $0.01 = $0.0215 each
-    # writer on Opus: 1k in * $4/M + 200 out * $20/M = $0.008
-    assert run.total_cost_usd == pytest.approx(0.004 * 2 + 0.0215 * 3 + 0.008)
+    # Sonnet calls (intake, planner, fact-checker, advocate): 1k in * $2/M + 200 out * $10/M
+    # = $0.004 each. 3 researchers on Haiku: $0.001 + $0.0005 + 2 searches * $0.01 = $0.0215
+    # each. Opus calls (modeler, writer): 1k in * $4/M + 200 out * $20/M = $0.008 each.
+    assert run.total_cost_usd == pytest.approx(0.004 * 4 + 0.0215 * 3 + 0.008 * 2)
     assert run.events[-1].data["total_cost_usd"] == run.total_cost_usd
 
 

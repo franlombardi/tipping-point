@@ -1,7 +1,7 @@
 """Writer agent: combines the researchers' notes into one clear, cited answer.
 
 The writer may only cite sources a researcher actually cited. Each source gets a
-number ([S1], [S2] ...) and the writer's structured answer refers to those numbers.
+number ([S1], [S2] ...) and every agent's structured output refers to those numbers.
 Code then checks every number: any the writer invented are removed and counted,
 so a made-up citation can never reach the user.
 """
@@ -85,30 +85,20 @@ def build_notes(findings: list[tuple[str, ResearchResult]]) -> tuple[str, list[S
 
 
 def finalize(answer: WrittenAnswer, sources: list[SourceRef]) -> FinalAnswer:
-    """Drop invented source numbers, then renumber the cited sources 1, 2, 3 in reading order."""
-    known = {s.id: s for s in sources}
-    renumber: dict[int, int] = {}
+    """Drop any source number the writer invented. Numbers stay the same as in the notes,
+    so the answer, the decision model and the devil's advocate all share one source list."""
+    known = {s.id for s in sources}
     unsupported = 0
     uncited = 0
     for section in answer.sections:
         for point in section.points:
-            kept: list[int] = []
-            for sid in point.source_ids:
-                if sid not in known:
-                    unsupported += 1
-                    continue
-                new_id = renumber.setdefault(sid, len(renumber) + 1)
-                if new_id not in kept:
-                    kept.append(new_id)
+            kept = list(dict.fromkeys(sid for sid in point.source_ids if sid in known))
+            unsupported += sum(1 for sid in point.source_ids if sid not in known)
             point.source_ids = kept
             if not kept:
                 uncited += 1
-    used = [
-        known[old].model_copy(update={"id": new})
-        for old, new in sorted(renumber.items(), key=lambda kv: kv[1])
-    ]
     return FinalAnswer(
-        answer=answer, sources=used, unsupported_citations=unsupported, uncited_points=uncited
+        answer=answer, sources=sources, unsupported_citations=unsupported, uncited_points=uncited
     )
 
 
@@ -118,6 +108,9 @@ tagged with source numbers like [S3].
 
 Rules:
 - Lead with the direct answer. Be specific to the user's situation.
+- If a decision model result is given, it was computed by tested code from the numbers
+  shown. Your headline must agree with it. Never redo or contradict its math; explain it,
+  and mention the tipping points that matter.
 - Every factual point lists the numbers of the sources that support it (source_ids).
   Use only numbers from the Sources list. Never invent a source or a number.
 - If the notes don't support something, leave it out or put it in caveats.
@@ -133,15 +126,19 @@ async def run_writer(
     run: Run,
     *,
     context: str,
-    findings: list[tuple[str, ResearchResult]],
+    notes: str,
+    sources: list[SourceRef],
     provider: Provider,
     models: ModelsConfig,
+    decision: str | None = None,
 ) -> FinalAnswer:
     await run.emit("agent.started", AGENT, task="Write the answer", tier="smart")
-    notes, sources = build_notes(findings)
+    prompt = f"{context}\n\n# Research notes\n{notes}"
+    if decision:
+        prompt += f"\n\n# Decision model result (computed by code)\n{decision}"
     result = await provider.structured(
         system=SYSTEM_PROMPT,
-        prompt=f"{context}\n\n# Research notes\n{notes}",
+        prompt=prompt,
         tier="smart",
         output=WrittenAnswer,
         effort="medium",

@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 
+import AdvocateCard from "@/components/AdvocateCard";
 import AnswerView from "@/components/AnswerView";
 import ClarifyingQuestions from "@/components/ClarifyingQuestions";
+import DecisionView from "@/components/DecisionView";
 import NodeDetails from "@/components/NodeDetails";
 import RecentRuns, { type RunSummary } from "@/components/RecentRuns";
 import ThinkingMap from "@/components/ThinkingMap";
@@ -246,6 +248,8 @@ export default function Home() {
         </aside>
       </div>
 
+      {state.decision && <DecisionView key={state.runId} decision={state.decision} checks={state.checks} />}
+      {state.advocate && state.decision && <AdvocateCard advocate={state.advocate} sources={state.decision.sources} />}
       {state.answer && <AnswerView final={state.answer} />}
     </main>
   );

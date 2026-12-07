@@ -65,6 +65,71 @@ ANSWER = {
 }
 
 
+MODEL_DRAFT = {
+    "template": "lease_vs_buy",
+    "title": "Lease or buy an EV",
+    "option_a": "Lease",
+    "option_b": "Buy",
+    "inputs": [
+        {
+            "key": "purchase_price",
+            "value": 42000,
+            "basis": "sourced",
+            "source_ids": [1],
+            "note": "Typical price.",
+        },
+        {
+            "key": "annual_miles",
+            "value": 16000,
+            "basis": "user",
+            "source_ids": [],
+            "note": "You said over 15,000.",
+        },
+        {
+            "key": "sales_tax",
+            "value": 6.6,
+            "basis": "sourced",
+            "source_ids": [2, 99],
+            "note": "Georgia TAVT.",
+        },
+        {"key": "bogus", "value": 1, "basis": "estimate", "source_ids": [], "note": "?"},
+    ],
+    "criteria": [],
+}
+
+FACT_CHECK = {
+    "checks": [
+        {
+            "key": "purchase_price",
+            "verdict": "verified",
+            "reason": "Stated by the source.",
+            "corrected_value": None,
+            "corrected_source_ids": [],
+        },
+        {
+            "key": "sales_tax",
+            "verdict": "verified",
+            "reason": "Georgia TAVT is 7%.",
+            "corrected_value": 7.0,
+            "corrected_source_ids": [2],
+        },
+        {
+            "key": "annual_miles",
+            "verdict": "uncertain",
+            "reason": "Not in sources.",
+            "corrected_value": None,
+            "corrected_source_ids": [],
+        },
+    ]
+}
+
+ADVOCACY = {
+    "headline": "Leasing keeps you flexible.",
+    "points": [{"text": "Battery tech improves fast.", "source_ids": [1, 42]}],
+    "what_would_change_it": ["You drive under 10,000 miles a year."],
+}
+
+
 class FakeProvider:
     name = "anthropic"
 
@@ -78,6 +143,9 @@ class FakeProvider:
             "IntakeResult": intake if intake is not None else INTAKE_WITH_QUESTIONS,
             "Plan": PLAN,
             "WrittenAnswer": ANSWER,
+            "ModelDraft": MODEL_DRAFT,
+            "FactCheck": FACT_CHECK,
+            "Advocacy": ADVOCACY,
         }
         self.fail_research_on = fail_research_on
         self.structured_calls: list[dict[str, Any]] = []

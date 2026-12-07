@@ -21,6 +21,7 @@ const KIND_LABEL: Record<NodeKind, string> = {
   agent: "Agent",
   you: "Your input",
   search: "Web search",
+  code: "Tested code",
   answer: "Result",
 };
 
@@ -46,7 +47,11 @@ function StepNode({ data }: NodeProps<MapNode>) {
       className={`rounded-lg border bg-white px-3 text-left dark:bg-zinc-900 ${small ? "py-1.5" : "py-2"} ${
         STATUS_STYLE[data.status]
       } ${data.selected ? "ring-2 ring-zinc-900 dark:ring-zinc-100" : ""} ${
-        data.kind === "answer" ? "bg-emerald-50 dark:bg-emerald-950" : ""
+        data.kind === "answer"
+          ? "bg-emerald-50 dark:bg-emerald-950"
+          : data.kind === "code"
+            ? "bg-violet-50 dark:bg-violet-950"
+            : ""
       }`}
     >
       <Handle type="target" position={Position.Top} className="!opacity-0" />

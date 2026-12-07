@@ -15,6 +15,9 @@ from sse_starlette.sse import EventSourceResponse
 
 from app.config import get_models_config, get_settings
 from app.db import Database, make_engine
+from app.engine.analysis import analyze
+from app.engine.spec import Analysis, DecisionSpec
+from app.engine.templates import TEMPLATES
 from app.orchestrator import execute_run
 from app.providers.anthropic_provider import AnthropicProvider
 from app.providers.base import Provider
@@ -119,6 +122,19 @@ def answer_questions(run_id: str, request: AnswersRequest, store: StoreDep) -> d
     if not run.submit_answers(request.answers):
         raise HTTPException(409, "This run is not waiting for answers")
     return {"accepted": True}
+
+
+@app.post("/recompute")
+def recompute(spec: DecisionSpec) -> Analysis:
+    """Re-run the decision engine with new slider values. Pure code: fast and free."""
+    template = TEMPLATES.get(spec.template)
+    if template is None:
+        raise HTTPException(422, f"Unknown template {spec.template!r}")
+    if not template.dynamic:
+        missing = {d.key for d in template.var_defs} - set(spec.values())
+        if missing:
+            raise HTTPException(422, f"Missing inputs: {sorted(missing)}")
+    return analyze(spec)
 
 
 def sse(event: RunEvent) -> dict[str, str]:

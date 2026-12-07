@@ -106,6 +106,30 @@ export default function NodeDetails({ state, nodeId }: { state: RunState; nodeId
           ))}
         </ol>
       )}
+      {agentId === "fact-checker" && state.checks && (
+        <ul className="flex flex-col gap-2">
+          {state.checks.map((c) => (
+            <li key={c.key}>
+              <div>
+                <span className="font-medium">{c.label}</span>{" "}
+                <span className="text-zinc-500">
+                  {c.verdict}
+                  {c.before !== c.after && `, corrected ${c.before} to ${c.after}`}
+                </span>
+              </div>
+              <div className="text-zinc-600 dark:text-zinc-400">{c.reason}</div>
+            </li>
+          ))}
+          {state.checks.length === 0 && <li className="text-zinc-500">No sourced numbers to check.</li>}
+        </ul>
+      )}
+      {agentId === "engine" && state.decision && (
+        <p className="text-zinc-600 dark:text-zinc-400">
+          Plain Python, no AI: it computed {state.decision.analysis.evaluation.metric.toLowerCase()} for each option, found{" "}
+          {state.decision.analysis.tipping_points.length} tipping points and ranked what matters most. The sliders below call the
+          same code.
+        </p>
+      )}
       {findings && (
         <div>
           <h4 className="mb-1 font-medium">Findings</h4>
