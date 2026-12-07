@@ -110,10 +110,13 @@ def test_citation_links_become_segments_like_claude() -> None:
     assert "](https://" not in text, "inline markdown links are removed from the notes"
     first, second = segments[0], segments[1]
     assert first.citations[0].url == "https://dor.georgia.gov/ev"
-    assert first.citations[0].cited_text == "It is about $238 for 2026"
+    assert first.citations[0].cited_text == (
+        "Georgia charges an annual EV fee. It is about $238 for 2026"
+    )
     # Two links in a row back the same claim.
     assert [c.url for c in second.citations] == ["https://a.com/x", "https://b.com/y"]
     assert second.citations[1].cited_text == "Leases are taxed differently"
+    assert second.citations[0].cited_text == "Leases are taxed differently"
 
 
 def test_sources_include_every_page_consulted() -> None:

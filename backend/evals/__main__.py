@@ -114,7 +114,11 @@ async def main() -> None:
 
     print(f"\nPassed {sum(r.passed for r in results)}/{len(results)}, spent ${run.cost_usd:.3f}")
     for suite in suites:
-        metrics = report.suite_metrics(suite, [r for r in results if r.suite == suite])
+        metrics = report.suite_metrics(
+            suite,
+            [r for r in results if r.suite == suite],
+            openai_research=routes["fast"] == "openai",
+        )
         print(f"{report.SUITE_NAMES[suite]}: " + "; ".join(f"{k} {v}" for k, v in metrics.items()))
     if skipped := total - len(results):
         print(f"Skipped {skipped} cases: budget of ${args.max_usd:.2f} reached")

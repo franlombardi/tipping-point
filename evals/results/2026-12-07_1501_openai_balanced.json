@@ -1,0 +1,148 @@
+{
+  "started_at": "2026-12-07T15:01:37.632529Z",
+  "provider": "openai",
+  "preset": "balanced",
+  "models": {
+    "fast": "openai/gpt-6-luna",
+    "balanced": "openai/gpt-6.2-sol",
+    "smart": "openai/gpt-6.2-astra"
+  },
+  "judge": "anthropic/claude-sonnet-5-5",
+  "suites": [
+    "end_to_end"
+  ],
+  "cases": [
+    {
+      "suite": "end_to_end",
+      "id": "refinance-decide",
+      "passed": true,
+      "score": 0.833,
+      "details": {
+        "finished": true,
+        "mode": "decide",
+        "mode_ok": true,
+        "invented_citations": 0,
+        "citation_support": 0.833,
+        "claims": [
+          {
+            "claim": "Part of the monthly relief comes from spreading payments over three more years. A longer term can lower the payment while increasing total interest over the life of the loan.",
+            "verdict": "partial",
+            "quotes": [
+              "Set the comparison period to the number of months you expect to keep the loan—until you expect to sell, refinance again, or otherwise pay it off. Compare the current mortgage with the actual refinance offer over that same period, not just by monthly payment or by total scheduled interest over different loan terms. Freddie Mac cautions that a lower payment can come from extending the term, which may increase total interest.",
+              "A simple “closing costs ÷ monthly savings” break-even can be a quick screen, but it can miss differences in loan term and remaining balance. Freddie Mac says this shortcut is not suitable for every refinance, including some term-reduction or cash-out cases."
+            ]
+          },
+          {
+            "claim": "Compare principal and interest and mortgage insurance on your current statement and the lender’s Loan Estimate. Use the same property taxes and homeowners insurance for both: a quote that leaves them out of escrow can look cheaper even though you still owe those bills.",
+            "verdict": "supported",
+            "quotes": [
+              "Information to gather - **Current mortgage statement:** unpaid principal balance, interest rate (and next adjustment date if adjustable), remaining term, required monthly principal-and-interest payment, mortgage-insurance charge, escrow amount, and total payment due. Check the payment breakdown and recent payment history; statements generally show how payments were allocated among principal, interest, and escrow.",
+              "Each refinance quote’s Loan Estimate:** compare the proposed loan amount, rate, term, monthly principal and interest, mortgage insurance, estimated escrow, and estimated total monthly payment. Check which taxes and insurance are included in escrow—and which would be paid separately.",
+              "### How to separate the changes Principal and interest, mortgage insurance, property taxes, and homeowners insurance are distinct parts of the overall housing payment. A refinance may change the first three; taxes and homeowners insurance are property costs that exist whether or not you refinance. Escrow is how some of those bills are collected and paid—not an additional fee on top of the taxes and insurance themselves.",
+              "For a like-for-like monthly comparison, compare **principal and interest**, **mortgage insurance**, and **taxes and homeowners insurance** separately, then add them up. If one quote excludes escrow or uses different tax or insurance estimates, its displayed total may look lower without reflecting lower underlying housing costs. Escrow payments can also change when tax bills or insurance premiums change."
+            ]
+          },
+          {
+            "claim": "Separate refinance fees from prepaid taxes, insurance and escrow deposits. If fees are added to the new loan balance, don’t count them again as cash paid upfront.",
+            "verdict": "supported",
+            "quotes": [
+              "- If refinance fees are rolled into the new loan, they increase the amount borrowed and are reflected in both its payments and its remaining balance. **Don’t add those financed fees again as a separate upfront cost.** If fees are paid in cash, include them as cash paid at closing. CFPB notes that “no closing cost” offers may instead have higher payments; check how the costs are handled.",
+              "Check whether quoted closing amounts include prepaid taxes, insurance, or escrow deposits: these can affect cash needed at closing, but aren’t necessarily lender or transaction fees. Compare like with like, and avoid counting the same item twice."
+            ]
+          }
+        ]
+      },
+      "cost_usd": 0.164472,
+      "judge_cost_usd": 0.004134,
+      "latency_s": 54.8,
+      "error": null
+    },
+    {
+      "suite": "end_to_end",
+      "id": "fed-understand",
+      "passed": false,
+      "score": 0.0,
+      "details": {
+        "finished": true,
+        "mode": "understand",
+        "mode_ok": true,
+        "invented_citations": 0,
+        "citation_support": null,
+        "claims": []
+      },
+      "cost_usd": 0.135957,
+      "judge_cost_usd": 0.0,
+      "latency_s": 27.7,
+      "error": null
+    },
+    {
+      "suite": "end_to_end",
+      "id": "rav4-decide",
+      "passed": false,
+      "score": 0.786,
+      "details": {
+        "finished": true,
+        "mode": "decide",
+        "mode_ok": true,
+        "invented_citations": 0,
+        "citation_support": 0.786,
+        "claims": [
+          {
+            "claim": "The CR-V has 41 inches of rear legroom. Cargo space behind its rear seats depends on the powertrain: 39.3 cubic feet in gas trims and 36.3 in hybrids.",
+            "verdict": "partial",
+            "quotes": [
+              "ft. behind the rear seats, while hybrid trims list 36.3. The **Forester** offers 39.4 inches of rear legroom and a notably tall, useful cargo area: 27.5–29.6 cu. ft. with seats up and 69.1–74.4 cu. ft. folded, depending on trim. The **RAV4** lists up to 37.8 cu. ft. behind the rear seats. The redesigned **CX-5** lists 33.7 cu. ft. behind the rear seats and 66.5 folded. These cargo figures are not perfectly apples-to-apples because measurement methods and trim configurations can differ."
+            ]
+          },
+          {
+            "claim": "If you use child seats, the redesigned RAV4 earned mostly B grades in Cars.com’s installation test. Your seat and the front passenger’s seating position may give you a different result.",
+            "verdict": "supported",
+            "quotes": [
+              "Child-seat access:** A Cars.com test gave the redesigned 2026 RAV4 mostly B grades in its car-seat check, but fit and ease depend on the specific child seat and front-seat position. For any finalist, bring your own seat(s) and test installation and buckle access in person—especially if you need multiple seats across."
+            ]
+          },
+          {
+            "claim": "The 2026 RAV4 starts at $31,900 MSRP. That is a starting price, not an out-the-door quote for the trim you want.",
+            "verdict": "supported",
+            "quotes": [
+              "U.S. price and five-year cost notes - **Published starting prices (2026 model year):** Toyota RAV4 starts at **$31,900 MSRP**; the CR-V LX starts at **$30,920 MSRP** or **$32,370 including destination**; Subaru lists Forester Base at **$29,995**; Mazda lists CX-5 2.5 S at **$29,990 MSRP**, plus **$1,595 destination**. These are entry trims, not a like-for-like equipment comparison."
+            ]
+          },
+          {
+            "claim": "Edmunds estimates $40,750 over five years for the 2026 CR-V Sport Touring Hybrid AWD, assuming 15,000 miles a year. There is no matching RAV4 estimate in this comparison, so that figure does not establish which SUV costs less.",
+            "verdict": "partial",
+            "quotes": [
+              "Published five-year estimates:** Edmunds’ current pages show **$40,750** for a 2026 CR-V Sport Touring Hybrid AWD, **$41,096** for a 2026 Forester Touring Hybrid AWD, and **$46,105** for a 2026 CX-5. These are not directly comparable trims: the CX-5 result is not identified as an equivalent trim, and the Toyota page did not expose a usable total in the retrieved material. Treat these as tool estimates, not observed owner costs."
+            ]
+          },
+          {
+            "claim": "If outward visibility and ride comfort matter more than rear-seat room, the Subaru Forester merits a test drive. Consumer Reports highlights both as strengths.",
+            "verdict": "partial",
+            "quotes": [
+              "Visibility and ride:** Consumer Reports characterizes the Forester as having excellent outward visibility and a comfortable ride. In one 2026 CR-V/CX-5 comparison, *Car and Driver* preferred the CX-5’s softer ride to the CR-V’s slightly stiffer one. These are road-test judgments, not universal guarantees; wheel and trim choices may affect the feel."
+            ]
+          },
+          {
+            "claim": "If towing is a requirement, compare exact trims rather than model names. Subaru rates the Forester Wilderness at 3,500 pounds versus 1,500 for the standard Forester.",
+            "verdict": "supported",
+            "quotes": [
+              "AWD and towing:** The Forester and CX-5 have standard AWD; the CR-V offers AWD on selected trims. Toyota advertises up to 3,500 lb towing for the RAV4, while Subaru rates the Forester at 1,500 lb normally and 3,500 lb for Wilderness. Mazda’s 2026 CX-5 manual specifies a 1,500-lb maximum. Confirm the exact trim’s rating and equipment before towing."
+            ]
+          },
+          {
+            "claim": "If crash protection is a priority, check the model year. IIHS rated the 2025 RAV4 Marginal in its updated moderate-overlap front test and Acceptable in its side test; the redesigned 2026 RAV4 Hybrid earned Acceptable and Good, respectively.",
+            "verdict": "supported",
+            "quotes": [
+              "Findings for the writer - **2025 RAV4 (2019–25 generation):** IIHS rates its updated moderate-overlap front test **Marginal** and updated side test **Acceptable**. In the side test, the rear dummy’s head moved beyond the curtain airbag and hit the C-pillar; IIHS rated rear head protection **Marginal**. These are generation-level results, not evidence that every RAV4 is unsafe; the small-overlap rating is Good.",
+              "2026 RAV4 (redesigned generation):** Results are mixed, not simply an across-the-board improvement. IIHS gives the updated moderate-overlap test **Acceptable**, citing rear-passenger head/neck and chest ratings of Acceptable; the side test is **Good overall**, though rear-passenger pelvis protection is Marginal. These ratings apply to 2026–27 models and are based on Hybrid testing; don’t assume they apply to the Plug-in Hybrid unless confirmed."
+            ]
+          }
+        ]
+      },
+      "cost_usd": 0.216573,
+      "judge_cost_usd": 0.006238,
+      "latency_s": 87.6,
+      "error": null
+    }
+  ]
+}

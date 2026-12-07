@@ -4,15 +4,26 @@
 <line x1="50" x2="660" y1="240.0" y2="240.0" stroke="#e5e7eb"/><text x="42" y="244.0" text-anchor="end" fill="#6b7280">0%</text>
 <line x1="50" x2="660" y1="140.0" y2="140.0" stroke="#e5e7eb"/><text x="42" y="144.0" text-anchor="end" fill="#6b7280">50%</text>
 <line x1="50" x2="660" y1="40.0" y2="40.0" stroke="#e5e7eb"/><text x="42" y="44.0" text-anchor="end" fill="#6b7280">100%</text>
-<rect x="97.0" y="40.0" width="25.0" height="200.0" rx="2" fill="#2563eb"><title>anthropic / balanced: 100%</title></rect>
+<rect x="69.0" y="40.0" width="25.0" height="200.0" rx="2" fill="#2563eb"><title>anthropic / balanced: 100%</title></rect>
+<rect x="97.0" y="54.3" width="25.0" height="185.7" rx="2" fill="#d97706"><title>openai / balanced: 93%</title></rect>
+<rect x="125.0" y="54.3" width="25.0" height="185.7" rx="2" fill="#059669"><title>mixed / balanced: 93%</title></rect>
 <text x="111.0" y="258" text-anchor="middle" fill="#374151">Intake</text>
-<rect x="219.0" y="73.3" width="25.0" height="166.7" rx="2" fill="#2563eb"><title>anthropic / balanced: 83%</title></rect>
+<rect x="191.0" y="73.3" width="25.0" height="166.7" rx="2" fill="#2563eb"><title>anthropic / balanced: 83%</title></rect>
+<rect x="219.0" y="73.3" width="25.0" height="166.7" rx="2" fill="#d97706"><title>openai / balanced: 83%</title></rect>
+<rect x="247.0" y="73.3" width="25.0" height="166.7" rx="2" fill="#059669"><title>mixed / balanced: 83%</title></rect>
 <text x="233.0" y="258" text-anchor="middle" fill="#374151">Planner</text>
-<rect x="341.0" y="40.0" width="25.0" height="200.0" rx="2" fill="#2563eb"><title>anthropic / balanced: 100%</title></rect>
+<rect x="313.0" y="40.0" width="25.0" height="200.0" rx="2" fill="#2563eb"><title>anthropic / balanced: 100%</title></rect>
+<rect x="341.0" y="40.0" width="25.0" height="200.0" rx="2" fill="#d97706"><title>openai / balanced: 100%</title></rect>
+<rect x="369.0" y="40.0" width="25.0" height="200.0" rx="2" fill="#059669"><title>mixed / balanced: 100%</title></rect>
 <text x="355.0" y="258" text-anchor="middle" fill="#374151">Modeler</text>
-<rect x="463.0" y="65.0" width="25.0" height="175.0" rx="2" fill="#2563eb"><title>anthropic / balanced: 88%</title></rect>
+<rect x="435.0" y="65.0" width="25.0" height="175.0" rx="2" fill="#2563eb"><title>anthropic / balanced: 88%</title></rect>
+<rect x="463.0" y="65.0" width="25.0" height="175.0" rx="2" fill="#d97706"><title>openai / balanced: 88%</title></rect>
+<rect x="491.0" y="65.0" width="25.0" height="175.0" rx="2" fill="#059669"><title>mixed / balanced: 88%</title></rect>
 <text x="477.0" y="258" text-anchor="middle" fill="#374151">Fact-checker</text>
-<rect x="585.0" y="173.3" width="25.0" height="66.7" rx="2" fill="#2563eb"><title>anthropic / balanced: 33%</title></rect>
+<rect x="557.0" y="173.3" width="25.0" height="66.7" rx="2" fill="#2563eb"><title>anthropic / balanced: 33%</title></rect>
+<rect x="585.0" y="173.3" width="25.0" height="66.7" rx="2" fill="#d97706"><title>openai / balanced: 33%</title></rect>
 <text x="599.0" y="258" text-anchor="middle" fill="#374151">End to end</text>
 <rect x="50" y="274" width="10" height="10" fill="#2563eb"/><text x="66" y="284" fill="#374151">anthropic / balanced</text>
+<rect x="220" y="274" width="10" height="10" fill="#d97706"/><text x="236" y="284" fill="#374151">openai / balanced</text>
+<rect x="390" y="274" width="10" height="10" fill="#059669"/><text x="406" y="284" fill="#374151">mixed / balanced</text>
 </svg>

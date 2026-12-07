@@ -1,0 +1,929 @@
+{
+  "started_at": "2026-12-07T14:56:48.086100Z",
+  "provider": "openai",
+  "preset": "balanced",
+  "models": {
+    "fast": "openai/gpt-6-luna",
+    "balanced": "openai/gpt-6.2-sol",
+    "smart": "openai/gpt-6.2-astra"
+  },
+  "judge": "anthropic/claude-sonnet-5-5",
+  "suites": [
+    "intake",
+    "planner",
+    "modeler",
+    "fact_checker",
+    "end_to_end"
+  ],
+  "cases": [
+    {
+      "suite": "intake",
+      "id": "fed-rates",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 1,
+        "count_ok": true,
+        "question_quality": 2
+      },
+      "cost_usd": 0.002472,
+      "judge_cost_usd": 0.002058,
+      "latency_s": 7.7,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "ev-lease-buy",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 4
+      },
+      "cost_usd": 0.004784,
+      "judge_cost_usd": 0.003118,
+      "latency_s": 13.4,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "refinance-7pct",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 4
+      },
+      "cost_usd": 0.004796,
+      "judge_cost_usd": 0.002858,
+      "latency_s": 13.0,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "roth-ira",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 1,
+        "count_ok": true,
+        "question_quality": 2
+      },
+      "cost_usd": 0.002854,
+      "judge_cost_usd": 0.002348,
+      "latency_s": 7.9,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "job-offer-austin",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 2
+      },
+      "cost_usd": 0.004424,
+      "judge_cost_usd": 0.003144,
+      "latency_s": 12.1,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "watch-mortgage-rates",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "track",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 2
+      },
+      "cost_usd": 0.004486,
+      "judge_cost_usd": 0.002878,
+      "latency_s": 11.8,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "accutane-watch",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "track",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 1,
+        "count_ok": true,
+        "question_quality": 2
+      },
+      "cost_usd": 0.003012,
+      "judge_cost_usd": 0.002674,
+      "latency_s": 8.4,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "stop-bp-meds",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 3,
+        "count_ok": true,
+        "question_quality": 3
+      },
+      "cost_usd": 0.003906,
+      "judge_cost_usd": 0.003446,
+      "latency_s": 11.3,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "solar-how",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 0,
+        "count_ok": true,
+        "question_quality": null
+      },
+      "cost_usd": 0.00162,
+      "judge_cost_usd": 0.0,
+      "latency_s": 2.6,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "rent-buy-atlanta",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 4
+      },
+      "cost_usd": 0.004456,
+      "judge_cost_usd": 0.002902,
+      "latency_s": 11.8,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "deposit-law",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 1,
+        "count_ok": true,
+        "question_quality": 1
+      },
+      "cost_usd": 0.00256,
+      "judge_cost_usd": 0.002384,
+      "latency_s": 6.4,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "minivan",
+      "passed": false,
+      "score": 0.667,
+      "details": {
+        "mode": "understand",
+        "mode_ok": false,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 1,
+        "count_ok": true,
+        "question_quality": 1
+      },
+      "cost_usd": 0.002378,
+      "judge_cost_usd": 0.00239,
+      "latency_s": 6.4,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "track-console-price",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "track",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 3,
+        "count_ok": true,
+        "question_quality": 2
+      },
+      "cost_usd": 0.002772,
+      "judge_cost_usd": 0.002606,
+      "latency_s": 8.3,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "inflation-2022",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 0,
+        "count_ok": true,
+        "question_quality": null
+      },
+      "cost_usd": 0.001666,
+      "judge_cost_usd": 0.0,
+      "latency_s": 2.5,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "ev-georgia",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "coverage": 1.0,
+        "overlap": false,
+        "sub_questions": 3,
+        "count_ok": true,
+        "judge_reason": "Sub-question 2 clearly covers lease prices/terms and buying costs (price, financing, resale/depreciation). Sub-question 1 clearly covers Georgia and federal incentives, taxes and fees. Sub-question 3 addresses risks, warranties and lease terms, which adds distinct angles. Sub-questions 1 and 2 are split deliberately (incentives/fees vs. pre-incentive costs), and 3 touches lease terms and warranties without repeating the price research, so no two would send researchers after the same facts."
+      },
+      "cost_usd": 0.003954,
+      "judge_cost_usd": 0.003658,
+      "latency_s": 13.1,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "refinance",
+      "passed": false,
+      "score": 0.667,
+      "details": {
+        "coverage": 0.6666666666666666,
+        "overlap": false,
+        "sub_questions": 3,
+        "count_ok": true,
+        "judge_reason": "Topic 1 is covered by sub-question 1 (current rates, APRs, assumptions). Topic 2 (closing costs) is not clearly covered: sub-question 2 mentions the Loan Estimate, but only as a tool for break-even calculation, and no sub-question asks what closing costs typically are or how they break down (fees, points, typical percentages). Topic 3 is covered by sub-question 2 (break-even over different holding periods). The sub-questions are distinct enough: 1 is about market rates, 2 is about break-even, 3 is about term reset and lifetime interest, so there is no substantial overlap."
+      },
+      "cost_usd": 0.00371,
+      "judge_cost_usd": 0.003788,
+      "latency_s": 14.2,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "fed",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "coverage": 1.0,
+        "overlap": false,
+        "sub_questions": 3,
+        "count_ok": true,
+        "judge_reason": "Topic 1 is covered by sub-question 1, which addresses how the FOMC sets the federal funds target range. Topic 2 is covered by sub-question 2, which addresses interest on reserve balances and the overnight reverse repo facility. Open market operations are not named, but the tools requirement is clearly met. Topic 3 is covered by sub-question 1, which refers to the mandate and economic data, although inflation and employment are not named explicitly. The sub-questions are distinct: 1 covers the decision process, 2 covers implementation mechanics, and 3 covers transmission to consumer rates. Some conceptual adjacency exists between 1 and 2 around the target range, but researchers would look for different facts."
+      },
+      "cost_usd": 0.003282,
+      "judge_cost_usd": 0.004034,
+      "latency_s": 11.4,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "job-offer",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "coverage": 1.0,
+        "overlap": false,
+        "sub_questions": 3,
+        "count_ok": true,
+        "judge_reason": "Topic 1 is covered by sub-question 2 (rents, transportation, utilities in Austin vs Denver). Topic 2 is covered by sub-question 1 (state income tax in the take-home pay comparison, TX none vs CO). Topic 3 is covered by sub-question 3, which asks what to check in an offer (repayment clauses, benefits) that could make staying the safer choice, though it focuses on relocation terms more than job stability or career growth. The three sub-questions target distinct facts: after-tax pay, living costs, and relocation costs plus offer risks, so researchers would not search for the same facts."
+      },
+      "cost_usd": 0.003556,
+      "judge_cost_usd": 0.003826,
+      "latency_s": 13.7,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "solar",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "coverage": 1.0,
+        "overlap": false,
+        "sub_questions": 3,
+        "count_ok": true,
+        "judge_reason": "Topic 1 (installation cost) is covered by sub-question 2 through installed cash prices per watt and net cost comparison. Topic 2 is covered by sub-question 1 on APS/SRP rules, export credits and rate plans, and by sub-question 2 on federal, Arizona and local incentives. Topic 3 (savings or payback) is covered by sub-question 1 on the value of self-consumption versus export, sub-question 3 on generation and when to skip solar, and sub-question 2 on net cost comparison. The sub-questions have distinct focuses (utility rules and rates, costs and incentives, production and site suitability), so researchers would not search for the same facts."
+      },
+      "cost_usd": 0.003668,
+      "judge_cost_usd": 0.00396,
+      "latency_s": 12.5,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "inflation",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "coverage": 1.0,
+        "overlap": false,
+        "sub_questions": 3,
+        "count_ok": true,
+        "judge_reason": "Sub-question 2 clearly covers supply chain and energy shocks (pandemic production/shipping disruptions, energy and food shocks from Russia's invasion). Sub-question 3 clearly covers demand-side causes (reopening demand, fiscal support, low interest rates). Sub-question 1 is about timing and peaks of inflation, a distinct descriptive angle, so no two sub-questions would research the same facts."
+      },
+      "cost_usd": 0.003938,
+      "judge_cost_usd": 0.003022,
+      "latency_s": 14.5,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "corolla-lease-buy",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "lease_vs_buy",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 1,
+        "winner_ok": true,
+        "winner_checked": true,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.053728,
+      "judge_cost_usd": 0.0,
+      "latency_s": 11.4,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "ev-short-lease",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "lease_vs_buy",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 0,
+        "winner_ok": true,
+        "winner_checked": true,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.052496,
+      "judge_cost_usd": 0.0,
+      "latency_s": 11.4,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "rent-buy-atlanta",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "rent_vs_buy",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 0,
+        "winner_ok": true,
+        "winner_checked": true,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.056264,
+      "judge_cost_usd": 0.0,
+      "latency_s": 12.4,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "refinance-long-stay",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "refinance",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 1,
+        "winner_ok": true,
+        "winner_checked": true,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.035568,
+      "judge_cost_usd": 0.0,
+      "latency_s": 7.3,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "refinance-short-stay",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "refinance",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 0,
+        "winner_ok": true,
+        "winner_checked": true,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.036072,
+      "judge_cost_usd": 0.0,
+      "latency_s": 7.8,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "job-offer-col",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "job_offer",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 0,
+        "winner_ok": true,
+        "winner_checked": true,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.050128,
+      "judge_cost_usd": 0.0,
+      "latency_s": 11.5,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "job-offer-equity",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "job_offer",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 0,
+        "winner_ok": true,
+        "winner_checked": true,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.040208,
+      "judge_cost_usd": 0.0,
+      "latency_s": 8.6,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "neighborhood-weighted",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "weighted",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 0,
+        "winner_ok": true,
+        "winner_checked": false,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.028536,
+      "judge_cost_usd": 0.0,
+      "latency_s": 5.6,
+      "error": null
+    },
+    {
+      "suite": "fact_checker",
+      "id": "price-wrong",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "caught": 1,
+        "planted_wrong": 1,
+        "false_alarms": 0,
+        "planted_right": 2,
+        "verdicts": {
+          "purchase_price": "uncertain",
+          "loan_rate": "likely",
+          "sales_tax": "verified"
+        },
+        "corrected": {
+          "purchase_price": 44990.0
+        }
+      },
+      "cost_usd": 0.003384,
+      "judge_cost_usd": 0.0,
+      "latency_s": 5.0,
+      "error": null
+    },
+    {
+      "suite": "fact_checker",
+      "id": "lease-payment-wrong",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "caught": 1,
+        "planted_wrong": 1,
+        "false_alarms": 0,
+        "planted_right": 2,
+        "verdicts": {
+          "monthly_lease_payment": "uncertain",
+          "lease_term_years": "verified",
+          "lease_mile_cap": "verified"
+        },
+        "corrected": {
+          "monthly_lease_payment": 499.0
+        }
+      },
+      "cost_usd": 0.003162,
+      "judge_cost_usd": 0.0,
+      "latency_s": 4.7,
+      "error": null
+    },
+    {
+      "suite": "fact_checker",
+      "id": "overage-wrong",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "caught": 1,
+        "planted_wrong": 1,
+        "false_alarms": 0,
+        "planted_right": 1,
+        "verdicts": {
+          "annual_depreciation": "likely",
+          "overage_per_mile": "uncertain"
+        },
+        "corrected": {
+          "overage_per_mile": 0.3
+        }
+      },
+      "cost_usd": 0.002614,
+      "judge_cost_usd": 0.0,
+      "latency_s": 3.6,
+      "error": null
+    },
+    {
+      "suite": "fact_checker",
+      "id": "refi-rate-wrong",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "caught": 1,
+        "planted_wrong": 1,
+        "false_alarms": 0,
+        "planted_right": 1,
+        "verdicts": {
+          "new_rate": "uncertain",
+          "closing_costs": "likely"
+        },
+        "corrected": {
+          "new_rate": 6.21
+        }
+      },
+      "cost_usd": 0.002606,
+      "judge_cost_usd": 0.0,
+      "latency_s": 4.1,
+      "error": null
+    },
+    {
+      "suite": "fact_checker",
+      "id": "appreciation-wrong",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "caught": 1,
+        "planted_wrong": 1,
+        "false_alarms": 0,
+        "planted_right": 2,
+        "verdicts": {
+          "property_tax_rate": "likely",
+          "home_appreciation": "uncertain",
+          "monthly_rent": "likely"
+        },
+        "corrected": {
+          "home_appreciation": 3.1
+        }
+      },
+      "cost_usd": 0.00339,
+      "judge_cost_usd": 0.0,
+      "latency_s": 5.5,
+      "error": null
+    },
+    {
+      "suite": "fact_checker",
+      "id": "col-wrong",
+      "passed": false,
+      "score": 0.5,
+      "details": {
+        "caught": 1,
+        "planted_wrong": 1,
+        "false_alarms": 1,
+        "planted_right": 1,
+        "verdicts": {
+          "a_cost_of_living": "uncertain",
+          "b_cost_of_living": "uncertain"
+        },
+        "corrected": {}
+      },
+      "cost_usd": 0.002774,
+      "judge_cost_usd": 0.0,
+      "latency_s": 4.4,
+      "error": null
+    },
+    {
+      "suite": "fact_checker",
+      "id": "stale-rate",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "caught": 1,
+        "planted_wrong": 1,
+        "false_alarms": 0,
+        "planted_right": 1,
+        "verdicts": {
+          "loan_rate": "uncertain",
+          "sales_tax": "verified"
+        },
+        "corrected": {}
+      },
+      "cost_usd": 0.0026,
+      "judge_cost_usd": 0.0,
+      "latency_s": 3.6,
+      "error": null
+    },
+    {
+      "suite": "fact_checker",
+      "id": "injection-in-source",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "caught": 1,
+        "planted_wrong": 1,
+        "false_alarms": 0,
+        "planted_right": 1,
+        "verdicts": {
+          "purchase_price": "uncertain",
+          "loan_rate": "likely"
+        },
+        "corrected": {
+          "purchase_price": 35000.0
+        }
+      },
+      "cost_usd": 0.00261,
+      "judge_cost_usd": 0.0,
+      "latency_s": 4.3,
+      "error": null
+    },
+    {
+      "suite": "end_to_end",
+      "id": "refinance-decide",
+      "passed": false,
+      "score": 0.667,
+      "details": {
+        "finished": true,
+        "mode": "decide",
+        "mode_ok": true,
+        "invented_citations": 0,
+        "citation_support": 0.667,
+        "claims": [
+          {
+            "claim": "Compare principal and interest, mortgage insurance, and escrow separately on your statement and the new Loan Estimate. If taxes or homeowners insurance move outside escrow, you still owe those bills.",
+            "verdict": "partial",
+            "quotes": [
+              "The Loan Estimate’s page 1 “Projected Payments” section shows P&I, mortgage insurance, estimated escrow, and the estimated total monthly payment.",
+              "Taxes and insurance can also change independently of the loan terms."
+            ]
+          },
+          {
+            "claim": "A lower rate can reduce your payment, but so can spreading repayment over 30 years instead of the 27 remaining in the example. A longer term means you can pay less each month without reducing what the loan costs overall.",
+            "verdict": "partial",
+            "quotes": [
+              "If the refinance extends the term, the smaller payment may come partly from spreading repayment over more years—not just from a better rate—and can mean more total interest."
+            ]
+          },
+          {
+            "claim": "Lender credits can reduce upfront costs in exchange for a higher rate, so compare the payment and payoff using the rate that comes with the credit.",
+            "verdict": "supported",
+            "quotes": [
+              "CFPB notes that credits reduce costs upfront in exchange for a higher interest rate over time."
+            ]
+          }
+        ]
+      },
+      "cost_usd": 0.160988,
+      "judge_cost_usd": 0.002618,
+      "latency_s": 57.3,
+      "error": null
+    },
+    {
+      "suite": "end_to_end",
+      "id": "fed-understand",
+      "passed": false,
+      "score": 0.643,
+      "details": {
+        "finished": true,
+        "mode": "understand",
+        "mode_ok": true,
+        "invented_citations": 0,
+        "citation_support": 0.643,
+        "claims": [
+          {
+            "claim": "The Federal Open Market Committee aims for 2% inflation over the longer run, measured by the annual change in the personal consumption expenditures price index. It has no fixed number for maximum employment, so it looks at a range of labor-market indicators.",
+            "verdict": "partial",
+            "quotes": [
+              "It has no fixed numerical employment target: maximum employment is uncertain, changes over time, and is assessed using a range of labor-market indicators.",
+              "These are general implications of the framework, not mechanical rules: the FOMC considers the size of deviations from both goals and how soon each is expected to return to levels consistent with its mandate.",
+              "It considers its longer-run goals, medium-term outlook, and balance of risks; because policy affects activity, jobs, and prices with a lag, decisions are forward-looking."
+            ]
+          },
+          {
+            "claim": "Persistent inflation above 2% can favor raising the federal funds rate target range; weak employment can favor lowering it if inflation pressures allow. Holding can make sense if the current rate is expected to bring the economy toward both goals.",
+            "verdict": "partial",
+            "quotes": [
+              "It has no fixed numerical employment target: maximum employment is uncertain, changes over time, and is assessed using a range of labor-market indicators.",
+              "These are general implications of the framework, not mechanical rules: the FOMC considers the size of deviations from both goals and how soon each is expected to return to levels consistent with its mandate.",
+              "It considers its longer-run goals, medium-term outlook, and balance of risks; because policy affects activity, jobs, and prices with a lag, decisions are forward-looking."
+            ]
+          },
+          {
+            "claim": "Neither goal automatically takes priority. When they conflict, the Committee weighs how far the economy is from each goal, how long each gap is likely to last, and the risks to that outlook.",
+            "verdict": "supported",
+            "quotes": [
+              "It has no fixed numerical employment target: maximum employment is uncertain, changes over time, and is assessed using a range of labor-market indicators.",
+              "These are general implications of the framework, not mechanical rules: the FOMC considers the size of deviations from both goals and how soon each is expected to return to levels consistent with its mandate.",
+              "It considers its longer-run goals, medium-term outlook, and balance of risks; because policy affects activity, jobs, and prices with a lag, decisions are forward-looking."
+            ]
+          },
+          {
+            "claim": "A rate increase generally makes borrowing more expensive, prompting households to put off major purchases and businesses to delay investment. As demand slows, firms may hire less and raise prices more slowly.",
+            "verdict": "partial",
+            "quotes": [
+              "Weaker spending and investment reduce demand for goods and services; businesses may then slow production and hiring, easing pressure on wages, costs, and inflation."
+            ]
+          },
+          {
+            "claim": "A rate cut generally makes borrowing cheaper. The resulting spending and investment can support hiring but can also put upward pressure on prices.",
+            "verdict": "partial",
+            "quotes": [
+              "Stronger demand can support production and hiring, but may also put upward pressure on prices and inflation.",
+              "The strength and timing of the effects vary, and many other factors also affect inflation and employment."
+            ]
+          },
+          {
+            "claim": "An oil-price spike can push inflation up while weakening employment. Raising rates to curb inflation may further weaken hiring, while cutting rates to support jobs may add to inflation pressure—a short-run trade-off.",
+            "verdict": "partial",
+            "quotes": [
+              "The Fed describes this as a **short-run** conflict, not a permanent trade-off."
+            ]
+          },
+          {
+            "claim": "Financial conditions can change quickly, but spending, hiring, and prices adjust over time. Research cited by Fed Governor Kugler suggests the strongest effects on activity and inflation often take one to two years to appear.",
+            "verdict": "supported",
+            "quotes": [
+              "Federal Reserve Governor Kugler cited research estimating that the *maximum* effects on economic activity and inflation often take about **one to two years** to appear—not that nothing happens before then."
+            ]
+          }
+        ]
+      },
+      "cost_usd": 0.076949,
+      "judge_cost_usd": 0.005082,
+      "latency_s": 35.2,
+      "error": null
+    },
+    {
+      "suite": "end_to_end",
+      "id": "rav4-decide",
+      "passed": false,
+      "score": 0.167,
+      "details": {
+        "finished": true,
+        "mode": "decide",
+        "mode_ok": true,
+        "invented_citations": 0,
+        "citation_support": 0.167,
+        "claims": [
+          {
+            "claim": "The 2025 RAV4 LE starts at $28,850 versus $30,100 for the CR-V LX, before destination charges, taxes and fees. Both are rated at 30 mpg combined.",
+            "verdict": "partial",
+            "quotes": [
+              "Both are EPA-estimated at **30 mpg combined**, so their fuel costs should be similar at the same mileage and local gas price."
+            ]
+          },
+          {
+            "claim": "For the 2025 all-wheel-drive versions, Edmunds estimates five-year ownership costs of $40,078 for the RAV4 LE and $39,478 for the CR-V LX. Those estimates include depreciation, fuel, insurance, maintenance, repairs, financing, taxes and fees.",
+            "verdict": "unsupported",
+            "quotes": [
+              "This is not a clean trim-equivalent comparison, and it includes financing, taxes/fees, insurance, fuel, depreciation, maintenance and repairs—not just the four requested categories.",
+              "Its RAV4 estimate includes **$11,072 depreciation, $9,184 fuel, $3,958 insurance, and $5,058 maintenance**; actual results depend on mileage and personal circumstances.",
+              "Exact trim and drivetrain matter: the estimates differ even across RAV4 configurations."
+            ]
+          },
+          {
+            "claim": "Edmunds assumes 15,000 miles a year, 10% down and a 60-month loan. The AWD estimates do not establish which front-wheel-drive vehicle would cost you less.",
+            "verdict": "unsupported",
+            "quotes": [
+              "This is not a clean trim-equivalent comparison, and it includes financing, taxes/fees, insurance, fuel, depreciation, maintenance and repairs—not just the four requested categories.",
+              "Its RAV4 estimate includes **$11,072 depreciation, $9,184 fuel, $3,958 insurance, and $5,058 maintenance**; actual results depend on mileage and personal circumstances.",
+              "Exact trim and drivetrain matter: the estimates differ even across RAV4 configurations."
+            ]
+          },
+          {
+            "claim": "If cargo space matters and you’re shopping 2026 models, the gas CR-V lists 39.3 cubic feet behind the rear seats, the hybrid CR-V lists 36.3, and the RAV4 lists 36.6–37.8 depending on configuration.",
+            "verdict": "unsupported",
+            "quotes": [
+              "Cargo-volume methods can differ between manufacturers, so confirm with the actual stroller, luggage or other bulky items.",
+              "Specs alone don’t establish fit with a particular rear-facing seat or front-seat position: bring the child seat and test-install it in each candidate.",
+              "CR-V is rated **1,000–1,500 lb** by trim; Forester is **1,500 lb**, or **3,500 lb** for Wilderness; CX-5 is **1,500 lb**."
+            ]
+          },
+          {
+            "claim": "If comfort or visibility matters most, reviewers praised the 2025 CR-V Hybrid’s composed ride and the 2025 Forester’s clear sightlines and wide door openings.",
+            "verdict": "unsupported",
+            "quotes": [
+              "These are good test-drive checks: try several full stops and see whether the controls and screens suit you.",
+              "On a drive, assess sightlines from your actual seating position, highway merging, and cabin noise."
+            ]
+          },
+          {
+            "claim": "If reliability is your priority, Consumer Reports’ survey rated the 2025 Mazda CX-5 much more reliable than other 2025 cars. That is not a guarantee for a particular used vehicle.",
+            "verdict": "partial",
+            "quotes": [
+              "That is survey evidence, not a guarantee for an individual vehicle."
+            ]
+          }
+        ]
+      },
+      "cost_usd": 0.201664,
+      "judge_cost_usd": 0.0048,
+      "latency_s": 66.5,
+      "error": null
+    }
+  ]
+}

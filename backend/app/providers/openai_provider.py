@@ -31,8 +31,8 @@ from app.providers.base import (
     Usage,
 )
 
-# Longest quote we keep as the "cited text" for a citation.
-MAX_QUOTE_CHARS = 300
+# Longest passage we keep as the "cited text" for a citation.
+MAX_QUOTE_CHARS = 500
 
 
 def elapsed_ms(started: float) -> int:
@@ -62,11 +62,20 @@ def usage_from_response(response: Response) -> Usage:
     )
 
 
-def _last_sentence(text: str) -> str:
-    """The claim a citation backs: the last sentence before it, trimmed."""
-    parts = re.split(r"(?<=[.!?])\s+", text.strip())
-    quote = parts[-1] if parts else ""
-    return quote[-MAX_QUOTE_CHARS:]
+def _passage(text: str) -> str:
+    """What a citation backs: the passage since the previous citation.
+
+    Unlike Claude, OpenAI doesn't return the source's own text for a citation, so this is
+    the researcher's wording of what the source says, not a quote from the page.
+    The last sentence alone was often a caveat, not the claim (found by the evals).
+    """
+    passage = re.sub(r"\s+", " ", text).strip().lstrip("-*#.,;:) ").strip()
+    if len(passage) <= MAX_QUOTE_CHARS:
+        return passage
+    cut = passage[-MAX_QUOTE_CHARS:]
+    # Start at a sentence boundary when there is one.
+    match = re.search(r"(?<=[.!?])\s+", cut)
+    return cut[match.end() :] if match else cut
 
 
 def segments_from_response(response: Response) -> list[AnswerSegment]:
@@ -93,7 +102,7 @@ def segments_from_response(response: Response) -> list[AnswerSegment]:
                 before = text[pos : a.start_index]
                 citation = Citation(url=a.url, title=a.title or hostname(a.url), cited_text="")
                 if before.strip() or not segments:
-                    citation.cited_text = _last_sentence(before)
+                    citation.cited_text = _passage(before)
                     segments.append(AnswerSegment(text=before.rstrip(), citations=[citation]))
                 else:
                     # Two links in a row back the same claim.

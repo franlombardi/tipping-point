@@ -74,8 +74,13 @@ def _d(c: CaseResult, key: str) -> object:
     return c.details.get(key)
 
 
-def suite_metrics(suite: Suite, cases: list[CaseResult]) -> dict[str, str]:
-    """The numbers that matter for one suite, ready to print."""
+def suite_metrics(
+    suite: Suite, cases: list[CaseResult], openai_research: bool = False
+) -> dict[str, str]:
+    """The numbers that matter for one suite, ready to print.
+
+    openai_research marks citation support as not comparable (see the note in RESULTS.md).
+    """
     if not cases:
         return {}
     m: dict[str, str] = {"Pass rate": f"{sum(c.passed for c in cases)}/{len(cases)}"}
@@ -108,7 +113,8 @@ def suite_metrics(suite: Suite, cases: list[CaseResult]) -> dict[str, str]:
         m["Finished"] = f"{sum(bool(_d(c, 'finished')) for c in ok)}/{len(cases)}"
         m["Invented citations"] = str(sum(int(_d(c, "invented_citations") or 0) for c in ok))  # type: ignore[call-overload]
         sup = [float(v) for c in ok if isinstance(v := _d(c, "citation_support"), int | float)]
-        m["Claims supported by their quoted source (judge)"] = _pct(mean(sup) if sup else None)
+        label = "Claims supported by their quoted source (judge)"
+        m[label] = _pct(mean(sup) if sup else None) + (" *" if openai_research else "")
         m["Average cost per run"] = f"${mean(c.cost_usd for c in cases):.2f}"
         m["Average time per run"] = f"{mean(c.latency_s for c in cases):.0f}s"
     m["Cost (agents + judge)"] = f"${sum(c.cost_usd + c.judge_cost_usd for c in cases):.3f}"
@@ -275,7 +281,14 @@ def results_markdown(runs: list[EvalRun]) -> str:
         + " |"
     )
     for suite in SUITES:
-        per_run = [suite_metrics(suite, [c for c in r.cases if c.suite == suite]) for r in latest]
+        per_run = [
+            suite_metrics(
+                suite,
+                [c for c in r.cases if c.suite == suite],
+                openai_research=r.models.get("fast", "").startswith("openai/"),
+            )
+            for r in latest
+        ]
         names = list(dict.fromkeys(k for m in per_run for k in m))
         if not names:
             continue
@@ -300,6 +313,10 @@ def results_markdown(runs: list[EvalRun]) -> str:
         "- Citation support is strict: the judge sees only the short snippet the search tool",
         "  returned for each citation, so a claim with more detail than its snippet counts as",
         "  partial (half a point).",
+        "- Marked with *: OpenAI's web search returns a link but not the source's text.",
+        "  With OpenAI researchers, the judge compares each claim with the researcher's notes",
+        "  instead of the source. That shows faithfulness to the research, and is not",
+        "  comparable with the other columns.",
         "- Each case runs once, and models vary from run to run, so a single flip between runs",
         "  can be noise. A case that keeps failing is a real weakness.",
         "",

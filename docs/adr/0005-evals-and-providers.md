@@ -45,6 +45,13 @@ Testing each agent separately, with fixed inputs, is what makes failures explain
 - **An eval framework (promptfoo, Braintrust, LangSmith).** Good tools, but our runner is about 500 lines that we understand completely, and it calls the real agents with their real prompts. A framework is worth it once there are many people or many prompts.
 - **LiteLLM or another unified API instead of a second adapter.** Covered in ADR 0002: it would cost us each provider's citations and search tools.
 
+## First comparison (7 Dec 2026, balanced preset)
+
+- Accuracy was a near tie: both providers got 8/8 on the modeler and caught 8/8 planted errors. They were within one case of each other on intake and the planner, which is inside run-to-run noise.
+- OpenAI was cheaper per decision run ($0.17 vs $0.27) and about as fast.
+- The evals found a measurement flaw. OpenAI doesn't return the source's text for a citation, so the adapter first used the sentence just before each link, often a caveat, and citation support read 49%. Using the whole passage gave 81%. That number checks claims against the researcher's notes, not the source, so the report marks it as not comparable.
+- Decision: Claude stays the default. Its citations quote the source, which the fact-checker depends on. OpenAI and the mix remain one click away. The mixed setup's end-to-end cases weren't run yet, to stay within the API credit.
+
 ## Consequences
 
 - Prompt and model changes can now be checked, not guessed: run the evals before and after.

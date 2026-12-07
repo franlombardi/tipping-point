@@ -89,16 +89,21 @@ flowchart TD
 
 ## Evals
 
-About 40 hand-written cases test each agent with fixed inputs, plus live end-to-end runs. Code grades everything that has an exact answer; a fixed judge model grades the rest. First results on Claude (balanced preset):
+About 40 hand-written cases test each agent with fixed inputs, plus live end-to-end runs. Code grades everything that has an exact answer; a fixed judge model (Claude Sonnet) grades the rest, whichever provider is under test. Balanced preset, December 2026:
 
-| What | Result |
-|---|---|
-| Modeler: right final answer from the same notes | 8/8 |
-| Fact-checker: planted wrong numbers caught | 8/8 (one hidden prompt injection ignored) |
-| Intake: right mode and sensitivity | 14/14 |
-| Planner: plans with no overlapping sub-questions | 5/6 |
-| End to end: invented citations | 0 |
-| End to end: cited claims backed by the quoted source text | 74% (judged strictly) |
+| What | Claude | OpenAI | Mixed |
+|---|---|---|---|
+| Modeler: right final answer from the same notes | 8/8 | 8/8 | 8/8 |
+| Fact-checker: planted wrong numbers caught | 8/8 | 8/8 | 8/8 |
+| Intake: right mode and sensitivity | 14/14 | 13/14 | 13/14 |
+| Planner: required topics covered, no overlap | 5/6 | 5/6 | 5/6 |
+| End to end: invented citations | 0 | 0 | not run |
+| End to end: cited claims backed by evidence (judge) | 74% | 81%* | not run |
+| Cost of one decision run | $0.27 | $0.17 | |
+
+*OpenAI's search returns links without the source's text, so its claims were checked against the researcher's notes, not the source. Not directly comparable.
+
+**What this says:** on these cases the two providers are about equally accurate, and OpenAI is cheaper. Claude stays the default because its citations carry the exact source text, which the fact-checker reads and which makes every citation checkable against its source. A weakness on every provider: clarifying-question quality scores only 2.4 to 2.7 out of 5.
 
 Full results, failed cases and history: [evals/RESULTS.md](evals/RESULTS.md). How the evals work: [ADR 0005](docs/adr/0005-evals-and-providers.md).
 

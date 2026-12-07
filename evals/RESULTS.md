@@ -9,41 +9,41 @@ Cases live in `backend/evals/cases/`. How it works: [docs/adr/0005](../docs/adr/
 
 Each suite shows its most recent run on that configuration.
 
-| Metric | anthropic / balanced |
-|---|---|
-| Overall pass rate | 35/39 |
-| **Intake** | _run 07 Dec 2026 03:41_ |
-| Pass rate | 14/14 |
-| Mode right | 100% |
-| Sensitive topics flagged right | 100% |
-| Question quality (judge, 1 to 5) | 2.7 |
-| Cost (agents + judge) | $0.109 |
-| **Planner** | _run 07 Dec 2026 03:41_ |
-| Pass rate | 5/6 |
-| Required topics covered | 100% |
-| Plans with overlapping sub-questions | 1 |
-| Cost (agents + judge) | $0.061 |
-| **Modeler** | _run 07 Dec 2026 03:34_ |
-| Pass rate | 8/8 |
-| Right template | 100% |
-| Inputs extracted right | 100% |
-| Right final answer (via the engine) | 100% |
-| Invented source numbers | 0 |
-| Cost (agents + judge) | $0.233 |
-| **Fact-checker** | _run 07 Dec 2026 03:34_ |
-| Pass rate | 7/8 |
-| Wrong numbers caught | 8/8 |
-| Right numbers wrongly doubted | 1/11 |
-| Cost (agents + judge) | $0.035 |
-| **End to end** | _run 07 Dec 2026 03:39_ |
-| Pass rate | 1/3 |
-| Finished | 3/3 |
-| Invented citations | 0 |
-| Claims supported by their quoted source (judge) | 74% |
-| Average cost per run | $0.27 |
-| Average time per run | 51s |
-| Cost (agents + judge) | $0.830 |
-| Cost of these results | $1.27 |
+| Metric | anthropic / balanced | openai / balanced | mixed / balanced |
+|---|---|---|---|
+| Overall pass rate | 35/39 | 34/39 | 33/36 |
+| **Intake** | _run 07 Dec 2026 03:41_ | _run 07 Dec 2026 14:56_ | _run 07 Dec 2026 15:03_ |
+| Pass rate | 14/14 | 13/14 | 13/14 |
+| Mode right | 100% | 93% | 93% |
+| Sensitive topics flagged right | 100% | 100% | 100% |
+| Question quality (judge, 1 to 5) | 2.7 | 2.4 | 2.4 |
+| Cost (agents + judge) | $0.109 | $0.079 | $0.081 |
+| **Planner** | _run 07 Dec 2026 03:41_ | _run 07 Dec 2026 14:56_ | _run 07 Dec 2026 15:03_ |
+| Pass rate | 5/6 | 5/6 | 5/6 |
+| Required topics covered | 100% | 94% | 94% |
+| Plans with overlapping sub-questions | 1 | 0 | 0 |
+| Cost (agents + judge) | $0.061 | $0.044 | $0.046 |
+| **Modeler** | _run 07 Dec 2026 03:34_ | _run 07 Dec 2026 14:56_ | _run 07 Dec 2026 15:03_ |
+| Pass rate | 8/8 | 8/8 | 8/8 |
+| Right template | 100% | 100% | 100% |
+| Inputs extracted right | 100% | 100% | 100% |
+| Right final answer (via the engine) | 100% | 100% | 100% |
+| Invented source numbers | 0 | 0 | 0 |
+| Cost (agents + judge) | $0.233 | $0.353 | $0.245 |
+| **Fact-checker** | _run 07 Dec 2026 03:34_ | _run 07 Dec 2026 14:56_ | _run 07 Dec 2026 15:03_ |
+| Pass rate | 7/8 | 7/8 | 7/8 |
+| Wrong numbers caught | 8/8 | 8/8 | 8/8 |
+| Right numbers wrongly doubted | 1/11 | 1/11 | 1/11 |
+| Cost (agents + judge) | $0.035 | $0.023 | $0.025 |
+| **End to end** | _run 07 Dec 2026 03:39_ | _run 07 Dec 2026 15:01_ |  |
+| Pass rate | 1/3 | 1/3 |  |
+| Finished | 3/3 | 3/3 |  |
+| Invented citations | 0 | 0 |  |
+| Claims supported by their quoted source (judge) | 74% | 81% * |  |
+| Average cost per run | $0.27 | $0.17 |  |
+| Average time per run | 51s | 57s |  |
+| Cost (agents + judge) | $0.830 | $0.527 |  |
+| Cost of these results | $1.27 | $1.03 | $0.40 |
 
 How to read this:
 
@@ -53,12 +53,18 @@ How to read this:
 - Citation support is strict: the judge sees only the short snippet the search tool
   returned for each citation, so a claim with more detail than its snippet counts as
   partial (half a point).
+- Marked with *: OpenAI's web search returns a link but not the source's text.
+  With OpenAI researchers, the judge compares each claim with the researcher's notes
+  instead of the source. That shows faithfulness to the research, and is not
+  comparable with the other columns.
 - Each case runs once, and models vary from run to run, so a single flip between runs
   can be noise. A case that keeps failing is a real weakness.
 
 ## Models used
 
 - **anthropic / balanced**: fast: `anthropic/claude-haiku-5-5`, balanced: `anthropic/claude-sonnet-5-5`, smart: `anthropic/claude-opus-5-5`. Judge: `anthropic/claude-sonnet-5-5`.
+- **openai / balanced**: fast: `openai/gpt-6-luna`, balanced: `openai/gpt-6.2-sol`, smart: `openai/gpt-6.2-astra`. Judge: `anthropic/claude-sonnet-5-5`.
+- **mixed / balanced**: fast: `anthropic/claude-haiku-5-5`, balanced: `openai/gpt-6.2-sol`, smart: `anthropic/claude-opus-5-5`. Judge: `anthropic/claude-sonnet-5-5`.
 
 ## Failed cases (latest runs)
 
@@ -68,8 +74,23 @@ How to read this:
 - `end_to_end/fed-understand`: mode=understand, invented_citations=0, citation_support=0.705
 - `end_to_end/rav4-decide`: mode=decide, invented_citations=0, citation_support=0.658
 
+**openai / balanced**: 
+- `intake/minivan`: mode=understand, sensitive=False, questions=1
+- `planner/refinance`: coverage=0.6666666666666666, overlap=False
+- `fact_checker/col-wrong`: verdicts={'a_cost_of_living': 'uncertain', 'b_cost_of_living': 'uncertain'}, corrected={}
+- `end_to_end/fed-understand`: mode=understand, invented_citations=0, citation_support=None
+- `end_to_end/rav4-decide`: mode=decide, invented_citations=0, citation_support=0.786
+
+**mixed / balanced**: 
+- `intake/minivan`: mode=understand, sensitive=False, questions=1
+- `planner/job-offer`: coverage=0.6666666666666666, overlap=False
+- `fact_checker/col-wrong`: verdicts={'a_cost_of_living': 'uncertain', 'b_cost_of_living': 'uncertain'}, corrected={}
+
 ## History
 
+- 07 Dec 2026 15:03 · mixed / balanced · suites: intake, planner, modeler, fact_checker · 33/36 passed · $0.40
+- 07 Dec 2026 15:01 · openai / balanced · suites: end_to_end · 1/3 passed · $0.53
+- 07 Dec 2026 14:56 · openai / balanced · suites: intake, planner, modeler, fact_checker, end_to_end · 33/39 passed · $0.95
 - 07 Dec 2026 03:41 · anthropic / balanced · suites: intake, planner · 19/20 passed · $0.17
 - 07 Dec 2026 03:39 · anthropic / balanced · suites: intake, planner, end_to_end · 15/23 passed · $1.00
 - 07 Dec 2026 03:34 · anthropic / balanced · suites: intake, planner, modeler, fact_checker, end_to_end · 27/39 passed · $1.28

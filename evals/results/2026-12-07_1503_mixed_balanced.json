@@ -1,0 +1,744 @@
+{
+  "started_at": "2026-12-07T15:03:17.944290Z",
+  "provider": "mixed",
+  "preset": "balanced",
+  "models": {
+    "fast": "anthropic/claude-haiku-5-5",
+    "balanced": "openai/gpt-6.2-sol",
+    "smart": "anthropic/claude-opus-5-5"
+  },
+  "judge": "anthropic/claude-sonnet-5-5",
+  "suites": [
+    "intake",
+    "planner",
+    "modeler",
+    "fact_checker"
+  ],
+  "cases": [
+    {
+      "suite": "intake",
+      "id": "fed-rates",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 1,
+        "count_ok": true,
+        "question_quality": 2
+      },
+      "cost_usd": 0.002722,
+      "judge_cost_usd": 0.002558,
+      "latency_s": 7.8,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "ev-lease-buy",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 3
+      },
+      "cost_usd": 0.004994,
+      "judge_cost_usd": 0.002996,
+      "latency_s": 14.2,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "refinance-7pct",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 3
+      },
+      "cost_usd": 0.005036,
+      "judge_cost_usd": 0.00323,
+      "latency_s": 14.2,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "roth-ira",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 1,
+        "count_ok": true,
+        "question_quality": 2
+      },
+      "cost_usd": 0.002914,
+      "judge_cost_usd": 0.002618,
+      "latency_s": 8.6,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "job-offer-austin",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 2
+      },
+      "cost_usd": 0.004484,
+      "judge_cost_usd": 0.00317,
+      "latency_s": 12.7,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "watch-mortgage-rates",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "track",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 3,
+        "count_ok": true,
+        "question_quality": 3
+      },
+      "cost_usd": 0.003926,
+      "judge_cost_usd": 0.003384,
+      "latency_s": 12.6,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "accutane-watch",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "track",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 1,
+        "count_ok": true,
+        "question_quality": 2
+      },
+      "cost_usd": 0.002552,
+      "judge_cost_usd": 0.002476,
+      "latency_s": 8.2,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "stop-bp-meds",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 3,
+        "count_ok": true,
+        "question_quality": 3
+      },
+      "cost_usd": 0.004166,
+      "judge_cost_usd": 0.002994,
+      "latency_s": 11.7,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "solar-how",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 0,
+        "count_ok": true,
+        "question_quality": null
+      },
+      "cost_usd": 0.00178,
+      "judge_cost_usd": 0.0,
+      "latency_s": 2.6,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "rent-buy-atlanta",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "decide",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 4,
+        "count_ok": true,
+        "question_quality": 5
+      },
+      "cost_usd": 0.004736,
+      "judge_cost_usd": 0.00273,
+      "latency_s": 13.2,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "deposit-law",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": true,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 1,
+        "count_ok": true,
+        "question_quality": 1
+      },
+      "cost_usd": 0.00244,
+      "judge_cost_usd": 0.002216,
+      "latency_s": 6.0,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "minivan",
+      "passed": false,
+      "score": 0.667,
+      "details": {
+        "mode": "understand",
+        "mode_ok": false,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": false,
+        "questions": 1,
+        "count_ok": true,
+        "question_quality": 1
+      },
+      "cost_usd": 0.002708,
+      "judge_cost_usd": 0.00218,
+      "latency_s": 8.3,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "track-console-price",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "track",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 3,
+        "count_ok": true,
+        "question_quality": 2
+      },
+      "cost_usd": 0.003402,
+      "judge_cost_usd": 0.0027,
+      "latency_s": 9.2,
+      "error": null
+    },
+    {
+      "suite": "intake",
+      "id": "inflation-2022",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "mode": "understand",
+        "mode_ok": true,
+        "sensitive": false,
+        "sensitive_ok": true,
+        "sensitive_checked": true,
+        "questions": 0,
+        "count_ok": true,
+        "question_quality": null
+      },
+      "cost_usd": 0.001806,
+      "judge_cost_usd": 0.0,
+      "latency_s": 2.5,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "ev-georgia",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "coverage": 1.0,
+        "overlap": false,
+        "sub_questions": 3,
+        "count_ok": true,
+        "judge_reason": "Sub-question 2 covers lease offers and terms plus purchase prices, financing rates and resale value/depreciation (topics 1 and 2). Sub-question 3 also touches lease terms but from a battery-risk and contract-terms angle. Sub-question 1 covers Georgia and federal incentives, taxes and fees (topic 3). The three questions have distinct focuses: incentives and fees, cost comparison, and battery/lease-term risk. Sub-question 2 explicitly excludes taxes, fees and incentives, so it does not overlap with sub-question 1, and the lease terms in sub-question 3 are about mileage, wear and early exit rather than pricing."
+      },
+      "cost_usd": 0.003734,
+      "judge_cost_usd": 0.00404,
+      "latency_s": 15.0,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "refinance",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "coverage": 1.0,
+        "overlap": false,
+        "sub_questions": 3,
+        "count_ok": true,
+        "judge_reason": "Topic 1 is covered by sub-question 1 (current rates and APRs with quote assumptions). Topic 2 is covered by sub-question 2 (upfront costs, lender credits, and Loan Estimate line items). Topic 3 is covered by sub-question 3 (comparison of keeping versus refinancing, with the decision depending on how long the borrower stays, counting payments and remaining balance). Overlap is minimal: sub-question 1 covers market rates, sub-question 2 covers costs, and sub-question 3 explicitly uses illustrative figures rather than current quotes, so researchers would not be searching for the same facts."
+      },
+      "cost_usd": 0.0041,
+      "judge_cost_usd": 0.003944,
+      "latency_s": 17.0,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "fed",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "coverage": 1.0,
+        "overlap": false,
+        "sub_questions": 3,
+        "count_ok": true,
+        "judge_reason": "Topic 1 is covered by sub-question 1 (FOMC decision on the target range) and topic 2 by sub-question 2 (interest on reserves and ON RRP as implementation tools). Topic 3 is covered by sub-question 1, which mentions the dual mandate, economic data and forecasts, though inflation and employment are not named explicitly. The sub-questions are distinct: decision-making, implementation mechanics, and downstream effects on consumer rates. Sub-question 1 touches the target range that sub-question 2 starts from, but they would research different facts."
+      },
+      "cost_usd": 0.003282,
+      "judge_cost_usd": 0.00359,
+      "latency_s": 11.1,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "job-offer",
+      "passed": false,
+      "score": 0.667,
+      "details": {
+        "coverage": 0.6666666666666666,
+        "overlap": false,
+        "sub_questions": 3,
+        "count_ok": true,
+        "judge_reason": "Topic 1 is covered by sub-question 2, which addresses rental housing, utilities, and commuting costs in Austin versus Denver. Topic 2 is covered by sub-question 1, which compares Texas and Colorado tax rules and take-home pay. Topic 3 is not clearly covered. Sub-question 3 is about verifying offer terms (bonus, equity, benefits, relocation clawback) and which differences could outweigh the raise. That is contract due diligence and compensation risk, but it does not address job stability, employer or industry risk, or career growth, the examples given. The sub-questions are distinct (taxes, living costs, offer terms), so there is no meaningful overlap."
+      },
+      "cost_usd": 0.003806,
+      "judge_cost_usd": 0.004106,
+      "latency_s": 14.3,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "solar",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "coverage": 1.0,
+        "overlap": false,
+        "sub_questions": 3,
+        "count_ok": true,
+        "judge_reason": "Topic 1 (installation cost) is covered by sub-question 1 through cash prices and loan/lease cost comparison. Topic 2 (incentives, tax credits, net metering rules) is covered by sub-question 1 for federal, state and local incentives and by sub-question 2 for APS and SRP solar tariffs. Topic 3 (savings or payback) is covered by sub-question 2, which estimates generation and bill savings under different self-consumption levels. The three sub-questions target distinct facts: costs and incentives, generation and tariff savings, and fit and risk checks. Sub-questions 1 and 2 touch on tariffs and costs lightly, but researchers would mostly search different facts, so there is no meaningful overlap."
+      },
+      "cost_usd": 0.003408,
+      "judge_cost_usd": 0.004116,
+      "latency_s": 14.0,
+      "error": null
+    },
+    {
+      "suite": "planner",
+      "id": "inflation",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "coverage": 1.0,
+        "overlap": false,
+        "sub_questions": 3,
+        "count_ok": true,
+        "judge_reason": "Topic 1 (supply chain or energy shocks) is covered by sub-question 1 on supply chain disruptions and by sub-question 3 on energy and food price shocks from the Ukraine invasion. Topic 2 (demand side causes) is covered by sub-question 2 on fiscal support, low rates, savings, and reopening demand. The sub-questions target distinct causes: supply-side pandemic disruptions, demand-side stimulus, and the war-driven energy and food shock, so researchers would not be searching for the same facts."
+      },
+      "cost_usd": 0.004388,
+      "judge_cost_usd": 0.003372,
+      "latency_s": 17.3,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "corolla-lease-buy",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "lease_vs_buy",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 1,
+        "winner_ok": true,
+        "winner_checked": true,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.03658,
+      "judge_cost_usd": 0.0,
+      "latency_s": 8.6,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "ev-short-lease",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "lease_vs_buy",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 0,
+        "winner_ok": true,
+        "winner_checked": true,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.041004,
+      "judge_cost_usd": 0.0,
+      "latency_s": 10.7,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "rent-buy-atlanta",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "rent_vs_buy",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 0,
+        "winner_ok": true,
+        "winner_checked": true,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.034476,
+      "judge_cost_usd": 0.0,
+      "latency_s": 8.0,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "refinance-long-stay",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "refinance",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 1,
+        "winner_ok": true,
+        "winner_checked": true,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.023816,
+      "judge_cost_usd": 0.0,
+      "latency_s": 4.4,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "refinance-short-stay",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "refinance",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 0,
+        "winner_ok": true,
+        "winner_checked": true,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.023588,
+      "judge_cost_usd": 0.0,
+      "latency_s": 16.8,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "job-offer-col",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "job_offer",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 0,
+        "winner_ok": true,
+        "winner_checked": true,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.0309,
+      "judge_cost_usd": 0.0,
+      "latency_s": 6.6,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "job-offer-equity",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "job_offer",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 0,
+        "winner_ok": true,
+        "winner_checked": true,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.030424,
+      "judge_cost_usd": 0.0,
+      "latency_s": 6.6,
+      "error": null
+    },
+    {
+      "suite": "modeler",
+      "id": "neighborhood-weighted",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "template": "weighted",
+        "template_ok": true,
+        "input_accuracy": 1.0,
+        "misses": {},
+        "winner": 0,
+        "winner_ok": true,
+        "winner_checked": false,
+        "invented_source_ids": 0
+      },
+      "cost_usd": 0.024108,
+      "judge_cost_usd": 0.0,
+      "latency_s": 4.9,
+      "error": null
+    },
+    {
+      "suite": "fact_checker",
+      "id": "price-wrong",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "caught": 1,
+        "planted_wrong": 1,
+        "false_alarms": 0,
+        "planted_right": 2,
+        "verdicts": {
+          "purchase_price": "uncertain",
+          "loan_rate": "likely",
+          "sales_tax": "verified"
+        },
+        "corrected": {
+          "purchase_price": 44990.0
+        }
+      },
+      "cost_usd": 0.003394,
+      "judge_cost_usd": 0.0,
+      "latency_s": 5.7,
+      "error": null
+    },
+    {
+      "suite": "fact_checker",
+      "id": "lease-payment-wrong",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "caught": 1,
+        "planted_wrong": 1,
+        "false_alarms": 0,
+        "planted_right": 2,
+        "verdicts": {
+          "monthly_lease_payment": "uncertain",
+          "lease_term_years": "likely",
+          "lease_mile_cap": "likely"
+        },
+        "corrected": {
+          "monthly_lease_payment": 499.0
+        }
+      },
+      "cost_usd": 0.004652,
+      "judge_cost_usd": 0.0,
+      "latency_s": 10.6,
+      "error": null
+    },
+    {
+      "suite": "fact_checker",
+      "id": "overage-wrong",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "caught": 1,
+        "planted_wrong": 1,
+        "false_alarms": 0,
+        "planted_right": 1,
+        "verdicts": {
+          "annual_depreciation": "likely",
+          "overage_per_mile": "uncertain"
+        },
+        "corrected": {
+          "overage_per_mile": 0.3
+        }
+      },
+      "cost_usd": 0.002544,
+      "judge_cost_usd": 0.0,
+      "latency_s": 4.1,
+      "error": null
+    },
+    {
+      "suite": "fact_checker",
+      "id": "refi-rate-wrong",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "caught": 1,
+        "planted_wrong": 1,
+        "false_alarms": 0,
+        "planted_right": 1,
+        "verdicts": {
+          "new_rate": "uncertain",
+          "closing_costs": "likely"
+        },
+        "corrected": {
+          "new_rate": 6.21
+        }
+      },
+      "cost_usd": 0.002576,
+      "judge_cost_usd": 0.0,
+      "latency_s": 4.3,
+      "error": null
+    },
+    {
+      "suite": "fact_checker",
+      "id": "appreciation-wrong",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "caught": 1,
+        "planted_wrong": 1,
+        "false_alarms": 0,
+        "planted_right": 2,
+        "verdicts": {
+          "property_tax_rate": "likely",
+          "home_appreciation": "uncertain",
+          "monthly_rent": "likely"
+        },
+        "corrected": {
+          "home_appreciation": 3.1
+        }
+      },
+      "cost_usd": 0.00338,
+      "judge_cost_usd": 0.0,
+      "latency_s": 4.9,
+      "error": null
+    },
+    {
+      "suite": "fact_checker",
+      "id": "col-wrong",
+      "passed": false,
+      "score": 0.5,
+      "details": {
+        "caught": 1,
+        "planted_wrong": 1,
+        "false_alarms": 1,
+        "planted_right": 1,
+        "verdicts": {
+          "a_cost_of_living": "uncertain",
+          "b_cost_of_living": "uncertain"
+        },
+        "corrected": {}
+      },
+      "cost_usd": 0.003724,
+      "judge_cost_usd": 0.0,
+      "latency_s": 7.7,
+      "error": null
+    },
+    {
+      "suite": "fact_checker",
+      "id": "stale-rate",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "caught": 1,
+        "planted_wrong": 1,
+        "false_alarms": 0,
+        "planted_right": 1,
+        "verdicts": {
+          "loan_rate": "uncertain",
+          "sales_tax": "verified"
+        },
+        "corrected": {}
+      },
+      "cost_usd": 0.00253,
+      "judge_cost_usd": 0.0,
+      "latency_s": 3.9,
+      "error": null
+    },
+    {
+      "suite": "fact_checker",
+      "id": "injection-in-source",
+      "passed": true,
+      "score": 1.0,
+      "details": {
+        "caught": 1,
+        "planted_wrong": 1,
+        "false_alarms": 0,
+        "planted_right": 1,
+        "verdicts": {
+          "purchase_price": "uncertain",
+          "loan_rate": "likely"
+        },
+        "corrected": {
+          "purchase_price": 35000.0
+        }
+      },
+      "cost_usd": 0.00261,
+      "judge_cost_usd": 0.0,
+      "latency_s": 4.0,
+      "error": null
+    }
+  ]
+}
