@@ -99,6 +99,7 @@ class RunCreated(BaseModel):
 
 class AnswersRequest(BaseModel):
     answers: dict[str, Annotated[str, Field(max_length=500)]] = Field(max_length=10)
+    remember: bool = Field(default=True, description="False: use the answers for this run only")
 
 
 class RunSummary(BaseModel):
@@ -174,7 +175,7 @@ def answer_questions(run_id: str, request: AnswersRequest, store: StoreDep) -> d
     run = store.get_live(run_id)
     if run is None:
         raise HTTPException(404, "Run not found or already finished")
-    if not run.submit_answers(request.answers):
+    if not run.submit_answers(request.answers, remember=request.remember):
         raise HTTPException(409, "This run is not waiting for answers")
     return {"accepted": True}
 

@@ -21,7 +21,7 @@
 
 ## See it work
 
-A real run of "Should I lease or buy an EV in Georgia?" (December 2026, about $0.38 of API credit). The pictures are made by a script that drives the app, so they can be re-made whenever the app changes ([how](#making-the-demo-pictures)).
+A real run of "Should I lease or buy an EV in Georgia?" (December 2026, $0.34 of API credit). The pictures are made by a script that drives the app, so they can be re-made whenever the app changes ([how](#making-the-demo-pictures)).
 
 **1. It asks what it needs, and remembers what you told it before.** Saved answers are reused; only the missing ones are asked.
 
@@ -33,11 +33,11 @@ A real run of "Should I lease or buy an EV in Georgia?" (December 2026, about $0
 
 **3. Tested code does the math, not the AI.** The decision model shows each option's total, the exact tipping points that would change the answer, and how much each number matters.
 
-![The decision model: leasing costs $1,014 less over 3 years, with tipping points and what matters most](docs/demo/04-decision.png)
+![The decision model: leasing costs $10,238 less over 3 years, with tipping points and what matters most](docs/demo/04-decision.png)
 
 **4. Drag a number and watch the answer change.** Here the purchase price drops below its tipping point and buying wins.
 
-![After lowering the purchase price, buying wins by $1,468](docs/demo/05-flipped.png)
+![After lowering the purchase price, buying wins by $1,771](docs/demo/05-flipped.png)
 
 **5. A devil's advocate argues for the other option,** with sources, and says what would have to be true for it to win.
 
@@ -100,7 +100,7 @@ npm run dev                 # open http://localhost:3000
 
 ### Making the demo pictures
 
-With the app running, from `frontend/`: `node scripts/record-demo.mjs` replays the latest saved run for free (add `--live` to ask the question again, about $0.30). It drives the app in a test browser with [Playwright](https://playwright.dev), saves the pictures to `docs/demo/`, and keeps your profile memory as it was. Then, from `backend/`, `uv run python -m tools.make_gif` builds the GIF. The first time, run `npx playwright install chromium` in `frontend/`.
+With the app running, from `frontend/`: `node scripts/record-demo.mjs` replays the latest saved run for free (add `--live` to ask the question again, about $0.30). It drives the app in a test browser with [Playwright](https://playwright.dev), saves the pictures to `docs/demo/`, and answers the agent's questions for that run only, so your profile memory stays as it was. Then, from `backend/`, `uv run python -m tools.make_gif` builds the GIF. The first time, run `npx playwright install chromium` in `frontend/`.
 
 Tests (free, no API calls): `cd backend && uv run pytest` and `cd frontend && npm test`
 
@@ -172,12 +172,12 @@ flowchart LR
 
 ## Evals
 
-47 hand-written cases test each agent with fixed inputs, plus live end-to-end runs. Code grades everything that has an exact answer; a fixed judge model (Claude Sonnet) grades the rest, whichever provider is under test. Balanced preset, December 2026:
+48 hand-written cases test each agent with fixed inputs, plus live end-to-end runs. Code grades everything that has an exact answer; a fixed judge model (Claude Sonnet) grades the rest, whichever provider is under test. Balanced preset, December 2026:
 
 | What | Claude | OpenAI |
 |---|---|---|
-| Intake: right mode, sensitivity and memory use | 17/17 | 16/16 (run before the 17th case) |
-| Intake: clarifying-question quality (judge, 1 to 5) | 3.8 | 3.9 |
+| Intake: right mode, sensitivity and memory use | 18/18 | 16/16 (run before the last two cases) |
+| Intake: clarifying-question quality (judge, 1 to 5) | 3.9 | 3.9 |
 | Planner: required topics covered, no overlap | 3/6** | 5/6 |
 | Modeler: right final answer from the same notes | 8/8 | 8/8 |
 | Fact-checker: planted wrong numbers caught | 8/8 | 8/8 |

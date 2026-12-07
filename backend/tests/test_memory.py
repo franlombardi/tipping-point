@@ -14,7 +14,9 @@ SETTINGS = Settings(anthropic_api_key="", research_max_searches=3, max_researche
 NOW = datetime(2026, 12, 1, tzinfo=UTC)
 
 
-async def run_once(store: RunStore, provider: FakeProvider, answers: dict[str, str]) -> list[str]:
+async def run_once(
+    store: RunStore, provider: FakeProvider, answers: dict[str, str], remember: bool = True
+) -> list[str]:
     run = store.create("Lease or buy an EV in Georgia?")
     task = asyncio.create_task(
         execute_run(run, provider=provider, models=MODELS, settings=SETTINGS, memory=store.db)
@@ -23,7 +25,7 @@ async def run_once(store: RunStore, provider: FakeProvider, answers: dict[str, s
         while not run.waiting and not task.done():
             await asyncio.sleep(0)
         if run.waiting:
-            assert run.submit_answers(answers)
+            assert run.submit_answers(answers, remember=remember)
         await task
     return [e.type for e in run.events]
 
@@ -56,6 +58,13 @@ async def test_answers_are_saved_then_reused_without_asking_again(store: RunStor
 async def test_skipped_questions_save_nothing(store: RunStore) -> None:
     await run_once(store, FakeProvider(), {"annual_miles": "  "})
     assert store.db.list_facts() == []
+
+
+async def test_answers_used_once_are_not_remembered(store: RunStore) -> None:
+    provider = FakeProvider()
+    await run_once(store, provider, {"annual_miles": "Over 15,000"}, remember=False)
+    assert store.db.list_facts() == []
+    assert all("Over 15,000" in c["prompt"] for c in provider.research_calls)
 
 
 async def test_profile_api(client: httpx.AsyncClient, store: RunStore) -> None:

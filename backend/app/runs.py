@@ -81,6 +81,7 @@ class Run:
         self._db = db
         self._changed = asyncio.Condition()
         self._answers: asyncio.Future[dict[str, str]] | None = None
+        self.remember_answers = True  # False: use the answers for this run only
 
     @property
     def done(self) -> bool:
@@ -134,9 +135,10 @@ class Run:
         finally:
             self._answers = None
 
-    def submit_answers(self, answers: dict[str, str]) -> bool:
+    def submit_answers(self, answers: dict[str, str], remember: bool = True) -> bool:
         if self._answers is None or self._answers.done():
             return False
+        self.remember_answers = remember
         self._answers.set_result(answers)
         return True
 

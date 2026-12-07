@@ -103,7 +103,8 @@ async def execute_run(
             answers = await run.wait_for_answers(settings.answer_timeout_s)
             await run.emit("intake.answered", answers=answers or {}, skipped=not answers)
             # Health and legal answers are not remembered: private by default (ADR 0006).
-            if memory and answers and not inform_only(intake):
+            # "Don't remember" (remember=False) keeps them for this run only.
+            if memory and answers and run.remember_answers and not inform_only(intake):
                 remember_answers(memory, run.id, intake, answers)
 
         context = build_context(run.question, intake, answers, remembered)

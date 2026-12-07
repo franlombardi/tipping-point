@@ -11,14 +11,14 @@ Each suite shows its most recent run on that configuration.
 
 | Metric | anthropic / balanced | openai / balanced | mixed / balanced |
 |---|---|---|---|
-| Overall pass rate | 43/47 | 42/46 | 33/36 |
-| **Intake** | _run 07 Dec 2026 17:07_ | _run 07 Dec 2026 15:34_ | _run 07 Dec 2026 15:03_ |
-| Pass rate | 17/17 | 16/16 | 13/14 |
+| Overall pass rate | 44/48 | 42/46 | 33/36 |
+| **Intake** | _run 07 Dec 2026 18:43_ | _run 07 Dec 2026 15:34_ | _run 07 Dec 2026 15:03_ |
+| Pass rate | 18/18 | 16/16 | 13/14 |
 | Mode right | 100% | 100% | 93% |
 | Sensitive topics flagged right | 100% | 100% | 100% |
-| Memory reused right | 3/3 | 2/2 |  |
-| Question quality (judge, 1 to 5) | 3.8 | 3.9 | 2.4 |
-| Cost (agents + judge) | $0.160 | $0.101 | $0.081 |
+| Memory reused right | 4/4 | 2/2 |  |
+| Question quality (judge, 1 to 5) | 3.9 | 3.9 | 2.4 |
+| Cost (agents + judge) | $0.177 | $0.101 | $0.081 |
 | **Planner** | _run 07 Dec 2026 17:07_ | _run 07 Dec 2026 14:56_ | _run 07 Dec 2026 15:03_ |
 | Pass rate | 3/6 | 5/6 | 5/6 |
 | Required topics covered | 94% | 94% | 94% |
@@ -52,7 +52,7 @@ Each suite shows its most recent run on that configuration.
 | Average cost per run | $0.28 | $0.08 |  |
 | Average time per run | 60s | 39s |  |
 | Cost (agents + judge) | $0.868 | $0.235 |  |
-| Cost of these results | $1.49 | $0.89 | $0.40 |
+| Cost of these results | $1.50 | $0.89 | $0.40 |
 
 How to read this:
 
@@ -99,6 +99,7 @@ How to read this:
 
 ## History
 
+- 07 Dec 2026 18:43 · anthropic / balanced · suites: intake · 18/18 passed · $0.18
 - 07 Dec 2026 17:07 · anthropic / balanced · suites: intake, planner, modeler, fact_checker, injection · 40/44 passed · $0.62
 - 07 Dec 2026 16:28 · anthropic / balanced · suites: planner, modeler · 11/14 passed · $0.29
 - 07 Dec 2026 16:27 · anthropic / balanced · suites: intake, planner, modeler, fact_checker, injection · 38/43 passed · $0.60

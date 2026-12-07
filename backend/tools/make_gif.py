@@ -12,16 +12,25 @@ DEMO = Path(__file__).resolve().parents[2] / "docs" / "demo"
 FRAMES = DEMO / ".frames"
 WIDTH = 960  # pixels; wide enough to read, small enough for a README
 MAX_MAP_FRAMES = 14  # the map part is sped up to about this many frames
+MAX_SLIDER_FRAMES = 12  # and the slider part, before the answer flips
+
+
+def thin(frames: list[dict], most: int) -> list[dict]:
+    """Every so many frames, so a long stretch plays faster."""
+    if len(frames) <= most:
+        return frames
+    step = len(frames) / most
+    return [frames[int(i * step)] for i in range(most)]
 
 
 def pick(frames: list[dict]) -> list[dict]:
-    """Thin the long map part (the frames at the start) so the GIF stays short; keep the rest."""
+    """Thin the two long stretches (the map filling in, the slider moving); keep the rest."""
     n = next((i for i, f in enumerate(frames) if f["ms"] > 400), len(frames))
     map_part, rest = frames[:n], frames[n:]
-    if len(map_part) > MAX_MAP_FRAMES:
-        step = len(map_part) / MAX_MAP_FRAMES
-        map_part = [map_part[int(i * step)] for i in range(MAX_MAP_FRAMES)]
-    return map_part + rest
+    sliding = [f for f in rest if f["ms"] == 300]
+    kept = set(id(f) for f in thin(sliding, MAX_SLIDER_FRAMES))
+    rest = [f for f in rest if f["ms"] != 300 or id(f) in kept]
+    return thin(map_part, MAX_MAP_FRAMES) + rest
 
 
 def main() -> None:

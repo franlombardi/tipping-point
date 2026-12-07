@@ -81,11 +81,14 @@ async function decisionFrame(holdMs) {
   frames.push(entry);
 }
 
-const factIds = async () => {
-  const res = await fetch(`${API}/profile`);
-  const body = await res.json();
-  return new Set((Array.isArray(body) ? body : body.facts).map((f) => f.id));
-};
+// Snapshot of profile memory, to prove the demo leaves it as it was.
+const profile = async () => JSON.stringify(await (await fetch(`${API}/profile`)).json());
+
+// The robot's answers are for this run only: ask the backend not to remember them.
+await page.route("**/runs/*/answers", (route) => {
+  const body = JSON.parse(route.request().postData() ?? "{}");
+  return route.continue({ postData: JSON.stringify({ ...body, remember: false }) });
+});
 
 async function shot(name, locator) {
   const file = path.join(OUT, `${name}.png`);
@@ -110,7 +113,7 @@ await input.fill(QUESTION);
 await page.screenshot({ path: path.join(OUT, "01-ask.png"), clip: { x: 0, y: 0, width: 1280, height: 330 } });
 console.log("  saved docs/demo/01-ask.png");
 
-const factsBefore = await factIds();
+const profileBefore = await profile();
 if (LIVE) {
   await page.getByRole("button", { name: "Research", exact: true }).click();
   // 2. Clarifying questions (skipped by the app when memory already answers them)
@@ -231,9 +234,8 @@ await sharePage.waitForTimeout(800);
 await sharePage.screenshot({ path: path.join(OUT, "08-share.png"), clip: { x: 0, y: 0, width: 1280, height: 860 } });
 console.log("  saved docs/demo/08-share.png");
 
-// Forget any answers the robot gave, so the demo leaves your profile memory as it was.
-for (const id of await factIds()) {
-  if (!factsBefore.has(id)) await fetch(`${API}/profile/${id}`, { method: "DELETE" });
+if ((await profile()) !== profileBefore) {
+  console.warn("  WARNING: profile memory changed during the demo. Restart the backend and check it.");
 }
 
 writeFileSync(path.join(FRAMES, "frames.json"), JSON.stringify(frames, null, 2));
